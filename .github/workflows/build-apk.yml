@@ -49,9 +49,14 @@ jobs:
           if [ -f "logo.png" ]; then
             cp logo.png www/logo.png
             npx cap copy android
-            python3 - <<'EOF'
-          from PIL import Image
-          import os
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$dir"
+              for name in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
+                cp logo.png "android/app/src/main/res/$dir/$name"
+              done
+            done
+          fi
+
 
           src = Image.open("logo.png").convert("RGBA")
           sizes = {
