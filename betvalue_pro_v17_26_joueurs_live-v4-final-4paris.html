@@ -42,7 +42,7 @@
       padding-bottom:44px;
     }
 
-    .num,.pct,.odd,.pick-metrics,.verdict-box,.score-chip,.combo-stat b,.ai-cell b,.standings-tbl td,.players-tbl td,.live-score-big{
+    .num,.pct,.odd,.pick-metrics,.verdict-box,.score-chip,.combo-stat b,.standings-tbl td,.live-score-big{
       font-variant-numeric:tabular-nums;
     }
 
@@ -62,7 +62,7 @@
 
     .wrap{max-width:1260px;margin:auto;padding:14px}
 
-    .panel,.match,.stat-card,.h2h-card{
+    .panel,.h2h-card{
       background:var(--panel);
       border:1px solid var(--line);
       border-radius:var(--radius-lg);
@@ -80,7 +80,7 @@
     /* Onglets épurés */
     .tabs{
       display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-      padding:4px;margin-bottom:12px;
+      padding:4px;margin-bottom:10px;
       background:rgba(9,24,18,.72);border:1px solid var(--line);border-radius:14px;
     }
     .tabs::-webkit-scrollbar{display:none}
@@ -95,6 +95,16 @@
       color:var(--green);border-color:rgba(52,211,153,.28);font-weight:700;
     }
 
+    .subtabs{
+      display:inline-flex;gap:6px;padding:3px;margin-bottom:12px;
+      background:rgba(7,20,15,.85);border:1px solid var(--line);border-radius:12px;
+    }
+    .subtab-btn{
+      background:transparent;border:0;color:var(--muted);border-radius:9px;
+      padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;
+    }
+    .subtab-btn.active{background:rgba(245,199,107,.16);color:var(--gold);font-weight:700}
+
     .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
     select,input,button.action{
       background:rgba(7,20,15,.88);color:var(--txt);border:1px solid var(--line);
@@ -106,33 +116,38 @@
       background:linear-gradient(135deg,#22c55e,#10b981);color:#042015;border:0;font-weight:800;cursor:pointer;
     }
     button.action:hover{filter:brightness(1.06)}
-    button.action:active{transform:scale(.98)}
     button.secondary{
       background:var(--panel2);border:1px solid var(--line);color:var(--txt);
       border-radius:10px;padding:8px 12px;cursor:pointer;transition:border-color .15s ease,background .15s ease;
     }
     button.secondary:hover{border-color:var(--line-strong)}
-    button.mini{min-height:32px;padding:4px 9px;font-size:11.5px;width:auto}
-    button.danger{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.38)}
+    button.mini{min-height:30px;padding:4px 8px;font-size:11px;width:auto}
 
-    .grid,.picks-grid,.tickets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+    .picks-grid,.h2h-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
 
-    .pick-card,.ticket-card{
+    .pick-card{
       background:linear-gradient(165deg,rgba(19,45,35,.92),rgba(9,24,18,.96));
       border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;
-      display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+      display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);
       transition:transform .18s ease,border-color .18s ease;
     }
-    .pick-card:hover,.ticket-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
-    .pick-card.is-tracked,.ticket-card.is-tracked{border-color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.28) inset,var(--shadow)}
+    .pick-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+    .pick-card.is-tracked{border-color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.28) inset,var(--shadow)}
+
+    .prematch-probs{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+      background:rgba(6,16,13,.65);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;
+    }
+    .prematch-probs div span{display:block;font-size:10.5px;color:var(--muted)}
+    .prematch-probs div b{font-size:13.5px;color:var(--green)}
 
     .pick-outcome{
       background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.32);
-      color:#a7f3d0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13.5px;
+      color:#a7f3d0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px;
     }
 
     .verdict-box{background:rgba(9,26,19,.92);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px}
-    .verdict-box b{display:block;font-size:13px;margin-bottom:2px}
+    .verdict-box b{display:block;font-size:12.5px;margin-bottom:2px}
     .v-go{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.42)}.v-go b{color:var(--green)}
     .v-mid{background:rgba(245,199,107,.12);border-color:rgba(245,199,107,.42)}.v-mid b{color:var(--gold)}
     .v-no{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.42)}.v-no b{color:var(--red)}
@@ -143,9 +158,19 @@
     .pill-lo{background:rgba(251,113,133,.16);color:var(--red);border:1px solid rgba(251,113,133,.38)}
     .pill-blue{background:rgba(96,165,250,.16);color:var(--blue);border:1px solid rgba(96,165,250,.38)}
 
-    .market{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);align-items:center}
+    .market-group-title{
+      font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);
+      margin-top:4px;font-weight:800;
+    }
+    .market{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);align-items:center;font-size:13px}
     .pct{color:var(--green);font-weight:800}
     .odd{color:var(--gold);font-size:12px;font-weight:700}
+
+    .ou-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:2px}
+    .ou-cell{background:rgba(7,20,15,.85);border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center;font-size:11px}
+    .ou-cell b{display:block;color:var(--txt);font-size:11.5px}
+    .ou-cell span{color:var(--green);font-weight:700}
+    .ou-cell.best{border-color:var(--gold);background:rgba(245,199,107,.12)}
 
     .empty{padding:24px;text-align:center;color:var(--muted)}
     .badge{display:inline-block;font-size:11px;color:var(--gold);border:1px solid rgba(245,199,107,.35);padding:3px 8px;border-radius:999px}
@@ -153,7 +178,7 @@
     .combo-box,.roi-box{background:linear-gradient(145deg,rgba(19,45,35,.92),rgba(8,22,16,.96));border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
     .combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
     .combo-head h3{margin:0;font-size:17px;color:var(--green)}
-    .combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+    .combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
     .combo-stat{background:rgba(9,26,19,.9);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
     .combo-stat b{display:block;font-size:17px;color:var(--gold)}
     .combo-stat span{font-size:11px;color:var(--muted)}
@@ -167,7 +192,7 @@
     .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
 
     .live-banner{background:linear-gradient(145deg,rgba(45,18,28,.9),rgba(23,12,18,.96));border:1px solid rgba(251,113,133,.45);border-radius:16px;padding:14px;margin-bottom:14px}
-    .live-banner-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .live-banner-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
     .live-banner-head h3{margin:0;font-size:16px;color:#fda4af}
     .live-card{background:rgba(18,16,24,.92);border:1px solid rgba(251,113,133,.32);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .live-score-big{font-size:18px;font-weight:900;color:#fff;background:rgba(251,113,133,.22);padding:3px 10px;border-radius:8px}
@@ -178,6 +203,10 @@
     .standings-tbl th{background:#091a13;border-bottom:1px solid var(--line-strong);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
     .standings-pos{font-weight:900;color:var(--green);width:40px}
     .standings-pts{font-weight:900;color:var(--gold)}
+    .league-block-title{margin:16px 0 8px;font-size:14px;color:var(--green);font-weight:800;display:flex;justify-content:space-between;align-items:center}
+
+    .h2h-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .h2h-chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 
     .top8-hero{
       position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
@@ -204,20 +233,21 @@
         <span>BetValue <span style="color:var(--green)">Pro</span></span>
         <span class="tag">V17.27 · IA MAX+</span>
       </h1>
-      <p>Top 8 Sûrs · Classements · Confrontations · Joueurs Live · Suivi ROI</p>
+      <p>Top 8 · Matchs · Calendrier 7/14j · Classements · Confrontations · Gains</p>
     </div>
   </header>
 
   <main class="wrap">
     <section class="top8-hero">
       <div class="top8-hero-left">
-        <div class="top8-eyebrow"><span class="top8-eyebrow-dot"></span>IA Max+ · Fenêtre 7 jours</div>
+        <div class="top8-eyebrow"><span class="top8-eyebrow-dot"></span>IA Max+ · Probas pré-match &amp; 0.5–4.5</div>
         <h2 class="top8-hero-title">Top 8 équipes sûres</h2>
-        <p class="top8-hero-sub">Filtre strict sur les matchs à venir avec probas brutes préservées, Kelly fractionnel et CLV.</p>
+        <p class="top8-hero-sub">Probabilités avant match conservées · Conseils Over/Under 0.5 à 4.5 · Fenêtres 7 et 14 jours.</p>
         <div class="top8-chips">
-          <span class="top8-chip">IA Max+</span>
+          <span class="top8-chip">V N V</span>
+          <span class="top8-chip">0.5 → 4.5</span>
+          <span class="top8-chip">3.5 Mi-Temps</span>
           <span class="top8-chip">Kelly 1/4</span>
-          <span class="top8-chip">CLV Actif</span>
         </div>
       </div>
       <div class="top8-hero-kpi">
@@ -229,14 +259,16 @@
     <nav class="tabs" role="tablist">
       <button type="button" class="tab-btn active" id="tabTop8" onclick="switchTab('top8')">Top 8</button>
       <button type="button" class="tab-btn" id="tabMatches" onclick="switchTab('matches')">Matchs</button>
+      <button type="button" class="tab-btn" id="tabSchedule" onclick="switchTab('schedule')">Calendrier 7/14j</button>
       <button type="button" class="tab-btn" id="tabStandings" onclick="switchTab('standings')">Classements</button>
-      <button type="button" class="tab-btn" id="tabRoi" onclick="switchTab('roi')">ROI</button>
+      <button type="button" class="tab-btn" id="tabH2h" onclick="switchTab('h2h')">Confrontations</button>
+      <button type="button" class="tab-btn" id="tabGains" onclick="switchTab('gains')">Gains</button>
     </nav>
 
     <section class="panel">
       <div class="controls">
         <select id="league" onchange="render()">
-          <option value="all">Toutes les compétitions</option>
+          <option value="all">Tous les championnats</option>
           <option value="ENG_1_premier-league">Premier League</option>
           <option value="FRA_1_ligue-1">Ligue 1</option>
           <option value="ESP_1_la-liga">La Liga</option>
@@ -272,42 +304,70 @@
     const KELLY_FRAC = 0.25;
     const MAX_STAKE_PCT = 0.05;
 
+    const LEAGUES = {
+      "ENG_1_premier-league": "Premier League",
+      "FRA_1_ligue-1": "Ligue 1",
+      "ESP_1_la-liga": "La Liga",
+      "ITA_1_serie-a": "Serie A",
+      "GER_1_bundesliga": "Bundesliga"
+    };
+
     const DEFAULT_MATCHES = [
       {
         id: "tot-bha", league: "ENG_1_premier-league", home: "Tottenham", away: "Brighton",
-        kickoff: "FT", status: "FT", score: "1-1",
-        probs: { home: 44, draw: 29, away: 27 },
-        odds: { home: 2.15, draw: 3.40, away: 3.30, close: { home: 2.08, draw: 3.25, away: 3.20 } }
+        dayOffset: 0, kickoff: "FT", status: "FT", score: "1-1", xg: 2.7,
+        probs: { home: 44, draw: 29, away: 27, o15: 76, u35ht: 92 },
+        odds: { home: 2.15, draw: 3.40, away: 3.30, o15: 1.28, u35ht: 1.12, close: { home: 2.08, draw: 3.25, away: 3.20, o15: 1.25, u35ht: 1.10 } },
+        h2h: ["1-1", "2-1", "2-4", "3-2", "1-2"]
       },
       {
         id: "eve-mci", league: "ENG_1_premier-league", home: "Everton", away: "Manchester City",
-        kickoff: "LIVE 68'", status: "LIVE", score: "0-0",
-        probs: { home: 14, draw: 24, away: 62 },
-        odds: { home: 7.00, draw: 4.30, away: 1.52, close: { home: 6.70, draw: 4.10, away: 1.48 } }
+        dayOffset: 0, kickoff: "LIVE 68'", status: "LIVE", score: "0-0", xg: 2.5,
+        probs: { home: 14, draw: 24, away: 62, o15: 72, u35ht: 94 },
+        odds: { home: 7.00, draw: 4.30, away: 1.52, o15: 1.33, u35ht: 1.10, close: { home: 6.70, draw: 4.10, away: 1.48, o15: 1.30, u35ht: 1.09 } },
+        h2h: ["1-3", "0-2", "1-1", "0-3", "1-2"]
       },
       {
         id: "psg-mar", league: "FRA_1_ligue-1", home: "PSG", away: "Marseille",
-        kickoff: "Demain 20:45", status: "UPCOMING", score: "",
-        probs: { home: 63, draw: 21, away: 16 },
-        odds: { home: 1.54, draw: 4.40, away: 5.80, close: { home: 1.50, draw: 4.25, away: 5.60 } }
+        dayOffset: 2, kickoff: "J+2 · 20:45", status: "UPCOMING", score: "", xg: 3.2,
+        probs: { home: 63, draw: 21, away: 16, o15: 82, u35ht: 89 },
+        odds: { home: 1.54, draw: 4.40, away: 5.80, o15: 1.22, u35ht: 1.15, close: { home: 1.50, draw: 4.25, away: 5.60, o15: 1.20, u35ht: 1.13 } },
+        h2h: ["3-1", "2-0", "4-0", "2-1", "0-0"]
       },
       {
         id: "rma-atm", league: "ESP_1_la-liga", home: "Real Madrid", away: "Atlético Madrid",
-        kickoff: "Samedi 21:00", status: "UPCOMING", score: "",
-        probs: { home: 58, draw: 24, away: 18 },
-        odds: { home: 1.66, draw: 3.90, away: 5.20, close: { home: 1.62, draw: 3.75, away: 5.00 } }
+        dayOffset: 4, kickoff: "J+4 · 21:00", status: "UPCOMING", score: "", xg: 2.8,
+        probs: { home: 58, draw: 24, away: 18, o15: 78, u35ht: 91 },
+        odds: { home: 1.66, draw: 3.90, away: 5.20, o15: 1.26, u35ht: 1.13, close: { home: 1.62, draw: 3.75, away: 5.00, o15: 1.24, u35ht: 1.11 } },
+        h2h: ["1-1", "5-3", "1-0", "2-0", "1-1"]
       },
       {
         id: "int-juv", league: "ITA_1_serie-a", home: "Inter Milan", away: "Juventus",
-        kickoff: "Dimanche 20:45", status: "UPCOMING", score: "",
-        probs: { home: 54, draw: 26, away: 20 },
-        odds: { home: 1.80, draw: 3.60, away: 4.60, close: { home: 1.76, draw: 3.50, away: 4.45 } }
+        dayOffset: 6, kickoff: "J+6 · 20:45", status: "UPCOMING", score: "", xg: 2.4,
+        probs: { home: 54, draw: 26, away: 20, o15: 74, u35ht: 93 },
+        odds: { home: 1.80, draw: 3.60, away: 4.60, o15: 1.31, u35ht: 1.11, close: { home: 1.76, draw: 3.50, away: 4.45, o15: 1.28, u35ht: 1.10 } },
+        h2h: ["4-4", "1-0", "1-1", "1-0", "2-0"]
       },
       {
         id: "bmu-rbl", league: "GER_1_bundesliga", home: "Bayern Munich", away: "RB Leipzig",
-        kickoff: "Dimanche 17:30", status: "UPCOMING", score: "",
-        probs: { home: 66, draw: 19, away: 15 },
-        odds: { home: 1.46, draw: 4.70, away: 6.40, close: { home: 1.43, draw: 4.55, away: 6.10 } }
+        dayOffset: 6, kickoff: "J+6 · 17:30", status: "UPCOMING", score: "", xg: 3.5,
+        probs: { home: 66, draw: 19, away: 15, o15: 86, u35ht: 86 },
+        odds: { home: 1.46, draw: 4.70, away: 6.40, o15: 1.18, u35ht: 1.18, close: { home: 1.43, draw: 4.55, away: 6.10, o15: 1.16, u35ht: 1.16 } },
+        h2h: ["5-1", "2-1", "2-2", "3-2", "2-0"]
+      },
+      {
+        id: "ars-che", league: "ENG_1_premier-league", home: "Arsenal", away: "Chelsea",
+        dayOffset: 10, kickoff: "J+10 · 17:30", status: "UPCOMING", score: "", xg: 2.9,
+        probs: { home: 57, draw: 24, away: 19, o15: 80, u35ht: 90 },
+        odds: { home: 1.72, draw: 3.80, away: 4.90, o15: 1.24, u35ht: 1.14, close: { home: 1.68, draw: 3.70, away: 4.75, o15: 1.22, u35ht: 1.12 } },
+        h2h: ["5-0", "2-2", "3-1", "1-0", "2-1"]
+      },
+      {
+        id: "nap-mil", league: "ITA_1_serie-a", home: "Naples", away: "AC Milan",
+        dayOffset: 13, kickoff: "J+13 · 20:45", status: "UPCOMING", score: "", xg: 2.6,
+        probs: { home: 52, draw: 27, away: 21, o15: 75, u35ht: 92 },
+        odds: { home: 1.92, draw: 3.50, away: 4.10, o15: 1.29, u35ht: 1.12, close: { home: 1.88, draw: 3.40, away: 4.00, o15: 1.27, u35ht: 1.11 } },
+        h2h: ["2-0", "2-2", "1-0", "1-2", "0-2"]
       }
     ];
 
@@ -315,15 +375,21 @@
       { pos: 1, team: "Arsenal", lg: "ENG_1_premier-league", j: 18, v: 13, n: 3, d: 2, pts: 42 },
       { pos: 2, team: "Liverpool", lg: "ENG_1_premier-league", j: 18, v: 12, n: 4, d: 2, pts: 40 },
       { pos: 3, team: "Manchester City", lg: "ENG_1_premier-league", j: 18, v: 12, n: 3, d: 3, pts: 39 },
-      { pos: 4, team: "PSG", lg: "FRA_1_ligue-1", j: 17, v: 13, n: 3, d: 1, pts: 42 },
-      { pos: 5, team: "Real Madrid", lg: "ESP_1_la-liga", j: 18, v: 13, n: 3, d: 2, pts: 42 },
-      { pos: 6, team: "Inter Milan", lg: "ITA_1_serie-a", j: 17, v: 12, n: 3, d: 2, pts: 39 },
-      { pos: 7, team: "Bayern Munich", lg: "GER_1_bundesliga", j: 16, v: 12, n: 3, d: 1, pts: 39 },
-      { pos: 8, team: "Tottenham", lg: "ENG_1_premier-league", j: 18, v: 9, n: 4, d: 5, pts: 31 }
+      { pos: 4, team: "Tottenham", lg: "ENG_1_premier-league", j: 18, v: 9, n: 4, d: 5, pts: 31 },
+      { pos: 1, team: "PSG", lg: "FRA_1_ligue-1", j: 17, v: 13, n: 3, d: 1, pts: 42 },
+      { pos: 2, team: "Marseille", lg: "FRA_1_ligue-1", j: 17, v: 10, n: 3, d: 4, pts: 33 },
+      { pos: 1, team: "Real Madrid", lg: "ESP_1_la-liga", j: 18, v: 13, n: 3, d: 2, pts: 42 },
+      { pos: 2, team: "Atlético Madrid", lg: "ESP_1_la-liga", j: 18, v: 11, n: 4, d: 3, pts: 37 },
+      { pos: 1, team: "Inter Milan", lg: "ITA_1_serie-a", j: 17, v: 12, n: 3, d: 2, pts: 39 },
+      { pos: 2, team: "Juventus", lg: "ITA_1_serie-a", j: 17, v: 9, n: 6, d: 2, pts: 33 },
+      { pos: 1, team: "Bayern Munich", lg: "GER_1_bundesliga", j: 16, v: 12, n: 3, d: 1, pts: 39 },
+      { pos: 2, team: "RB Leipzig", lg: "GER_1_bundesliga", j: 16, v: 10, n: 3, d: 3, pts: 33 }
     ];
 
     let state = loadState();
     let currentTab = "top8";
+    let gainsSubTab = "roi";
+    let scheduleDays = 7;
 
     function loadState(){
       try{
@@ -334,8 +400,11 @@
         matches: DEFAULT_MATCHES,
         tracked: ["psg-mar:home", "bmu-rbl:home"],
         roiLog: [
-          { id: "roi-tot-bha", matchId: "tot-bha", label: "Tottenham vs Brighton — Nul (N)", odd: 3.40, closeOdd: 3.25, stake: 20, status: "PENDING" },
-          { id: "roi-eve-mci", matchId: "eve-mci", label: "Everton vs Manchester City — 2", odd: 1.52, closeOdd: 1.48, stake: 25, status: "PENDING" }
+          { id: "roi-tot-bha-draw", matchId: "tot-bha", month: "2026-12", label: "Tottenham vs Brighton — N (V N V)", odd: 3.40, closeOdd: 3.25, stake: 20, status: "PENDING" },
+          { id: "roi-eve-mci-away", matchId: "eve-mci", month: "2026-12", label: "Everton vs Manchester City — V2 (V N V)", odd: 1.52, closeOdd: 1.48, stake: 25, status: "PENDING" },
+          { id: "roi-nov-1", matchId: "psg-mar", month: "2026-11", label: "PSG vs Marseille — +1.5 Buts", odd: 1.24, closeOdd: 1.21, stake: 40, status: "WIN" },
+          { id: "roi-nov-2", matchId: "rma-atm", month: "2026-11", label: "Real Madrid vs Atlético — 3.5 Mi-Temps", odd: 1.14, closeOdd: 1.12, stake: 50, status: "WIN" },
+          { id: "roi-nov-3", matchId: "int-juv", month: "2026-11", label: "Inter Milan vs Juventus — V1 (V N V)", odd: 1.82, closeOdd: 1.78, stake: 20, status: "LOSS" }
         ]
       };
     }
@@ -352,13 +421,16 @@
       });
     }
 
-    function resolveOutcomeFromScore(score, pickKey){
+    function resolveOutcomeFromScore(score, label){
       const parts = (score || "").split("-").map(Number);
       if(parts.length !== 2 || parts.some(Number.isNaN)) return "PENDING";
       const [h, a] = parts;
-      const actual = h > a ? "home" : (h < a ? "away" : "draw");
-      if(!pickKey) return "PENDING";
-      return actual === pickKey ? "WIN" : "LOSS";
+      if(label.includes("V1")) return h > a ? "WIN" : "LOSS";
+      if(label.includes("V2")) return a > h ? "WIN" : "LOSS";
+      if(label.endsWith("— N (V N V)")) return h === a ? "WIN" : "LOSS";
+      if(label.includes("+1.5 Buts")) return (h + a) >= 2 ? "WIN" : "LOSS";
+      if(label.includes("3.5 Mi-Temps")) return (h + a) <= 3 ? "WIN" : "LOSS";
+      return "PENDING";
     }
 
     function autoResolveRoiLog(){
@@ -366,8 +438,7 @@
       state.roiLog = state.roiLog.map(item => {
         const m = byId[item.matchId];
         if(!m || m.status !== "FT") return item;
-        const pickKey = item.label.endsWith("— 1") ? "home" : item.label.endsWith("— 2") ? "away" : "draw";
-        const res = resolveOutcomeFromScore(m.score, pickKey);
+        const res = resolveOutcomeFromScore(m.score, item.label);
         return res === "PENDING" ? item : { ...item, status: res };
       });
     }
@@ -382,12 +453,45 @@
       return { edge, stakeEur, conf, clv };
     }
 
+    function computeOverUnderLines(m){
+      const lam = m.xg || 2.7;
+      const lines = [0.5, 1.5, 2.5, 3.5, 4.5];
+      return lines.map(line => {
+        const k = Math.floor(line);
+        let pUnder = 0;
+        for(let i = 0; i <= k; i++){
+          pUnder += Math.pow(lam, i) * Math.exp(-lam) / factorial(i);
+        }
+        const underPct = Math.round(Math.min(99, Math.max(1, pUnder * 100)));
+        const overPct = 100 - underPct;
+        const pick = overPct >= underPct ? `+${line}` : `-${line}`;
+        const pct = overPct >= underPct ? overPct : underPct;
+        return { line, pick, pct };
+      });
+    }
+
+    function factorial(n){
+      let r = 1;
+      for(let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
     function switchTab(tab){
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      const map = { top8: "tabTop8", matches: "tabMatches", standings: "tabStandings", roi: "tabRoi" };
+      const map = { top8: "tabTop8", matches: "tabMatches", schedule: "tabSchedule", standings: "tabStandings", h2h: "tabH2h", gains: "tabGains" };
       const el = document.getElementById(map[tab]);
       if(el) el.classList.add("active");
+      render();
+    }
+
+    function switchGainsSub(sub){
+      gainsSubTab = sub;
+      render();
+    }
+
+    function setScheduleDays(days){
+      scheduleDays = days;
       render();
     }
 
@@ -399,7 +503,8 @@
       }else{
         state.tracked.push(key);
         if(!state.roiLog.some(r => r.id === `roi-${key}`)){
-          state.roiLog.unshift({ id: `roi-${key}`, matchId, label, odd, closeOdd: closeOdd || odd, stake: 20, status: "PENDING" });
+          const month = new Date().toISOString().slice(0, 7);
+          state.roiLog.unshift({ id: `roi-${key}`, matchId, month, label, odd, closeOdd: closeOdd || odd, stake: 20, status: "PENDING" });
         }
       }
       autoResolveRoiLog();
@@ -415,17 +520,84 @@
       render();
     }
 
-    function computeRoiStats(){
-      let stake = 0, ret = 0, clvSum = 0, clvN = 0;
-      state.roiLog.forEach(r => {
-        if(r.status === "WIN"){ stake += r.stake; ret += r.stake * r.odd; }
-        else if(r.status === "LOSS"){ stake += r.stake; }
+    function computeRoiStats(rows = state.roiLog){
+      let stake = 0, ret = 0, clvSum = 0, clvN = 0, wins = 0, resolved = 0;
+      rows.forEach(r => {
+        if(r.status === "WIN"){ stake += r.stake; ret += r.stake * r.odd; wins++; resolved++; }
+        else if(r.status === "LOSS"){ stake += r.stake; resolved++; }
         if(r.closeOdd > 1 && r.odd > 1){ clvSum += (r.odd / r.closeOdd - 1) * 100; clvN++; }
       });
       const profit = ret - stake;
       const roi = stake > 0 ? (profit / stake) * 100 : 0;
       const clv = clvN > 0 ? clvSum / clvN : 0;
-      return { stake, ret, profit, roi, clv };
+      const winRate = resolved > 0 ? (wins / resolved) * 100 : 0;
+      return { stake, ret, profit, roi, clv, wins, resolved, winRate };
+    }
+
+    function renderMatchCards(list, bookOdd){
+      if(!list.length){
+        return `<div class="panel empty">Aucun match pour ce filtre.</div>`;
+      }
+      return `<div class="picks-grid">${list.map(m => {
+        const bestSide = m.probs.home >= m.probs.away ? "home" : "away";
+        const bestPct = m.probs[bestSide];
+        const bestOdd = bookOdd > 1 ? bookOdd : m.odds[bestSide];
+        const closeOdd = m.odds.close?.[bestSide] || bestOdd;
+        const ai = iaMaxPlus(bestPct, bestOdd, closeOdd);
+        const trackedKey = `${m.id}:${bestSide}`;
+        const isTracked = state.tracked.includes(trackedKey);
+        const pillCls = bestPct >= 60 ? "pill-hi" : bestPct >= 50 ? "pill-mid" : "pill-lo";
+        const verdictCls = ai.edge >= 0.08 ? "v-go" : ai.edge >= 0 ? "v-mid" : "v-no";
+
+        const ouLines = computeOverUnderLines(m);
+        const bestOu = ouLines.reduce((a, b) => (b.pct > a.pct ? b : a), ouLines[0]);
+
+        const markets = [
+          { key: "home", label: `V1 · ${m.home}`, tagLabel: `${m.home} vs ${m.away} — V1 (V N V)`, pct: m.probs.home, odd: m.odds.home, close: m.odds.close?.home },
+          { key: "draw", label: "N · Nul", tagLabel: `${m.home} vs ${m.away} — N (V N V)`, pct: m.probs.draw, odd: m.odds.draw, close: m.odds.close?.draw },
+          { key: "away", label: `V2 · ${m.away}`, tagLabel: `${m.home} vs ${m.away} — V2 (V N V)`, pct: m.probs.away, odd: m.odds.away, close: m.odds.close?.away }
+        ];
+
+        const extraMarkets = [
+          { key: "o15", label: "+1.5 Buts (FT)", tagLabel: `${m.home} vs ${m.away} — +1.5 Buts`, pct: m.probs.o15, odd: m.odds.o15, close: m.odds.close?.o15 },
+          { key: "u35ht", label: "3.5 Mi-Temps (-3.5 HT)", tagLabel: `${m.home} vs ${m.away} — 3.5 Mi-Temps`, pct: m.probs.u35ht, odd: m.odds.u35ht, close: m.odds.close?.u35ht }
+        ];
+
+        return `
+          <article class="pick-card ${isTracked ? "is-tracked" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <b>${m.home} vs ${m.away}</b>
+              <span class="pill ${pillCls}">${m.status === "FT" ? `FT ${m.score}` : m.status === "LIVE" ? `LIVE ${m.score}` : m.kickoff}</span>
+            </div>
+            <div class="prematch-probs">
+              <div><span>Avant match · V1</span><b>${m.probs.home}%</b></div>
+              <div><span>Avant match · N</span><b>${m.probs.draw}%</b></div>
+              <div><span>Avant match · V2</span><b>${m.probs.away}%</b></div>
+            </div>
+            <div class="pick-outcome">
+              IA Max+ : ${bestSide === "home" ? `V1 ${m.home}` : `V2 ${m.away}`} (${bestPct}%) · Conseil O/U : ${bestOu.pick} (${bestOu.pct}%) · Cote ${bestOdd.toFixed(2)}
+            </div>
+            <div class="verdict-box ${verdictCls}">
+              <b>Edge : ${ai.edge >= 0 ? "+" : ""}${(ai.edge * 100).toFixed(1)}% · Kelly 1/4 : ${ai.stakeEur.toFixed(0)}€ · CLV ${ai.clv >= 0 ? "+" : ""}${ai.clv.toFixed(1)}% · Conf. ${ai.conf}%</b>
+              ${m.status === "FT" ? `Score final : ${m.score}` : m.status === "LIVE" ? `En direct : ${m.score}` : `Fenêtre pré-match (J+${m.dayOffset})`}
+            </div>
+            <div class="market-group-title">Conseil Buts (0.5 → 4.5)</div>
+            <div class="ou-strip">
+              ${ouLines.map(o => `<div class="ou-cell ${o.line === bestOu.line ? "best" : ""}"><b>${o.pick}</b><span>${o.pct}%</span></div>`).join("")}
+            </div>
+            <div class="market-group-title">V N V (1 N 2)</div>
+            ${markets.map(mk => {
+              const tr = state.tracked.includes(`${m.id}:${mk.key}`);
+              return `<div class="market"><span>${mk.label}</span><span class="pct num">${mk.pct}%</span><span class="odd num">${mk.odd.toFixed(2)}</span><button type="button" class="secondary mini" onclick="toggleTrack('${m.id}','${mk.key}','${mk.tagLabel}',${mk.odd},${mk.close || mk.odd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
+            }).join("")}
+            <div class="market-group-title">Buts &amp; Mi-Temps</div>
+            ${extraMarkets.map(mk => {
+              const tr = state.tracked.includes(`${m.id}:${mk.key}`);
+              return `<div class="market"><span>${mk.label}</span><span class="pct num">${mk.pct}%</span><span class="odd num">${mk.odd.toFixed(2)}</span><button type="button" class="secondary mini" onclick="toggleTrack('${m.id}','${mk.key}','${mk.tagLabel}',${mk.odd},${mk.close || mk.odd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
+            }).join("")}
+          </article>
+        `;
+      }).join("")}</div>`;
     }
 
     function render(){
@@ -466,38 +638,107 @@
 
       const view = document.getElementById("view");
 
-      if(currentTab === "standings"){
-        const rows = STANDINGS.filter(r => league === "all" || r.lg === league);
-        document.getElementById("count").textContent = rows.length;
+      if(currentTab === "schedule"){
+        const base = state.matches.filter(m => (league === "all" || m.league === league) && (m.dayOffset ?? 0) <= scheduleDays);
+        document.getElementById("count").textContent = base.length;
+        document.getElementById("countLabel").textContent = `${scheduleDays} jours`;
         view.innerHTML = `
-          <div class="panel standings-wrap">
-            <table class="standings-tbl">
-              <thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead>
-              <tbody>${rows.map(r => `<tr><td class="standings-pos">${r.pos}</td><td><b>${r.team}</b></td><td class="num">${r.j}</td><td class="num">${r.v}</td><td class="num">${r.n}</td><td class="num">${r.d}</td><td class="standings-pts num">${r.pts}</td></tr>`).join("")}</tbody>
-            </table>
+          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <b>Fenêtre calendrier : ${scheduleDays} jours</b>
+            <div class="subtabs" style="margin:0">
+              <button type="button" class="subtab-btn ${scheduleDays === 7 ? "active" : ""}" onclick="setScheduleDays(7)">7 jours</button>
+              <button type="button" class="subtab-btn ${scheduleDays === 14 ? "active" : ""}" onclick="setScheduleDays(14)">14 jours</button>
+            </div>
           </div>
+          ${renderMatchCards(base, bookOdd)}
         `;
         return;
       }
 
-      if(currentTab === "roi"){
+      if(currentTab === "standings"){
+        const leagueKeys = league === "all" ? Object.keys(LEAGUES) : [league];
+        document.getElementById("count").textContent = leagueKeys.length;
+        document.getElementById("countLabel").textContent = "championnats";
+        view.innerHTML = leagueKeys.map(lgKey => {
+          const rows = STANDINGS.filter(r => r.lg === lgKey);
+          return `
+            <div class="panel standings-wrap">
+              <div class="league-block-title"><span>${LEAGUES[lgKey]}</span><span class="pill pill-blue">${rows.length} équipes</span></div>
+              <table class="standings-tbl">
+                <thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead>
+                <tbody>${rows.map(r => `<tr><td class="standings-pos">${r.pos}</td><td><b>${r.team}</b></td><td class="num">${r.j}</td><td class="num">${r.v}</td><td class="num">${r.n}</td><td class="num">${r.d}</td><td class="standings-pts num">${r.pts}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      if(currentTab === "h2h"){
+        const h2hList = state.matches.filter(m => league === "all" || m.league === league);
+        document.getElementById("count").textContent = h2hList.length;
+        document.getElementById("countLabel").textContent = "confrontations";
+        view.innerHTML = `<div class="h2h-grid">${h2hList.map(m => `
+          <div class="h2h-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <b>${m.home} vs ${m.away}</b>
+              <span class="pill pill-blue">${LEAGUES[m.league] || m.league}</span>
+            </div>
+            <div style="color:var(--muted);font-size:12px;margin-top:4px">5 dernières confrontations (domicile-extérieur)</div>
+            <div class="h2h-pills">${(m.h2h || []).map(sc => `<span class="h2h-chip num">${sc}</span>`).join("")}</div>
+          </div>
+        `).join("")}</div>`;
+        return;
+      }
+
+      if(currentTab === "gains"){
         document.getElementById("count").textContent = state.roiLog.length;
+        document.getElementById("countLabel").textContent = "paris suivis";
+
+        const byMonth = {};
+        state.roiLog.forEach(r => {
+          const k = r.month || "2026-12";
+          if(!byMonth[k]) byMonth[k] = [];
+          byMonth[k].push(r);
+        });
+        const months = Object.keys(byMonth).sort().reverse();
+
         view.innerHTML = `
           <div class="roi-box">
             <div class="combo-head">
-              <h3>Suivi ROI &amp; Paris</h3>
+              <h3>Gains &amp; Suivi ROI</h3>
               <button type="button" class="secondary mini" onclick="state.roiLog=[];saveState();render()">Vider</button>
             </div>
-            <div class="combo-stats">
-              <div class="combo-stat"><b>${roiStats.stake.toFixed(0)}€</b><span>Mises résolues</span></div>
-              <div class="combo-stat"><b>${roiStats.profit >= 0 ? "+" : ""}${roiStats.profit.toFixed(2)}€</b><span>Profit net</span></div>
-              <div class="combo-stat"><b>${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%</b><span>ROI</span></div>
-              <div class="combo-stat"><b>${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%</b><span>CLV moyen</span></div>
+            <div class="subtabs">
+              <button type="button" class="subtab-btn ${gainsSubTab === "roi" ? "active" : ""}" onclick="switchGainsSub('roi')">Suivi ROI</button>
+              <button type="button" class="subtab-btn ${gainsSubTab === "month" ? "active" : ""}" onclick="switchGainsSub('month')">Gains du mois</button>
             </div>
-            ${state.roiLog.length ? state.roiLog.map(r => {
-              const cls = r.status === "WIN" ? "roi-win" : r.status === "LOSS" ? "roi-loss" : "roi-void";
-              return `<div class="roi-row ${cls}"><div><b>${r.label}</b> · Cote <span class="odd num">${r.odd.toFixed(2)}</span> · Clôture <span class="num">${(r.closeOdd || r.odd).toFixed(2)}</span> · Mise <span class="num">${r.stake}€</span></div><span class="pill ${r.status === "WIN" ? "pill-hi" : r.status === "LOSS" ? "pill-lo" : "pill-mid"}">${r.status}</span></div>`;
-            }).join("") : `<div class="empty">Aucun pari enregistré.</div>`}
+            ${gainsSubTab === "roi" ? `
+              <div class="combo-stats">
+                <div class="combo-stat"><b>${roiStats.stake.toFixed(0)}€</b><span>Mises résolues</span></div>
+                <div class="combo-stat"><b>${roiStats.profit >= 0 ? "+" : ""}${roiStats.profit.toFixed(2)}€</b><span>Profit net</span></div>
+                <div class="combo-stat"><b>${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%</b><span>ROI</span></div>
+                <div class="combo-stat"><b>${roiStats.winRate.toFixed(0)}%</b><span>Réussite</span></div>
+                <div class="combo-stat"><b>${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%</b><span>CLV moyen</span></div>
+              </div>
+              ${state.roiLog.length ? state.roiLog.map(r => {
+                const cls = r.status === "WIN" ? "roi-win" : r.status === "LOSS" ? "roi-loss" : "roi-void";
+                return `<div class="roi-row ${cls}"><div><b>${r.label}</b> · <span style="color:var(--muted)">${r.month || ""}</span> · Cote <span class="odd num">${r.odd.toFixed(2)}</span> · Mise <span class="num">${r.stake}€</span></div><span class="pill ${r.status === "WIN" ? "pill-hi" : r.status === "LOSS" ? "pill-lo" : "pill-mid"}">${r.status}</span></div>`;
+              }).join("") : `<div class="empty">Aucun pari enregistré.</div>`}
+            ` : `
+              ${months.length ? months.map(mKey => {
+                const st = computeRoiStats(byMonth[mKey]);
+                return `
+                  <div class="panel" style="margin-bottom:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                      <b>Mois ${mKey}</b>
+                      <span class="pill ${st.profit >= 0 ? "pill-hi" : "pill-lo"}">${st.profit >= 0 ? "+" : ""}${st.profit.toFixed(2)}€ (${st.roi >= 0 ? "+" : ""}${st.roi.toFixed(1)}%)</span>
+                    </div>
+                    <div style="color:var(--muted);font-size:12px;margin-top:4px">${byMonth[mKey].length} paris · Mises résolues : ${st.stake.toFixed(0)}€ · CLV : ${st.clv >= 0 ? "+" : ""}${st.clv.toFixed(1)}%</div>
+                  </div>
+                `;
+              }).join("") : `<div class="empty">Aucun gain mensuel enregistré.</div>`}
+            `}
           </div>
         `;
         return;
@@ -508,45 +749,8 @@
         : filtered;
 
       document.getElementById("count").textContent = list.length;
-
-      if(!list.length){
-        view.innerHTML = `<div class="panel empty">Aucun match pour ce filtre.</div>`;
-        return;
-      }
-
-      view.innerHTML = `<div class="picks-grid">${list.map(m => {
-        const bestSide = m.probs.home >= m.probs.away ? "home" : "away";
-        const bestPct = m.probs[bestSide];
-        const bestOdd = bookOdd > 1 ? bookOdd : m.odds[bestSide];
-        const closeOdd = m.odds.close?.[bestSide] || bestOdd;
-        const ai = iaMaxPlus(bestPct, bestOdd, closeOdd);
-        const trackedKey = `${m.id}:${bestSide}`;
-        const isTracked = state.tracked.includes(trackedKey);
-        const pillCls = bestPct >= 60 ? "pill-hi" : bestPct >= 50 ? "pill-mid" : "pill-lo";
-        const verdictCls = ai.edge >= 0.08 ? "v-go" : ai.edge >= 0 ? "v-mid" : "v-no";
-
-        return `
-          <article class="pick-card ${isTracked ? "is-tracked" : ""}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <b>${m.home} vs ${m.away}</b>
-              <span class="pill ${pillCls}">${m.status === "FT" ? `FT ${m.score}` : m.kickoff}</span>
-            </div>
-            <div class="pick-outcome">
-              IA Max+ : ${bestSide === "home" ? m.home : m.away} · <span class="pct num">${bestPct}%</span> · Cote <span class="odd num">${bestOdd.toFixed(2)}</span> · Conf. ${ai.conf}%
-            </div>
-            <div class="verdict-box ${verdictCls}">
-              <b>Edge : ${ai.edge >= 0 ? "+" : ""}${(ai.edge * 100).toFixed(1)}% · Kelly 1/4 : ${ai.stakeEur.toFixed(0)}€ · CLV ${ai.clv >= 0 ? "+" : ""}${ai.clv.toFixed(1)}%</b>
-              ${m.status === "FT" ? `Score final vérifié : ${m.score}` : m.status === "LIVE" ? `En cours : ${m.score}` : "Fenêtre pré-match"}
-            </div>
-            ${["home", "draw", "away"].map(side => {
-              const labelSide = side === "home" ? `1 · ${m.home}` : side === "draw" ? "N · Nul" : `2 · ${m.away}`;
-              const tr = state.tracked.includes(`${m.id}:${side}`);
-              const cOdd = m.odds.close?.[side] || m.odds[side];
-              return `<div class="market"><span>${labelSide}</span><span class="pct num">${m.probs[side]}%</span><span class="odd num">${m.odds[side].toFixed(2)}</span><button type="button" class="secondary mini ${tr ? "tracked-btn" : ""}" onclick="toggleTrack('${m.id}','${side}','${m.home} vs ${m.away} — ${side === "home" ? "1" : side === "draw" ? "N" : "2"}',${m.odds[side]},${cOdd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
-            }).join("")}
-          </article>
-        `;
-      }).join("")}</div>`;
+      document.getElementById("countLabel").textContent = "sélections";
+      view.innerHTML = renderMatchCards(list, bookOdd);
     }
 
     syncNow();
