@@ -82,6 +82,9 @@ details summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:700;
   .controls{grid-template-columns:1fr 1fr}
   .controls input#team,.controls button#refresh{grid-column:1 / -1}
 }
+  html, body { max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
+header { padding-top: calc(14px + max(24px, env(safe-area-inset-top))); gap: 8px; flex-wrap: wrap; }
+.controls select, .controls input, .controls button, select, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .combo-box{background:linear-gradient(145deg,#132c20,#0d2017);border:1px solid #3c8c5e;border-radius:16px;padding:15px;margin-bottom:14px}
 .combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .combo-head h3{margin:0;font-size:17px;color:var(--green)}
