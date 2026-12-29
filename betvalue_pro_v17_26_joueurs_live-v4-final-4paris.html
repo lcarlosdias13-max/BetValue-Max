@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>BetValue Pro V17.26 — IA Max</title>
+<title>BetValue Pro V17.27 — IA Max</title>
 <style>
 :root{
   --bg:#07130f;--panel:#10231b;--panel2:#142c22;--line:#254535;
@@ -179,12 +179,12 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 </style>
 <meta name="application-name" content="BetValue Pro">
 <meta name="apple-mobile-web-app-title" content="BetValue Pro">
-<link rel="manifest" href="data:application/manifest+json;charset=utf-8,{%22name%22:%22BetValue%20Pro%20V17.26%22,%22short_name%22:%22BetValue%20Pro%22,%22start_url%22:%22./%22,%22display%22:%22standalone%22,%22background_color%22:%22#07130f%22,%22theme_color%22:%22#07130f%22,%22orientation%22:%22portrait-primary%22}">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,{%22name%22:%22BetValue%20Pro%20V17.27%22,%22short_name%22:%22BetValue%20Pro%22,%22start_url%22:%22./%22,%22display%22:%22standalone%22,%22background_color%22:%22#07130f%22,%22theme_color%22:%22#07130f%22,%22orientation%22:%22portrait-primary%22}">
 </head>
 <body>
 <header>
   <div class="wrap" style="padding:0">
-    <h1><span>⚽ BetValue <span style="color:var(--green)">Pro</span></span><span class="tag">V17.26 · IA MAX</span></h1>
+    <h1><span>⚽ BetValue <span style="color:var(--green)">Pro</span></span><span class="tag">V17.27 · IA MAX</span></h1>
     <p>Top 8 Sûrs · Classements tous championnats · Confrontations · Joueurs Live &amp; IA</p>
   </div>
 </header>
@@ -492,19 +492,44 @@ function evaluateOutcomeAgainstGame(outcome,g){
   if(lbl.includes('btts · non'))return !btts?'WIN':'LOSS';
   return null;
 }
+function findFinishedScoreForRoi(item){
+  const idParts=String(item.id||'').split('|').slice(0,4).join('|');
+  const g=games.find(x=>isPlayed(x)&&matchKey(x)===idParts);
+  if(g)return{hs:+g.ft_home,as:+g.ft_away,game:g};
+  const parts=String(item.match||'').split('—').map(s=>normTeamName(s));
+  if(parts.length===2){
+    const ls=LIVE_SCORES[parts[0]+'|'+parts[1]];
+    if(ls&&ls.state==='post'&&Number.isFinite(ls.hs)&&Number.isFinite(ls.as))return{hs:ls.hs,as:ls.as,game:null};
+  }
+  return null;
+}
 function autoResolveRoiLog(){
   let changed=0;
   roiLog.forEach(item=>{
     if(!item)return;
-    if(String(item.id||'').startsWith('TICKET|')&&item.status==='PENDING'){
+    if(String(item.id||'').startsWith('TICKET|')){
       const parts=String(item.id).split('|').slice(2);
-      if(parts.length){let allResolved=true,allWin=true;for(const seg of parts){const idxSep=seg.lastIndexOf(':'),mk=idxSep>0?seg.slice(0,idxSep):seg,lbl=idxSep>0?seg.slice(idxSep+1):'',gm=games.find(x=>isPlayed(x)&&matchKey(x)===mk);if(!gm){allResolved=false;break;}if(evaluateOutcomeAgainstGame(lbl,gm)!=='WIN')allWin=false;}if(allResolved){item.status=allWin?'WIN':'LOSS';changed++;}}
+      if(parts.length){
+        let allResolved=true,allWin=true;
+        for(const seg of parts){
+          const idxSep=seg.lastIndexOf(':'),mk=idxSep>0?seg.slice(0,idxSep):seg,lbl=idxSep>0?seg.slice(idxSep+1):'';
+          const gm=games.find(x=>isPlayed(x)&&matchKey(x)===mk);
+          if(!gm){allResolved=false;break;}
+          if(evaluateOutcomeAgainstGame(lbl,gm)!=='WIN')allWin=false;
+        }
+        if(allResolved&&item.status==='PENDING'){item.status=allWin?'WIN':'LOSS';changed++;}
+      }
       return;
     }
-    const g=games.find(x=>isPlayed(x)&&matchKey(x)===String(item.id||'').split('|').slice(0,4).join('|'));
-    if(g){item.resultScore=`${g.ft_home}–${g.ft_away}`;if(item.status==='PENDING'){const res=evaluateOutcomeAgainstGame(item.outcome,g);if(res){item.status=res;changed++;}}return;}
-    const parts=String(item.match||'').split('—').map(s=>normTeamName(s));
-    if(parts.length===2){const ls=LIVE_SCORES[parts[0]+'|'+parts[1]];if(ls&&ls.state==='post'&&Number.isFinite(ls.hs)&&Number.isFinite(ls.as)){item.resultScore=`${ls.hs}–${ls.as}`;if(item.status==='PENDING'){const res=evaluateOutcomeAgainstGame(item.outcome,{ft_home:ls.hs,ft_away:ls.as});if(res){item.status=res;changed++;}}}}
+    const fin=findFinishedScoreForRoi(item);
+    if(fin){
+      const sc=`${fin.hs}–${fin.as}`;
+      if(item.resultScore!==sc){item.resultScore=sc;changed++;}
+      if(item.status==='PENDING'){
+        const res=evaluateOutcomeAgainstGame(item.outcome,{ft_home:fin.hs,ft_away:fin.as});
+        if(res){item.status=res;changed++;}
+      }
+    }
   });
   if(changed>0)saveRoi();
 }
@@ -886,9 +911,15 @@ function render(){
 
   if(currentTab==='roi'){
     autoResolveRoiLog();
-    const done=roiLog.filter(x=>x.status==='WIN'||x.status==='LOSS'||x.status==='VOID'),wins=done.filter(x=>x.status==='WIN').length,profit=done.reduce((a,x)=>a+(x.status==='WIN'?(x.odd-1):(x.status==='VOID'?0:-1)),0);
-    document.getElementById('count').textContent=roiLog.length;document.getElementById('countLabel').textContent='paris suivis';
-    document.getElementById('roiView').innerHTML=`<section class="roi-box"><div class="combo-head"><h3>📊 Suivi ROI</h3><span class="pill ${profit>=0?'pill-hi':'pill-lo'}">${profit>=0?'+':''}${profit.toFixed(2)} u</span></div><div class="combo-stats"><div class="combo-stat"><b>${done.length}</b><span>Terminés</span></div><div class="combo-stat"><b>${wins}</b><span>Gagnés</span></div><div class="combo-stat"><b>${pct(done.length?wins/done.length:0)}</b><span>Réussite</span></div></div><div class="roi-tools"><button type="button" class="secondary mini" onclick="exportRoiJson()">💾 Export JSON</button><label class="secondary mini" style="cursor:pointer;display:inline-flex;align-items:center">📥 Import JSON<input type="file" accept="application/json" style="display:none" onchange="importRoiJson(this)"></label><button type="button" class="danger" onclick="clearFinishedRoi()">🧹 Purger terminés</button></div></section><section class="panel">${roiLog.length?roiLog.map((x,i)=>{const isWin=x.status==='WIN',isLoss=x.status==='LOSS',isVoid=x.status==='VOID';return `<div class="roi-row ${isWin?'roi-win':(isLoss?'roi-loss':(isVoid?'roi-void':''))}"><div><b>${escHtml(x.team)}</b> · ${escHtml(x.outcome)} <div class="foot">${escHtml(x.comp)} · ${x.date} · Cote ${Number(x.odd||1).toFixed(2)}</div></div><div style="display:flex;gap:5px"><button type="button" class="secondary mini" onclick="setRoiStatus(${i},'WIN')">✅</button><button type="button" class="secondary mini" onclick="setRoiStatus(${i},'LOSS')">❌</button><button type="button" class="danger" onclick="delRoi(${i})">✕</button></div></div>`;}).join(''):'<div class="empty">Aucun pari suivi.</div>'}</section>`;
+    const done=roiLog.filter(x=>x.status==='WIN'||x.status==='LOSS'||x.status==='VOID');
+    const wins=done.filter(x=>x.status==='WIN').length;
+    const losses=done.filter(x=>x.status==='LOSS').length;
+    const pending=roiLog.filter(x=>x.status==='PENDING').length;
+    const profit=done.reduce((a,x)=>a+(x.status==='WIN'?(Number(x.odd||1)-1):(x.status==='VOID'?0:-1)),0);
+    const winRate=done.length?(wins/done.length):0;
+    document.getElementById('count').textContent=done.length?pct(winRate):'—';
+    document.getElementById('countLabel').textContent=`réussite (${wins}/${done.length})`;
+    document.getElementById('roiView').innerHTML=`<section class="roi-box"><div class="combo-head"><h3>📊 Suivi ROI</h3><span class="pill ${profit>=0?'pill-hi':'pill-lo'}">${profit>=0?'+':''}${profit.toFixed(2)} u</span></div><div class="combo-stats"><div class="combo-stat"><b>${done.length}</b><span>Terminés</span></div><div class="combo-stat"><b style="color:var(--green)">${wins}</b><span>Gagnés</span></div><div class="combo-stat"><b style="color:var(--red)">${losses}</b><span>Perdus</span></div><div class="combo-stat"><b>${pct(winRate)}</b><span>Réussite</span></div><div class="combo-stat"><b>${pending}</b><span>En attente</span></div></div><div class="roi-tools"><button type="button" class="secondary mini" onclick="exportRoiJson()">💾 Export JSON</button><label class="secondary mini" style="cursor:pointer;display:inline-flex;align-items:center">📥 Import JSON<input type="file" accept="application/json" style="display:none" onchange="importRoiJson(this)"></label><button type="button" class="danger" onclick="clearFinishedRoi()">🧹 Purger terminés</button></div></section><section class="panel">${roiLog.length?roiLog.map((x,i)=>{const isWin=x.status==='WIN',isLoss=x.status==='LOSS',isVoid=x.status==='VOID';const badgeCls=isWin?'pill-hi':(isLoss?'pill-lo':(isVoid?'pill-mid':'pill-blue'));const badgeTxt=isWin?'✅ Gagné':(isLoss?'❌ Perdu':(isVoid?'⚪ Remb.':'⏳ En attente'));const scoreTxt=x.resultScore?` · Score : <b>${escHtml(x.resultScore)}</b>`:'';return `<div class="roi-row ${isWin?'roi-win':(isLoss?'roi-loss':(isVoid?'roi-void':''))}"><div><b>${escHtml(x.team)}</b> · ${escHtml(x.outcome)} <div class="foot">${escHtml(x.comp)} · ${x.date} · Cote ${Number(x.odd||1).toFixed(2)}${scoreTxt}</div></div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><span class="pill ${badgeCls}">${badgeTxt}</span><button type="button" class="secondary mini" onclick="setRoiStatus(${i},'WIN')">✅ Gagné</button><button type="button" class="secondary mini" onclick="setRoiStatus(${i},'LOSS')">❌ Perdu</button><button type="button" class="secondary mini" onclick="setRoiStatus(${i},'VOID')">⚪</button><button type="button" class="danger" onclick="delRoi(${i})">✕</button></div></div>`;}).join(''):'<div class="empty">Aucun pari suivi.</div>'}</section>`;
     renderLiveBanner();return;
   }
 
@@ -911,17 +942,30 @@ function render(){
   if(currentTab==='gains'){
     const nowMonth=new Date().toISOString().slice(0,7);
     const months=[...new Set([nowMonth,...gainsLog.map(x=>String(x.date||'').slice(0,7)).filter(Boolean)])].sort().reverse();
-    const effMonth=(gainsMonth!=='all'&&months.includes(gainsMonth))?gainsMonth:'all';
+    const isCumulTab=(gainsMonth==='cumul');
+    const effMonth=(!isCumulTab&&gainsMonth!=='all'&&months.includes(gainsMonth))?gainsMonth:'all';
     const scoped=effMonth==='all'?gainsLog:gainsLog.filter(x=>String(x.date||'').slice(0,7)===effMonth);
     const netMonth=gainsLog.filter(x=>String(x.date||'').startsWith(nowMonth)).reduce((a,x)=>a+(Number(x.amount)||0),0);
     const netScoped=scoped.reduce((a,x)=>a+(Number(x.amount)||0),0);
     const gainSum=scoped.filter(x=>Number(x.amount)>=0).reduce((a,x)=>a+(Number(x.amount)||0),0);
     const lossSum=scoped.filter(x=>Number(x.amount)<0).reduce((a,x)=>a+(Number(x.amount)||0),0);
     const progressPct=Math.max(0,Math.min(100,(netMonth/Math.max(1,monthlyGoal))*100));
-    const monthTabsHtml=`<div class="subtabs"><button type="button" class="subtab-btn ${effMonth==='all'?'active':''}" onclick="setGainsMonth('all')">Tous les mois</button>${months.map(m=>`<button type="button" class="subtab-btn ${effMonth===m?'active':''}" onclick="setGainsMonth('${m}')">${escHtml(formatMonthLabel(m,nowMonth))}</button>`).join('')}</div>`;
-    document.getElementById('count').textContent=(netScoped>=0?'+':'')+netScoped.toFixed(2)+' €';
-    document.getElementById('countLabel').textContent=effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth);
-    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div></section><section class="panel"><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${x.date}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${x.id}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`;
+    const monthTabsHtml=`<div class="subtabs"><button type="button" class="subtab-btn ${!isCumulTab&&effMonth==='all'?'active':''}" onclick="setGainsMonth('all')">Tous les mois</button><button type="button" class="subtab-btn ${isCumulTab?'active':''}" onclick="setGainsMonth('cumul')">📊 Cumul mensuel</button>${months.map(m=>`<button type="button" class="subtab-btn ${!isCumulTab&&effMonth===m?'active':''}" onclick="setGainsMonth('${m}')">${escHtml(formatMonthLabel(m,nowMonth))}</button>`).join('')}</div>`;
+
+    const monthsAsc=[...months].sort();
+    let runningCum=0;
+    const cumulRows=monthsAsc.map(m=>{
+      const mItems=gainsLog.filter(x=>String(x.date||'').slice(0,7)===m);
+      const mGain=mItems.filter(x=>Number(x.amount)>=0).reduce((a,x)=>a+(Number(x.amount)||0),0);
+      const mLoss=mItems.filter(x=>Number(x.amount)<0).reduce((a,x)=>a+(Number(x.amount)||0),0);
+      const mNet=mGain+mLoss;
+      runningCum+=mNet;
+      return{month:m,label:formatMonthLabel(m,nowMonth),count:mItems.length,gain:mGain,loss:mLoss,net:mNet,cum:runningCum};
+    }).reverse();
+
+    document.getElementById('count').textContent=(isCumulTab?runningCum:netScoped)>=0?'+'+(isCumulTab?runningCum:netScoped).toFixed(2)+' €':(isCumulTab?runningCum:netScoped).toFixed(2)+' €';
+    document.getElementById('countLabel').textContent=isCumulTab?'cumul global':(effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth));
+    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}${isCumulTab?'':`<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div>`}</section>${isCumulTab?`<section class="panel"><div class="combo-head"><h3>📊 Cumul des gains &amp; pertes par mois</h3><span class="pill ${runningCum>=0?'pill-hi':'pill-lo'}">Cumul : ${runningCum>=0?'+':''}${runningCum.toFixed(2)} €</span></div><div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>Mois</th><th>Mouvements</th><th>Gains</th><th>Pertes</th><th>Net du mois</th><th>Cumul</th></tr></thead><tbody>${cumulRows.map(r=>`<tr><td><b>${escHtml(r.label)}</b></td><td>${r.count}</td><td class="pct">+${r.gain.toFixed(2)} €</td><td style="color:var(--red);font-weight:800">${r.loss.toFixed(2)} €</td><td><span class="pill ${r.net>=0?'pill-hi':'pill-lo'}">${r.net>=0?'+':''}${r.net.toFixed(2)} €</span></td><td class="standings-pts">${r.cum>=0?'+':''}${r.cum.toFixed(2)} €</td></tr>`).join('')||`<tr><td colspan="6" class="empty">Aucun mois enregistré.</td></tr>`}</tbody></table></div></section>`:`<section class="panel"><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${x.date}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${x.id}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`}`;
     renderLiveBanner();return;
   }
 
