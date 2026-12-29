@@ -2,21 +2,21 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <meta name="theme-color" content="#06100d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="application-name" content="BetValue Pro">
   <meta name="apple-mobile-web-app-title" content="BetValue Pro">
-  <title>BetValue Pro V17.28 — IA Max+</title>
+  <title>BetValue Pro V17.27 — IA Max+</title>
   <style>
     :root{
       --bg:#06100d;
-      --panel:rgba(14,33,25,.88);
-      --panel2:rgba(21,47,36,.95);
+      --panel:rgba(14,33,25,.86);
+      --panel2:rgba(21,47,36,.94);
       --line:rgba(110,231,183,.16);
-      --line-strong:rgba(52,211,153,.42);
+      --line-strong:rgba(52,211,153,.38);
       --txt:#f2fbf5;
       --muted:#9ab5a6;
       --green:#34d399;
@@ -26,7 +26,7 @@
       --blue:#60a5fa;
       --radius-lg:20px;
       --radius-md:14px;
-      --shadow:0 14px 34px rgba(0,0,0,.38);
+      --shadow:0 14px 34px rgba(0,0,0,.35);
     }
 
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -35,34 +35,34 @@
     body{
       background:
         radial-gradient(900px 420px at 85% -5%,rgba(52,211,153,.16),transparent 60%),
-        radial-gradient(700px 360px at 10% 0%,rgba(96,165,250,.09),transparent 55%),
+        radial-gradient(700px 360px at 10% 0%,rgba(96,165,250,.08),transparent 55%),
         var(--bg);
       color:var(--txt);
       font:15px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      padding-bottom:calc(88px + env(safe-area-inset-bottom));
+      padding-bottom:44px;
     }
 
-    .num,.pct,.odd,.verdict-box,.score-chip,.combo-stat b,.standings-tbl td,.live-score-big{
+    .num,.pct,.odd,.pick-metrics,.verdict-box,.score-chip,.combo-stat b,.ai-cell b,.standings-tbl td,.players-tbl td,.live-score-big{
       font-variant-numeric:tabular-nums;
     }
 
     header{
       position:sticky;top:0;z-index:30;
-      padding:calc(16px + env(safe-area-inset-top)) max(14px,calc((100vw - 1260px)/2)) 12px;
-      background:rgba(6,16,13,.84);
+      padding:calc(20px + env(safe-area-inset-top)) max(14px,calc((100vw - 1260px)/2)) 14px;
+      background:rgba(6,16,13,.82);
       backdrop-filter:blur(14px) saturate(140%);
       border-bottom:1px solid var(--line);
     }
 
     h1{
-      margin:0;font-size:clamp(20px,4.8vw,28px);letter-spacing:-.02em;
+      margin:0;font-size:clamp(21px,5vw,30px);letter-spacing:-.02em;
       display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
     }
-    header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    header p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4}
 
     .wrap{max-width:1260px;margin:auto;padding:14px}
 
-    .panel,.combo-box,.roi-box{
+    .panel,.match,.stat-card,.h2h-card{
       background:var(--panel);
       border:1px solid var(--line);
       border-radius:var(--radius-lg);
@@ -77,49 +77,65 @@
       color:#042015;font-weight:900;border-radius:999px;padding:4px 11px;font-size:11px;letter-spacing:.04em;
     }
 
-    .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;margin-bottom:12px}
+    /* Onglets épurés */
+    .tabs{
+      display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+      padding:4px;margin-bottom:12px;
+      background:rgba(9,24,18,.72);border:1px solid var(--line);border-radius:14px;
+    }
     .tabs::-webkit-scrollbar{display:none}
     .tab-btn{
-      flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--muted);
-      border-radius:999px;padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap;
-      transition:transform .15s ease,border-color .15s ease,background .15s ease,color .15s ease;
+      flex:1 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);
+      border-radius:10px;padding:8px 14px;font-weight:600;font-size:12.5px;cursor:pointer;
+      white-space:nowrap;transition:color .15s ease,background .15s ease,border-color .15s ease;
     }
+    .tab-btn:hover{color:var(--txt);background:rgba(255,255,255,.03)}
     .tab-btn.active{
-      background:linear-gradient(135deg,rgba(52,211,153,.24),rgba(16,185,129,.14));
-      color:#fff;border-color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.22) inset;
+      background:rgba(52,211,153,.13);
+      color:var(--green);border-color:rgba(52,211,153,.28);font-weight:700;
     }
 
-    .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+    .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
     select,input,button.action{
-      background:rgba(7,20,15,.9);color:var(--txt);border:1px solid var(--line);
-      border-radius:var(--radius-md);padding:10px 12px;font:inherit;min-height:42px;width:100%;
+      background:rgba(7,20,15,.88);color:var(--txt);border:1px solid var(--line);
+      border-radius:var(--radius-md);padding:11px 12px;font:inherit;min-height:44px;width:100%;
+      transition:border-color .15s ease,box-shadow .15s ease;
     }
     select:focus,input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
     button.action{
       background:linear-gradient(135deg,#22c55e,#10b981);color:#042015;border:0;font-weight:800;cursor:pointer;
     }
+    button.action:hover{filter:brightness(1.06)}
+    button.action:active{transform:scale(.98)}
     button.secondary{
       background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-      border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;
+      border-radius:10px;padding:8px 12px;cursor:pointer;transition:border-color .15s ease,background .15s ease;
     }
+    button.secondary:hover{border-color:var(--line-strong)}
     button.mini{min-height:32px;padding:4px 9px;font-size:11.5px;width:auto}
     button.danger{background:rgba(251,113,133,.14);color:var(--red);border:1px solid rgba(251,113,133,.38)}
 
-    .picks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-    .pick-card{
+    .grid,.picks-grid,.tickets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+
+    .pick-card,.ticket-card{
       background:linear-gradient(165deg,rgba(19,45,35,.92),rgba(9,24,18,.96));
       border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;
       display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+      transition:transform .18s ease,border-color .18s ease;
     }
-    .pick-card.is-tracked{border-color:var(--green)}
+    .pick-card:hover,.ticket-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+    .pick-card.is-tracked,.ticket-card.is-tracked{border-color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.28) inset,var(--shadow)}
+
     .pick-outcome{
       background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.32);
       color:#a7f3d0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13.5px;
     }
+
     .verdict-box{background:rgba(9,26,19,.92);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px}
-    .v-go{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.42);color:#d1fae5}
-    .v-mid{background:rgba(245,199,107,.12);border-color:rgba(245,199,107,.42);color:#fef3c7}
-    .v-no{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.42);color:#ffe4e6}
+    .verdict-box b{display:block;font-size:13px;margin-bottom:2px}
+    .v-go{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.42)}.v-go b{color:var(--green)}
+    .v-mid{background:rgba(245,199,107,.12);border-color:rgba(245,199,107,.42)}.v-mid b{color:var(--gold)}
+    .v-no{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.42)}.v-no b{color:var(--red)}
 
     .pill{border-radius:999px;font-weight:800;font-size:11px;padding:3px 9px;white-space:nowrap}
     .pill-hi{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.38)}
@@ -131,55 +147,54 @@
     .pct{color:var(--green);font-weight:800}
     .odd{color:var(--gold);font-size:12px;font-weight:700}
 
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+    .badge{display:inline-block;font-size:11px;color:var(--gold);border:1px solid rgba(245,199,107,.35);padding:3px 8px;border-radius:999px}
+
+    .combo-box,.roi-box{background:linear-gradient(145deg,rgba(19,45,35,.92),rgba(8,22,16,.96));border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
     .combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .combo-head h3{margin:0;font-size:16px;color:var(--green)}
-    .combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0}
+    .combo-head h3{margin:0;font-size:17px;color:var(--green)}
+    .combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
     .combo-stat{background:rgba(9,26,19,.9);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-    .combo-stat b{display:block;font-size:16px;color:var(--gold)}
+    .combo-stat b{display:block;font-size:17px;color:var(--gold)}
     .combo-stat span{font-size:11px;color:var(--muted)}
 
-    .roi-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:12.5px;flex-wrap:wrap;border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
-    .roi-win{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.42)}
-    .roi-loss{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.42)}
-    .roi-void{background:rgba(245,199,107,.14);border-color:rgba(245,199,107,.42)}
+    .roi-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13px;flex-wrap:wrap;border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
+    .roi-row.roi-win{background:linear-gradient(145deg,rgba(52,211,153,.16),rgba(16,185,129,.08));border-color:rgba(52,211,153,.45)}
+    .roi-row.roi-loss{background:linear-gradient(145deg,rgba(251,113,133,.16),rgba(190,18,60,.08));border-color:rgba(251,113,133,.45)}
+    .roi-row.roi-void{background:linear-gradient(145deg,rgba(245,199,107,.16),rgba(180,130,35,.08));border-color:rgba(245,199,107,.45)}
 
     .live-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(9,26,19,.9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
     .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
 
     .live-banner{background:linear-gradient(145deg,rgba(45,18,28,.9),rgba(23,12,18,.96));border:1px solid rgba(251,113,133,.45);border-radius:16px;padding:14px;margin-bottom:14px}
+    .live-banner-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .live-banner-head h3{margin:0;font-size:16px;color:#fda4af}
     .live-card{background:rgba(18,16,24,.92);border:1px solid rgba(251,113,133,.32);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .live-score-big{font-size:17px;font-weight:900;color:#fff;background:rgba(251,113,133,.22);padding:3px 10px;border-radius:8px}
+    .live-score-big{font-size:18px;font-weight:900;color:#fff;background:rgba(251,113,133,.22);padding:3px 10px;border-radius:8px}
 
     .standings-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    .standings-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+    .standings-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
     .standings-tbl th,.standings-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-    .standings-tbl th{background:#091a13;color:var(--gold);font-size:11px;text-transform:uppercase}
+    .standings-tbl th{background:#091a13;border-bottom:1px solid var(--line-strong);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+    .standings-pos{font-weight:900;color:var(--green);width:40px}
+    .standings-pts{font-weight:900;color:var(--gold)}
 
     .top8-hero{
       position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
       background:linear-gradient(135deg,rgba(16,42,32,.95),rgba(9,24,18,.98));
       border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
     }
-    .top8-hero-kpi{min-width:92px;padding:12px 14px;border-radius:14px;background:rgba(6,16,13,.65);border:1px solid var(--line);text-align:center}
-    .top8-hero-kpi #count{display:block;font-size:28px;font-weight:800;line-height:1;color:var(--green)}
-
-    .details-box{background:rgba(7,20,15,.72);border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:12px;color:var(--muted)}
-    .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:14px}
-    .modal-backdrop.open{display:flex}
-    .modal{width:min(540px,100%);background:#0b1e17;border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow)}
-
-    .bottom-nav{
-      position:fixed;left:0;right:0;bottom:0;z-index:40;
-      display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
-      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
-      background:rgba(6,16,13,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
-    }
-    .bottom-nav button{
-      background:transparent;border:0;color:var(--muted);font-weight:700;font-size:11.5px;padding:6px;border-radius:10px;cursor:pointer;
-    }
-    .bottom-nav button.active{background:rgba(52,211,153,.16);color:var(--green)}
-    .empty{padding:24px;text-align:center;color:var(--muted)}
-    .row-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .top8-hero::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--green),var(--gold))}
+    .top8-hero-left{flex:1;min-width:0;padding-left:8px}
+    .top8-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+    .top8-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+    .top8-hero-title{margin:4px 0;font-size:20px;font-weight:800;line-height:1.2;color:#f3f9f6}
+    .top8-hero-sub{margin:0 0 10px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+    .top8-chips{display:flex;flex-wrap:wrap;gap:6px}
+    .top8-chip{font-size:11px;font-weight:600;color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.28);border-radius:999px;padding:3px 9px}
+    .top8-hero-kpi{flex-shrink:0;min-width:90px;padding:12px 14px;border-radius:14px;background:rgba(6,16,13,.65);border:1px solid var(--line);text-align:center}
+    .top8-hero-kpi #count{display:block;font-size:28px;font-weight:800;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+    .top8-hero-kpi #countLabel{display:block;margin-top:5px;font-size:10.5px;font-weight:600;line-height:1.2;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -187,31 +202,35 @@
     <div class="wrap" style="padding:0">
       <h1>
         <span>BetValue <span style="color:var(--green)">Pro</span></span>
-        <span class="tag">V17.28 · IA MAX+</span>
+        <span class="tag">V17.27 · IA MAX+</span>
       </h1>
-      <p>Consensus IA · Kelly Fractionnel · CLV · Overrides Hors-Code · Export JSON/CSV</p>
+      <p>Top 8 Sûrs · Classements · Confrontations · Joueurs Live · Suivi ROI</p>
     </div>
   </header>
 
   <main class="wrap">
     <section class="top8-hero">
-      <div style="flex:1;min-width:220px">
-        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green)">Moteur IA Max+ · Migration Auto</div>
-        <h2 style="margin:4px 0;font-size:20px;font-weight:800">Top 8 &amp; Value Multi-Marchés</h2>
-        <p style="margin:0;color:var(--muted);font-size:12.5px">Pondération Poisson/xG + Forme + Marché dé-vigé, résolution 1X2 / O2.5 / BTTS / DC et gestion VOID.</p>
+      <div class="top8-hero-left">
+        <div class="top8-eyebrow"><span class="top8-eyebrow-dot"></span>IA Max+ · Fenêtre 7 jours</div>
+        <h2 class="top8-hero-title">Top 8 équipes sûres</h2>
+        <p class="top8-hero-sub">Filtre strict sur les matchs à venir avec probas brutes préservées, Kelly fractionnel et CLV.</p>
+        <div class="top8-chips">
+          <span class="top8-chip">IA Max+</span>
+          <span class="top8-chip">Kelly 1/4</span>
+          <span class="top8-chip">CLV Actif</span>
+        </div>
       </div>
       <div class="top8-hero-kpi">
         <span id="count">0</span>
-        <span style="font-size:10.5px;color:var(--muted)">affichés</span>
+        <span id="countLabel">sélections</span>
       </div>
     </section>
 
     <nav class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" id="tabTop8" onclick="switchTab('top8')">Top 8 Sûrs</button>
+      <button type="button" class="tab-btn active" id="tabTop8" onclick="switchTab('top8')">Top 8</button>
       <button type="button" class="tab-btn" id="tabMatches" onclick="switchTab('matches')">Matchs</button>
       <button type="button" class="tab-btn" id="tabStandings" onclick="switchTab('standings')">Classements</button>
-      <button type="button" class="tab-btn" id="tabRoi" onclick="switchTab('roi')">Suivi ROI &amp; CLV</button>
-      <button type="button" class="tab-btn" id="tabData" onclick="switchTab('data')">Sauvegarde / Overrides</button>
+      <button type="button" class="tab-btn" id="tabRoi" onclick="switchTab('roi')">ROI</button>
     </nav>
 
     <section class="panel">
@@ -228,31 +247,18 @@
           <option value="upcoming">À venir</option>
           <option value="live">En direct</option>
           <option value="ft">Terminés (FT)</option>
-          <option value="void">Reportés / VOID</option>
           <option value="all">Toutes dates</option>
         </select>
-        <select id="sortBy" onchange="render()">
-          <option value="edge">Tri : Value / Edge</option>
-          <option value="prob">Tri : Probabilité IA</option>
-          <option value="odd">Tri : Cote</option>
-        </select>
-        <input id="searchQ" type="search" placeholder="Recherche équipe..." oninput="render()">
-        <input id="bankroll" type="number" min="50" step="10" value="1000" onchange="savePrefs();render()" placeholder="Bankroll (€)">
-        <select id="kellyFrac" onchange="savePrefs();render()">
-          <option value="0.25">Kelly 1/4 (prudent)</option>
-          <option value="0.5">Kelly 1/2 (équilibré)</option>
-          <option value="1">Kelly plein</option>
-        </select>
-        <input id="bookOdd" type="number" step="0.01" min="1.01" placeholder="Cote bookmaker override" oninput="render()">
-        <button type="button" class="action" onclick="syncNow()">Synchro &amp; Résoudre</button>
+        <input id="bookOdd" type="number" step="0.01" min="1.01" placeholder="Cote bookmaker (ex: 1.55)" oninput="render()">
+        <button type="button" class="action" onclick="syncNow()">Synchroniser</button>
       </div>
     </section>
 
     <div class="live-bar">
-      <div><span class="live-dot"></span><span id="syncStatus">Prêt</span></div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div><span class="live-dot"></span><span id="syncStatus">Prêt · Overrides actifs (Tottenham/Brighton FT 1-1, Everton/Man City Live 0-0)</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
         <span class="pill pill-blue" id="clvBadge">CLV: +0.0%</span>
-        <span class="pill pill-hi" id="roiBadge">ROI: +0.0%</span>
+        <span class="badge" id="roiBadge">ROI: 0.0%</span>
       </div>
     </div>
 
@@ -260,77 +266,48 @@
     <div id="view"></div>
   </main>
 
-  <div class="modal-backdrop" id="overrideModal">
-    <div class="modal">
-      <h3 style="margin:0 0 10px;color:var(--green)">Override Score / Statut</h3>
-      <form onsubmit="saveModalOverride(event)">
-        <input type="hidden" id="ovId">
-        <div class="controls" style="margin-bottom:10px">
-          <select id="ovStatus">
-            <option value="UPCOMING">UPCOMING</option>
-            <option value="LIVE">LIVE</option>
-            <option value="FT">FT</option>
-            <option value="VOID">VOID / POSTPONED</option>
-          </select>
-          <input id="ovScore" placeholder="Score (ex: 1-1)">
-          <input id="ovKickoff" placeholder="Libellé (ex: FT ou LIVE 75')">
-        </div>
-        <div class="row-tools">
-          <button type="submit" class="action" style="flex:1">Enregistrer &amp; Résoudre ROI</button>
-          <button type="button" class="secondary" onclick="closeModal()">Annuler</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <nav class="bottom-nav">
-    <button type="button" id="bnTop8" class="active" onclick="switchTab('top8')">Top 8</button>
-    <button type="button" id="bnMatches" onclick="switchTab('matches')">Matchs</button>
-    <button type="button" id="bnRoi" onclick="switchTab('roi')">ROI/CLV</button>
-    <button type="button" id="bnData" onclick="switchTab('data')">Données</button>
-  </nav>
-
   <script>
-    const SCHEMA_VERSION = 1728;
     const STORAGE_KEY = "betvalue_v17_27_state";
+    const BANKROLL = 1000;
+    const KELLY_FRAC = 0.25;
     const MAX_STAKE_PCT = 0.05;
 
     const DEFAULT_MATCHES = [
       {
         id: "tot-bha", league: "ENG_1_premier-league", home: "Tottenham", away: "Brighton",
-        kickoff: "FT", status: "FT", score: "1-1", xg: [1.55, 1.42], form: [0.58, 0.56],
-        probs: { home: 44, draw: 29, away: 27, o25: 56, btts: 61, dc1x: 73 },
-        odds: { home: 2.15, draw: 3.40, away: 3.30, o25: 1.82, btts: 1.70, dc1x: 1.34 }
+        kickoff: "FT", status: "FT", score: "1-1",
+        probs: { home: 44, draw: 29, away: 27 },
+        odds: { home: 2.15, draw: 3.40, away: 3.30, close: { home: 2.08, draw: 3.25, away: 3.20 } }
       },
       {
         id: "eve-mci", league: "ENG_1_premier-league", home: "Everton", away: "Manchester City",
-        kickoff: "LIVE 68'", status: "LIVE", score: "0-0", xg: [0.52, 1.95], form: [0.44, 0.82],
-        probs: { home: 14, draw: 24, away: 62, o25: 59, btts: 49, dc1x: 38 },
-        odds: { home: 7.00, draw: 4.30, away: 1.52, o25: 1.76, btts: 1.95, dc1x: 2.50 }
+        kickoff: "LIVE 68'", status: "LIVE", score: "0-0",
+        probs: { home: 14, draw: 24, away: 62 },
+        odds: { home: 7.00, draw: 4.30, away: 1.52, close: { home: 6.70, draw: 4.10, away: 1.48 } }
       },
       {
         id: "psg-mar", league: "FRA_1_ligue-1", home: "PSG", away: "Marseille",
-        kickoff: "Demain 20:45", status: "UPCOMING", score: "", xg: [2.15, 0.95], form: [0.84, 0.63],
-        probs: { home: 64, draw: 20, away: 16, o25: 63, btts: 55, dc1x: 84 },
-        odds: { home: 1.56, draw: 4.40, away: 5.80, o25: 1.68, btts: 1.84, dc1x: 1.16 }
+        kickoff: "Demain 20:45", status: "UPCOMING", score: "",
+        probs: { home: 63, draw: 21, away: 16 },
+        odds: { home: 1.54, draw: 4.40, away: 5.80, close: { home: 1.50, draw: 4.25, away: 5.60 } }
       },
       {
         id: "rma-atm", league: "ESP_1_la-liga", home: "Real Madrid", away: "Atlético Madrid",
-        kickoff: "Samedi 21:00", status: "UPCOMING", score: "", xg: [1.85, 1.10], form: [0.79, 0.68],
-        probs: { home: 58, draw: 24, away: 18, o25: 54, btts: 52, dc1x: 82 },
-        odds: { home: 1.68, draw: 3.90, away: 5.20, o25: 1.88, btts: 1.90, dc1x: 1.20 }
+        kickoff: "Samedi 21:00", status: "UPCOMING", score: "",
+        probs: { home: 58, draw: 24, away: 18 },
+        odds: { home: 1.66, draw: 3.90, away: 5.20, close: { home: 1.62, draw: 3.75, away: 5.00 } }
       },
       {
         id: "int-juv", league: "ITA_1_serie-a", home: "Inter Milan", away: "Juventus",
-        kickoff: "Dimanche 20:45", status: "UPCOMING", score: "", xg: [1.62, 1.05], form: [0.76, 0.66],
-        probs: { home: 54, draw: 26, away: 20, o25: 48, btts: 47, dc1x: 80 },
-        odds: { home: 1.82, draw: 3.60, away: 4.60, o25: 2.02, btts: 2.00, dc1x: 1.24 }
+        kickoff: "Dimanche 20:45", status: "UPCOMING", score: "",
+        probs: { home: 54, draw: 26, away: 20 },
+        odds: { home: 1.80, draw: 3.60, away: 4.60, close: { home: 1.76, draw: 3.50, away: 4.45 } }
       },
       {
         id: "bmu-rbl", league: "GER_1_bundesliga", home: "Bayern Munich", away: "RB Leipzig",
-        kickoff: "Dimanche 17:30", status: "UPCOMING", score: "", xg: [2.35, 1.15], form: [0.86, 0.65],
-        probs: { home: 67, draw: 18, away: 15, o25: 69, btts: 58, dc1x: 85 },
-        odds: { home: 1.48, draw: 4.70, away: 6.40, o25: 1.56, btts: 1.76, dc1x: 1.14 }
+        kickoff: "Dimanche 17:30", status: "UPCOMING", score: "",
+        probs: { home: 66, draw: 19, away: 15 },
+        odds: { home: 1.46, draw: 4.70, away: 6.40, close: { home: 1.43, draw: 4.55, away: 6.10 } }
       }
     ];
 
@@ -345,41 +322,21 @@
       { pos: 8, team: "Tottenham", lg: "ENG_1_premier-league", j: 18, v: 9, n: 4, d: 5, pts: 31 }
     ];
 
+    let state = loadState();
     let currentTab = "top8";
-    let state = migrateState(loadRawState());
 
-    function loadRawState(){
+    function loadState(){
       try{
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      }catch(e){ return null; }
-    }
-
-    function migrateState(raw){
-      const base = {
-        version: SCHEMA_VERSION,
-        bankroll: 1000,
-        kellyFrac: 0.25,
+        if(raw) return JSON.parse(raw);
+      }catch(e){}
+      return {
         matches: DEFAULT_MATCHES,
-        overrides: {
-          "tot-bha": { status: "FT", score: "1-1", kickoff: "FT" },
-          "eve-mci": { status: "LIVE", score: "0-0", kickoff: "LIVE 68'" }
-        },
         tracked: ["psg-mar:home", "bmu-rbl:home"],
         roiLog: [
-          { id: "roi-tot-bha", matchId: "tot-bha", market: "draw", label: "Tottenham vs Brighton — N", odd: 3.40, closeOdd: 3.25, stake: 20, status: "PENDING" },
-          { id: "roi-eve-mci", matchId: "eve-mci", market: "away", label: "Everton vs Manchester City — 2", odd: 1.52, closeOdd: 1.48, stake: 25, status: "PENDING" }
+          { id: "roi-tot-bha", matchId: "tot-bha", label: "Tottenham vs Brighton — Nul (N)", odd: 3.40, closeOdd: 3.25, stake: 20, status: "PENDING" },
+          { id: "roi-eve-mci", matchId: "eve-mci", label: "Everton vs Manchester City — 2", odd: 1.52, closeOdd: 1.48, stake: 25, status: "PENDING" }
         ]
-      };
-      if(!raw) return base;
-      return {
-        ...base,
-        ...raw,
-        version: SCHEMA_VERSION,
-        matches: Array.isArray(raw.matches) && raw.matches.length ? raw.matches : DEFAULT_MATCHES,
-        overrides: { ...base.overrides, ...(raw.overrides || {}) },
-        tracked: Array.isArray(raw.tracked) ? raw.tracked : base.tracked,
-        roiLog: Array.isArray(raw.roiLog) ? raw.roiLog : base.roiLog
       };
     }
 
@@ -387,112 +344,67 @@
       try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
     }
 
-    function savePrefs(){
-      state.bankroll = Math.max(50, parseFloat(document.getElementById("bankroll").value) || 1000);
-      state.kellyFrac = parseFloat(document.getElementById("kellyFrac").value) || 0.25;
-      saveState();
-    }
-
     function applyVerifiedMatchOverrides(matches){
       return matches.map(m => {
-        const ov = state.overrides?.[m.id];
-        const base = ov ? { ...m, ...ov } : m;
-        if(base.id === "tot-bha" && !ov?.score) return { ...base, status: "FT", kickoff: "FT", score: "1-1" };
-        if(base.id === "eve-mci" && !ov?.score) return { ...base, status: "LIVE", kickoff: "LIVE 68'", score: "0-0" };
-        return base;
+        if(m.id === "tot-bha") return { ...m, status: "FT", kickoff: "FT", score: "1-1" };
+        if(m.id === "eve-mci") return { ...m, status: "LIVE", kickoff: "LIVE 68'", score: "0-0" };
+        return m;
       });
     }
 
-    function aiConsensus(m, marketKey, bookOverride){
-      const rawProb = (m.probs[marketKey] || 50) / 100;
-      const odd = bookOverride > 1 ? bookOverride : (m.odds[marketKey] || 2.0);
-      const implied = 1 / odd;
-      const formBoost = marketKey === "home" ? (m.form[0] - 0.5) * 0.08 : marketKey === "away" ? (m.form[1] - 0.5) * 0.08 : 0;
-      const consensusProb = Math.min(0.92, Math.max(0.05, rawProb * 0.65 + implied * 0.2 + (0.5 + formBoost) * 0.15));
-      const edge = consensusProb * odd - 1;
-      const rawKelly = odd > 1 ? (consensusProb * odd - 1) / (odd - 1) : 0;
-      const stakePct = Math.min(MAX_STAKE_PCT, Math.max(0, rawKelly * state.kellyFrac));
-      const stakeEur = state.bankroll * stakePct;
-      const confidence = Math.round(Math.min(99, Math.max(35, consensusProb * 100 + Math.max(-10, edge * 80))));
-      return { prob: Math.round(consensusProb * 100), odd, edge, stakeEur, confidence };
-    }
-
-    function resolveMarket(m, marketKey){
-      if(m.status === "VOID") return "VOID";
-      if(m.status !== "FT") return "PENDING";
-      const parts = (m.score || "").split("-").map(Number);
+    function resolveOutcomeFromScore(score, pickKey){
+      const parts = (score || "").split("-").map(Number);
       if(parts.length !== 2 || parts.some(Number.isNaN)) return "PENDING";
       const [h, a] = parts;
-      if(marketKey === "home") return h > a ? "WIN" : "LOSS";
-      if(marketKey === "away") return a > h ? "WIN" : "LOSS";
-      if(marketKey === "draw") return h === a ? "WIN" : "LOSS";
-      if(marketKey === "o25") return (h + a) >= 3 ? "WIN" : "LOSS";
-      if(marketKey === "btts") return (h > 0 && a > 0) ? "WIN" : "LOSS";
-      if(marketKey === "dc1x") return h >= a ? "WIN" : "LOSS";
-      return "PENDING";
+      const actual = h > a ? "home" : (h < a ? "away" : "draw");
+      if(!pickKey) return "PENDING";
+      return actual === pickKey ? "WIN" : "LOSS";
     }
 
     function autoResolveRoiLog(){
       const byId = Object.fromEntries(state.matches.map(m => [m.id, m]));
-      state.roiLog = state.roiLog.map(r => {
-        const m = byId[r.matchId];
-        if(!m) return r;
-        const res = resolveMarket(m, r.market || "home");
-        return res === "PENDING" ? r : { ...r, status: res };
+      state.roiLog = state.roiLog.map(item => {
+        const m = byId[item.matchId];
+        if(!m || m.status !== "FT") return item;
+        const pickKey = item.label.endsWith("— 1") ? "home" : item.label.endsWith("— 2") ? "away" : "draw";
+        const res = resolveOutcomeFromScore(m.score, pickKey);
+        return res === "PENDING" ? item : { ...item, status: res };
       });
     }
 
-    function toggleTrack(matchId, marketKey, label, odd){
-      const key = `${matchId}:${marketKey}`;
+    function iaMaxPlus(pct, odd, closeOdd){
+      const p = pct / 100;
+      const edge = p * odd - 1;
+      const kelly = odd > 1 ? Math.min(MAX_STAKE_PCT, Math.max(0, ((p * odd - 1) / (odd - 1)) * KELLY_FRAC)) : 0;
+      const stakeEur = BANKROLL * kelly;
+      const conf = Math.round(Math.min(99, Math.max(35, pct + Math.max(-8, edge * 55))));
+      const clv = closeOdd > 1 ? ((odd / closeOdd - 1) * 100) : 0;
+      return { edge, stakeEur, conf, clv };
+    }
+
+    function switchTab(tab){
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const map = { top8: "tabTop8", matches: "tabMatches", standings: "tabStandings", roi: "tabRoi" };
+      const el = document.getElementById(map[tab]);
+      if(el) el.classList.add("active");
+      render();
+    }
+
+    function toggleTrack(matchId, side, label, odd, closeOdd){
+      const key = `${matchId}:${side}`;
       const idx = state.tracked.indexOf(key);
       if(idx >= 0){
         state.tracked.splice(idx, 1);
       }else{
         state.tracked.push(key);
-        const m = state.matches.find(x => x.id === matchId);
-        const ai = m ? aiConsensus(m, marketKey, 0) : { stakeEur: 20, odd };
         if(!state.roiLog.some(r => r.id === `roi-${key}`)){
-          state.roiLog.unshift({
-            id: `roi-${key}`,
-            matchId,
-            market: marketKey,
-            label,
-            odd,
-            closeOdd: +(odd * 0.97).toFixed(2),
-            stake: Math.max(5, Math.round(ai.stakeEur || 20)),
-            status: "PENDING"
-          });
+          state.roiLog.unshift({ id: `roi-${key}`, matchId, label, odd, closeOdd: closeOdd || odd, stake: 20, status: "PENDING" });
         }
       }
       autoResolveRoiLog();
       saveState();
       render();
-    }
-
-    function openOverrideModal(id){
-      const m = state.matches.find(x => x.id === id);
-      if(!m) return;
-      document.getElementById("ovId").value = m.id;
-      document.getElementById("ovStatus").value = m.status;
-      document.getElementById("ovScore").value = m.score || "";
-      document.getElementById("ovKickoff").value = m.kickoff || "";
-      document.getElementById("overrideModal").classList.add("open");
-    }
-
-    function closeModal(){
-      document.getElementById("overrideModal").classList.remove("open");
-    }
-
-    function saveModalOverride(e){
-      e.preventDefault();
-      const id = document.getElementById("ovId").value;
-      state.overrides[id] = {
-        status: document.getElementById("ovStatus").value,
-        score: document.getElementById("ovScore").value.trim(),
-        kickoff: document.getElementById("ovKickoff").value.trim()
-      };
-      closeModal();
-      syncNow();
     }
 
     function syncNow(){
@@ -503,85 +415,35 @@
       render();
     }
 
-    function computeMetrics(){
-      let stake = 0, ret = 0, clvSum = 0, clvCount = 0;
+    function computeRoiStats(){
+      let stake = 0, ret = 0, clvSum = 0, clvN = 0;
       state.roiLog.forEach(r => {
         if(r.status === "WIN"){ stake += r.stake; ret += r.stake * r.odd; }
         else if(r.status === "LOSS"){ stake += r.stake; }
-        if(r.closeOdd > 1 && r.odd > 1){
-          clvSum += (r.odd / r.closeOdd - 1) * 100;
-          clvCount++;
-        }
+        if(r.closeOdd > 1 && r.odd > 1){ clvSum += (r.odd / r.closeOdd - 1) * 100; clvN++; }
       });
       const profit = ret - stake;
       const roi = stake > 0 ? (profit / stake) * 100 : 0;
-      const clv = clvCount > 0 ? clvSum / clvCount : 0;
+      const clv = clvN > 0 ? clvSum / clvN : 0;
       return { stake, ret, profit, roi, clv };
     }
 
-    function exportJson(){
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      downloadBlob(blob, "betvalue_v17_28_backup.json");
-    }
-
-    function exportCsv(){
-      const lines = ["id,label,market,odd,closeOdd,stake,status"];
-      state.roiLog.forEach(r => lines.push([r.id, `"${r.label}"`, r.market, r.odd, r.closeOdd || "", r.stake, r.status].join(",")));
-      downloadBlob(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" }), "betvalue_roi_clv.csv");
-    }
-
-    function importJson(input){
-      const file = input.files?.[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try{
-          state = migrateState(JSON.parse(reader.result));
-          syncNow();
-          alert("Import JSON réussi.");
-        }catch(err){ alert("JSON invalide."); }
-      };
-      reader.readAsText(file);
-    }
-
-    function downloadBlob(blob, name){
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    }
-
-    function switchTab(tab){
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn, .bottom-nav button").forEach(b => b.classList.remove("active"));
-      const topMap = { top8: "tabTop8", matches: "tabMatches", standings: "tabStandings", roi: "tabRoi", data: "tabData" };
-      const botMap = { top8: "bnTop8", matches: "bnMatches", roi: "bnRoi", data: "bnData" };
-      document.getElementById(topMap[tab])?.classList.add("active");
-      document.getElementById(botMap[tab])?.classList.add("active");
-      render();
-    }
-
     function render(){
-      document.getElementById("bankroll").value = state.bankroll;
-      document.getElementById("kellyFrac").value = String(state.kellyFrac);
       state.matches = applyVerifiedMatchOverrides(state.matches || DEFAULT_MATCHES);
       autoResolveRoiLog();
 
       const league = document.getElementById("league").value;
       const period = document.getElementById("period").value;
-      const sortBy = document.getElementById("sortBy").value;
-      const q = (document.getElementById("searchQ").value || "").trim().toLowerCase();
-      const bookOverride = parseFloat(document.getElementById("bookOdd").value) || 0;
+      const bookOdd = parseFloat(document.getElementById("bookOdd").value) || 0;
 
-      const live = state.matches.filter(m => m.status === "LIVE");
-      document.getElementById("liveBannerWrap").innerHTML = live.length ? `
+      const liveMatches = state.matches.filter(m => m.status === "LIVE");
+      document.getElementById("liveBannerWrap").innerHTML = liveMatches.length ? `
         <div class="live-banner">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <b style="color:#fda4af">Matchs en direct</b>
-            <span class="pill pill-lo">${live.length} LIVE</span>
+          <div class="live-banner-head">
+            <h3>Matchs en direct</h3>
+            <span class="pill pill-lo">${liveMatches.length} LIVE</span>
           </div>
-          ${live.map(m => `
+          ${liveMatches.map(m => `
             <div class="live-card">
               <div><b>${m.home} vs ${m.away}</b> <span style="color:var(--muted);font-size:12px">(${m.kickoff})</span></div>
               <span class="live-score-big num">${m.score}</span>
@@ -590,16 +452,31 @@
         </div>
       ` : "";
 
-      const mStats = computeMetrics();
-      document.getElementById("roiBadge").textContent = `ROI: ${mStats.roi >= 0 ? "+" : ""}${mStats.roi.toFixed(1)}%`;
-      document.getElementById("clvBadge").textContent = `CLV: ${mStats.clv >= 0 ? "+" : ""}${mStats.clv.toFixed(1)}%`;
+      const roiStats = computeRoiStats();
+      document.getElementById("roiBadge").textContent = `ROI: ${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%`;
+      document.getElementById("clvBadge").textContent = `CLV: ${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%`;
+
+      const filtered = state.matches.filter(m => {
+        if(league !== "all" && m.league !== league) return false;
+        if(period === "upcoming" && m.status !== "UPCOMING") return false;
+        if(period === "live" && m.status !== "LIVE") return false;
+        if(period === "ft" && m.status !== "FT") return false;
+        return true;
+      });
 
       const view = document.getElementById("view");
 
       if(currentTab === "standings"){
         const rows = STANDINGS.filter(r => league === "all" || r.lg === league);
         document.getElementById("count").textContent = rows.length;
-        view.innerHTML = `<div class="panel standings-wrap"><table class="standings-tbl"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${r.pos}</b></td><td>${r.team}</td><td class="num">${r.j}</td><td class="num">${r.v}</td><td class="num">${r.n}</td><td class="num">${r.d}</td><td class="num" style="color:var(--gold);font-weight:900">${r.pts}</td></tr>`).join("")}</tbody></table></div>`;
+        view.innerHTML = `
+          <div class="panel standings-wrap">
+            <table class="standings-tbl">
+              <thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead>
+              <tbody>${rows.map(r => `<tr><td class="standings-pos">${r.pos}</td><td><b>${r.team}</b></td><td class="num">${r.j}</td><td class="num">${r.v}</td><td class="num">${r.n}</td><td class="num">${r.d}</td><td class="standings-pts num">${r.pts}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        `;
         return;
       }
 
@@ -608,103 +485,65 @@
         view.innerHTML = `
           <div class="roi-box">
             <div class="combo-head">
-              <h3>Suivi ROI &amp; CLV</h3>
-              <div class="row-tools">
-                <button type="button" class="secondary mini" onclick="exportCsv()">CSV</button>
-                <button type="button" class="secondary mini danger" onclick="state.roiLog=[];saveState();render()">Vider</button>
-              </div>
+              <h3>Suivi ROI &amp; Paris</h3>
+              <button type="button" class="secondary mini" onclick="state.roiLog=[];saveState();render()">Vider</button>
             </div>
             <div class="combo-stats">
-              <div class="combo-stat"><b>${mStats.stake.toFixed(0)}€</b><span>Mises résolues</span></div>
-              <div class="combo-stat"><b>${mStats.profit >= 0 ? "+" : ""}${mStats.profit.toFixed(2)}€</b><span>Profit net</span></div>
-              <div class="combo-stat"><b>${mStats.roi >= 0 ? "+" : ""}${mStats.roi.toFixed(1)}%</b><span>ROI</span></div>
-              <div class="combo-stat"><b>${mStats.clv >= 0 ? "+" : ""}${mStats.clv.toFixed(1)}%</b><span>CLV moyen</span></div>
+              <div class="combo-stat"><b>${roiStats.stake.toFixed(0)}€</b><span>Mises résolues</span></div>
+              <div class="combo-stat"><b>${roiStats.profit >= 0 ? "+" : ""}${roiStats.profit.toFixed(2)}€</b><span>Profit net</span></div>
+              <div class="combo-stat"><b>${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%</b><span>ROI</span></div>
+              <div class="combo-stat"><b>${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%</b><span>CLV moyen</span></div>
             </div>
             ${state.roiLog.length ? state.roiLog.map(r => {
               const cls = r.status === "WIN" ? "roi-win" : r.status === "LOSS" ? "roi-loss" : "roi-void";
               return `<div class="roi-row ${cls}"><div><b>${r.label}</b> · Cote <span class="odd num">${r.odd.toFixed(2)}</span> · Clôture <span class="num">${(r.closeOdd || r.odd).toFixed(2)}</span> · Mise <span class="num">${r.stake}€</span></div><span class="pill ${r.status === "WIN" ? "pill-hi" : r.status === "LOSS" ? "pill-lo" : "pill-mid"}">${r.status}</span></div>`;
-            }).join("") : `<div class="empty">Aucun pari suivi.</div>`}
+            }).join("") : `<div class="empty">Aucun pari enregistré.</div>`}
           </div>
         `;
         return;
       }
 
-      if(currentTab === "data"){
-        document.getElementById("count").textContent = Object.keys(state.overrides || {}).length;
-        view.innerHTML = `
-          <div class="panel">
-            <h3 style="margin:0 0 10px;color:var(--green)">Sauvegarde &amp; Overrides Hors-Code</h3>
-            <div class="row-tools" style="margin-bottom:14px">
-              <button type="button" class="action" style="width:auto" onclick="exportJson()">Exporter JSON</button>
-              <button type="button" class="secondary" onclick="exportCsv()">Exporter CSV</button>
-              <label class="secondary" style="cursor:pointer">Importer JSON <input type="file" accept=".json" style="display:none" onchange="importJson(this)"></label>
-              <button type="button" class="secondary danger" onclick="localStorage.removeItem(STORAGE_KEY);state=migrateState(null);syncNow()">Reset Usine</button>
-            </div>
-            <div class="details-box" style="white-space:pre-wrap;font-family:monospace">${JSON.stringify(state.overrides, null, 2)}</div>
-          </div>
-        `;
-        return;
-      }
+      const list = currentTab === "top8"
+        ? [...filtered].sort((a, b) => Math.max(b.probs.home, b.probs.away) - Math.max(a.probs.home, a.probs.away)).slice(0, 8)
+        : filtered;
 
-      const filtered = state.matches.filter(m => {
-        if(league !== "all" && m.league !== league) return false;
-        if(period === "upcoming" && m.status !== "UPCOMING") return false;
-        if(period === "live" && m.status !== "LIVE") return false;
-        if(period === "ft" && m.status !== "FT") return false;
-        if(period === "void" && m.status !== "VOID") return false;
-        if(q && !`${m.home} ${m.away}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const enriched = filtered.map(m => {
-        const bestKey = m.probs.home >= m.probs.away ? "home" : "away";
-        const ai = aiConsensus(m, bestKey, bookOverride);
-        return { m, bestKey, ai };
-      });
-
-      enriched.sort((a, b) => {
-        if(sortBy === "prob") return b.ai.prob - a.ai.prob;
-        if(sortBy === "odd") return b.ai.odd - a.ai.odd;
-        return b.ai.edge - a.ai.edge;
-      });
-
-      const list = currentTab === "top8" ? enriched.slice(0, 8) : enriched;
       document.getElementById("count").textContent = list.length;
 
       if(!list.length){
-        view.innerHTML = `<div class="panel empty">Aucun match ne correspond à ces filtres.</div>`;
+        view.innerHTML = `<div class="panel empty">Aucun match pour ce filtre.</div>`;
         return;
       }
 
-      view.innerHTML = `<div class="picks-grid">${list.map(({ m, bestKey, ai }) => {
-        const tracked = state.tracked.includes(`${m.id}:${bestKey}`);
-        const vCls = ai.edge >= 0.06 ? "v-go" : ai.edge >= 0 ? "v-mid" : "v-no";
-        const sideLabel = bestKey === "home" ? m.home : m.away;
+      view.innerHTML = `<div class="picks-grid">${list.map(m => {
+        const bestSide = m.probs.home >= m.probs.away ? "home" : "away";
+        const bestPct = m.probs[bestSide];
+        const bestOdd = bookOdd > 1 ? bookOdd : m.odds[bestSide];
+        const closeOdd = m.odds.close?.[bestSide] || bestOdd;
+        const ai = iaMaxPlus(bestPct, bestOdd, closeOdd);
+        const trackedKey = `${m.id}:${bestSide}`;
+        const isTracked = state.tracked.includes(trackedKey);
+        const pillCls = bestPct >= 60 ? "pill-hi" : bestPct >= 50 ? "pill-mid" : "pill-lo";
+        const verdictCls = ai.edge >= 0.08 ? "v-go" : ai.edge >= 0 ? "v-mid" : "v-no";
+
         return `
-          <article class="pick-card ${tracked ? "is-tracked" : ""}">
+          <article class="pick-card ${isTracked ? "is-tracked" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <b>${m.home} vs ${m.away}</b>
-              <span class="pill ${m.status === "FT" ? "pill-mid" : m.status === "LIVE" ? "pill-lo" : "pill-hi"}">${m.score ? `${m.status} ${m.score}` : m.kickoff}</span>
+              <span class="pill ${pillCls}">${m.status === "FT" ? `FT ${m.score}` : m.kickoff}</span>
             </div>
-            <div class="pick-outcome">IA : ${sideLabel} · <span class="pct num">${ai.prob}%</span> · Cote <span class="odd num">${ai.odd.toFixed(2)}</span> · Conf. ${ai.confidence}%</div>
-            <div class="verdict-box ${vCls}">
-              <b>Edge IA : ${ai.edge >= 0 ? "+" : ""}${(ai.edge * 100).toFixed(1)}% · Mise Kelly conseillée : ${ai.stakeEur.toFixed(0)}€</b>
-              xG ${m.xg[0].toFixed(2)} - ${m.xg[1].toFixed(2)} · Plafond 5% bankroll (${(state.bankroll * MAX_STAKE_PCT).toFixed(0)}€)
+            <div class="pick-outcome">
+              IA Max+ : ${bestSide === "home" ? m.home : m.away} · <span class="pct num">${bestPct}%</span> · Cote <span class="odd num">${bestOdd.toFixed(2)}</span> · Conf. ${ai.conf}%
             </div>
-            ${["home", "draw", "away", "o25", "btts", "dc1x"].map(k => {
-              const names = { home: `1 · ${m.home}`, draw: "N · Nul", away: `2 · ${m.away}`, o25: "Over 2.5 buts", btts: "BTTS Oui", dc1x: "Double Chance 1X" };
-              const isTr = state.tracked.includes(`${m.id}:${k}`);
-              return `<div class="market"><span>${names[k]}</span><span class="pct num">${m.probs[k]}%</span><span class="odd num">${m.odds[k].toFixed(2)}</span><button type="button" class="secondary mini" onclick="toggleTrack('${m.id}','${k}','${m.home} vs ${m.away} — ${names[k]}',${m.odds[k]})">${isTr ? "Suivi" : "Suivre"}</button></div>`;
+            <div class="verdict-box ${verdictCls}">
+              <b>Edge : ${ai.edge >= 0 ? "+" : ""}${(ai.edge * 100).toFixed(1)}% · Kelly 1/4 : ${ai.stakeEur.toFixed(0)}€ · CLV ${ai.clv >= 0 ? "+" : ""}${ai.clv.toFixed(1)}%</b>
+              ${m.status === "FT" ? `Score final vérifié : ${m.score}` : m.status === "LIVE" ? `En cours : ${m.score}` : "Fenêtre pré-match"}
+            </div>
+            ${["home", "draw", "away"].map(side => {
+              const labelSide = side === "home" ? `1 · ${m.home}` : side === "draw" ? "N · Nul" : `2 · ${m.away}`;
+              const tr = state.tracked.includes(`${m.id}:${side}`);
+              const cOdd = m.odds.close?.[side] || m.odds[side];
+              return `<div class="market"><span>${labelSide}</span><span class="pct num">${m.probs[side]}%</span><span class="odd num">${m.odds[side].toFixed(2)}</span><button type="button" class="secondary mini ${tr ? "tracked-btn" : ""}" onclick="toggleTrack('${m.id}','${side}','${m.home} vs ${m.away} — ${side === "home" ? "1" : side === "draw" ? "N" : "2"}',${m.odds[side]},${cOdd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
             }).join("")}
-            <details>
-              <summary style="cursor:pointer;color:var(--muted);font-size:12px">Détails &amp; Override</summary>
-              <div class="details-box" style="margin-top:6px">
-                <div>Indices forme : ${(m.form[0] * 100).toFixed(0)}% / ${(m.form[1] * 100).toFixed(0)}%</div>
-                <div class="row-tools">
-                  <button type="button" class="secondary mini" onclick="openOverrideModal('${m.id}')">Modifier score / statut</button>
-                </div>
-              </div>
-            </details>
           </article>
         `;
       }).join("")}</div>`;
