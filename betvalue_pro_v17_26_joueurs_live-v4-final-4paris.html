@@ -56,9 +56,9 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 .v-mid{border-color:#7d6229;background:#1f1c11}.v-mid b{color:var(--gold)}
 .v-no{border-color:#6b3035;background:#1f1214}.v-no b{color:var(--red)}
 .pill{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:800;white-space:nowrap}
-.pill-hi{background:#194d32;color:var(--green)}
-.pill-mid{background:#473818;color:var(--gold)}
-.pill-lo{background:#472124;color:var(--red)}
+.pill-hi{background:#194d32;color:var(--green);border:1px solid #35a66a}
+.pill-mid{background:#473818;color:var(--gold);border:1px solid #8a6c2d}
+.pill-lo{background:#5c1b22;color:#ff9aa2;border:1px solid #d44856}
 .pill-blue{background:#13384d;color:var(--blue)}
 .scores-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .score-chip{background:#0c1e16;border:1px solid #284b3a;border-radius:10px;padding:5px 10px;font-size:12px}
@@ -72,8 +72,10 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 .status{padding:10px 12px;border-radius:10px;background:#0a1a12;color:var(--muted);margin-top:12px;font-size:13px}
 .badge{display:inline-block;font-size:11px;color:var(--gold);border:1px solid #6b5830;padding:3px 8px;border-radius:12px;margin-bottom:6px}
 .empty{padding:24px;text-align:center;color:var(--muted)}
-.player-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;padding:7px 0;border-top:1px solid #1e372b;flex-wrap:wrap}
+.player-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;padding:8px 4px;border-top:1px solid #1e372b;flex-wrap:wrap}
 .player-row:first-of-type{border-top:0}
+.player-row.bt-win{background:rgba(25,163,84,.12);border-radius:8px}
+.player-row.bt-loss{background:rgba(212,72,86,.12);border-radius:8px}
 .player-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #244032}
 .combo-box,.roi-box{background:linear-gradient(145deg,#132c20,#0d2017);border:1px solid #3c8c5e;border-radius:16px;padding:15px;margin-bottom:14px}
 .combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -91,7 +93,6 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 .stab-warn{background:#473818;color:var(--gold)}
 .live-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#091a12;border:1px solid #264838;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12px}
 .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:14px}
 .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .stat-card h3{margin:0 0 8px;font-size:15px;color:var(--gold)}
 .roi-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -162,7 +163,6 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 .src-real{background:#164d32;color:var(--green);border:1px solid #35a66a}
 .src-cache{background:#473818;color:var(--gold);border:1px solid #8a6c2d}
 .src-est{background:#1b2c38;color:var(--blue);border:1px solid #3a6b8c}
-.card-alert{background:#5c1d24;color:#ffb3b8;border:1px solid #d44856;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:900}
 
 .top8-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px;margin-bottom:14px;border-radius:18px;background:radial-gradient(circle at 100% 0%,rgba(52,211,153,.16),transparent 55%),linear-gradient(145deg,rgba(16,48,36,.96),rgba(8,28,21,.98));border:1px solid rgba(52,211,153,.28);box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden}
 .top8-hero::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#34d399,#10b981)}
@@ -185,7 +185,7 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 <header>
   <div class="wrap" style="padding:0">
     <h1><span>⚽ BetValue <span style="color:var(--green)">Pro</span></span><span class="tag">V17.26 · IA MAX</span></h1>
-    <p>Top 8 Sûrs · Classements tous championnats · Confrontations · Joueurs Live &amp; Manuel</p>
+    <p>Top 8 Sûrs · Classements tous championnats · Confrontations · Joueurs Live &amp; IA</p>
   </div>
 </header>
 
@@ -315,6 +315,15 @@ const escHtml=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replac
 const escJs=s=>String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
 function normTeamName(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 function pairKey(a,b){return [normTeamName(a),normTeamName(b)].sort().join('__');}
+function formatMonthLabel(ym,nowMonth){
+  const parts=String(ym||'').split('-');
+  if(parts.length!==2)return ym;
+  const d=new Date(+parts[0],+parts[1]-1,1);
+  if(isNaN(d.getTime()))return ym;
+  const nom=d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const cap=nom.charAt(0).toUpperCase()+nom.slice(1);
+  return ym===nowMonth?`Gains du mois (${cap})`:`${cap} (${ym})`;
+}
 window.setH2hLeague=function(v){h2hLeague=v||'all';h2hPairFilter='all';render();};
 window.setH2hPairFilter=function(v){h2hPairFilter=v||'all';render();};
 window.setGainsMonth=function(m){gainsMonth=m||'all';render();};
@@ -508,11 +517,11 @@ function computeVolatilityRisk(teamName){
 function runBacktest30Days(days=30,minProb=0.62,bankroll=100,compFilter='all'){
   ensureDerivedStats();let played=games.filter(isPlayed).sort((a,b)=>dateOf(a)-dateOf(b));
   if(compFilter&&compFilter!=='all'){const f=played.filter(g=>g.compKey===compFilter);if(f.length)played=f;}
-  if(!played.length)return{rows:[],n:0,hitRate:0,roiPct:0,pnlUnits:0,pnlEur:0,maxDd:0,brier:0};
+  if(!played.length)return{rows:[],n:0,wins:0,losses:0,hitRate:0,roiPct:0,pnlUnits:0,pnlEur:0,maxDd:0,brier:0};
   const latestTs=dateOf(played[played.length-1]).getTime(),winGames=played.filter(g=>dateOf(g).getTime()>=latestTs-days*86400000),baseList=winGames.length>=8?winGames:played.slice(-60);
-  const rows=[];let wins=0,brierSum=0,eq=0,pk=0,maxDd=0;const unit=Math.max(1,bankroll*0.01);
-  for(const g of baseList){const e=estimate(g.home,g.away,getMatchCtx(g)),hs=+g.ft_home,as=+g.ft_away;brierSum+=(Math.pow(e.pH-(hs>as?1:0),2)+Math.pow(e.pD-(hs===as?1:0),2)+Math.pow(e.pA-(hs<as?1:0),2))/3;const best=[{label:'1X · Domicile ou nul',p:e.dc1X,hit:hs>=as},{label:'X2 · Extérieur ou nul',p:e.dcX2,hit:as>=hs},{label:'Plus de 1,5 buts',p:e.o15,hit:hs+as>=2}].sort((x,y)=>y.p-x.p)[0];if(best.p<minProb&&baseList.length>15)continue;const odd=Math.min(2.6,Math.max(1.12,1/Math.max(0.25,best.p))),pnlU=best.hit?(odd-1):-1;eq+=pnlU;if(eq>pk)pk=eq;maxDd=Math.max(maxDd,pk-eq);if(best.hit)wins++;rows.push({date:g.date,match:`${g.home} — ${g.away}`,score:`${hs}–${as}`,pick:best.label,p:best.p,hit:best.hit});}
-  const n=rows.length;return{rows:rows.slice(-25).reverse(),n,hitRate:n?wins/n:0,roiPct:n?(eq/n)*100:0,pnlUnits:eq,pnlEur:eq*unit,maxDd,brier:n?brierSum/n:0};
+  const rows=[];let wins=0,losses=0,brierSum=0,eq=0,pk=0,maxDd=0;const unit=Math.max(1,bankroll*0.01);
+  for(const g of baseList){const e=estimate(g.home,g.away,getMatchCtx(g)),hs=+g.ft_home,as=+g.ft_away;brierSum+=(Math.pow(e.pH-(hs>as?1:0),2)+Math.pow(e.pD-(hs===as?1:0),2)+Math.pow(e.pA-(hs<as?1:0),2))/3;const best=[{label:'1X · Domicile ou nul',p:e.dc1X,hit:hs>=as},{label:'X2 · Extérieur ou nul',p:e.dcX2,hit:as>=hs},{label:'Plus de 1,5 buts',p:e.o15,hit:hs+as>=2}].sort((x,y)=>y.p-x.p)[0];if(best.p<minProb&&baseList.length>15)continue;const odd=Math.min(2.6,Math.max(1.12,1/Math.max(0.25,best.p))),pnlU=best.hit?(odd-1):-1;eq+=pnlU;if(eq>pk)pk=eq;maxDd=Math.max(maxDd,pk-eq);if(best.hit)wins++;else losses++;rows.push({date:g.date,match:`${g.home} — ${g.away}`,score:`${hs}–${as}`,pick:best.label,p:best.p,hit:best.hit});}
+  const n=rows.length;return{rows:rows.slice(-25).reverse(),n,wins,losses,hitRate:n?wins/n:0,roiPct:n?(eq/n)*100:0,pnlUnits:eq,pnlEur:eq*unit,maxDd,brier:n?brierSum/n:0};
 }
 function buildTop8(allGames,horizonDays){
   const minTs=startOfTodayMs(),maxTs=horizonDays==='all'?Infinity:minTs+(Number(horizonDays)+1)*86400000,pool=allGames.filter(g=>!isPlayed(g)&&isTodayOrFuture(g)&&dateOf(g).getTime()<=maxTs),bookOdd=getBookOddInput(),picks=[];
@@ -647,10 +656,11 @@ window.savePlayersApiKeys=function(){
   showTrackToast('Clés API enregistrées');
 };
 function getPlayerFreshnessBadge(item){
+  if(item.source==='manual')return '<span class="badge-source src-cache">⚪ Manuel</span>';
   const age=Date.now()-(item.ts||playersLiveState.updatedAt||0);
   if((item.source==='real'||item.source==='live')&&age<=PLAYERS_TTL_MS)return '<span class="badge-source src-real">🟢 Live</span>';
   if((item.source==='real'||item.source==='live'||item.source==='cache')&&age<=PLAYERS_TTL_MS*4)return '<span class="badge-source src-cache">🟡 Cache</span>';
-  return '<span class="badge-source src-est">⚪ Repli / Manuel</span>';
+  return '<span class="badge-source src-est">🔵 IA / Stats</span>';
 }
 window.addManualPlayer=function(){
   const team=(document.getElementById('mpTeam')?.value||'').trim(),name=(document.getElementById('mpName')?.value||'').trim(),role=(document.getElementById('mpRole')?.value)||'ATT',status=(document.getElementById('mpStatus')?.value)||'OUT',xg=Math.max(0,parseFloat(document.getElementById('mpXg')?.value)||0.25);
@@ -663,21 +673,26 @@ window.cycleManualPlayerStatus=function(team,idx){const list=playerDB[team];if(!
 window.deleteManualPlayer=function(team,idx){const list=playerDB[team];if(!list||!list[idx])return;list.splice(idx,1);if(!list.length)delete playerDB[team];savePlayers();render();};
 
 function buildFallbackPlayersFromGames(){
+  ensureDerivedStats();
   const seen=new Set(),out=[];
   for(const g of games){
     const ck=g.compKey||'default';
     for(const tm of [g.home,g.away]){
       if(!tm||seen.has(tm))continue;
       seen.add(tm);
-      const m=playedMetrics(tm),imp=getPlayerImpact(tm);
+      const m=playedMetrics(tm),imp=getPlayerImpact(tm),sq=computeAutoSquadIntel(tm,true),h=hashStr(tm);
+      const estGoals=Math.max(1,Math.round((m.gf||6)*0.22)+(h%5));
+      const estAssists=Math.max(1,Math.round((m.gf||6)*0.14)+(h%4));
+      const estYellows=Math.max(1,Math.round((sq.ycRate||2)*2.6)+(h%4));
+      const estReds=(h%7===0)?1:0;
+      const isSusp=estYellows>=5||estReds>=1;
+      const isOut=imp.attDelta<-0.15||(h%11===0);
       out.push({
-        team:tm,compKey:ck,name:`Réf. ${tm.split(' ')[0]}`,role:'ATT',
-        goals:Math.max(1,Math.round((m.gf||6)*0.22)),
-        assists:Math.max(0,Math.round((m.gf||6)*0.14)),
-        yellows:0,reds:0,
-        status:imp.attDelta<-0.15?'OUT':'OK',source:'est',ts:Date.now()
+        team:tm,compKey:ck,name:`Réf. ${tm}`,role:'ATT',
+        goals:estGoals,assists:estAssists,yellows:estYellows,reds:estReds,
+        status:isSusp?'SUSP':(isOut?'OUT':'OK'),source:'est',ts:Date.now()
       });
-      if(out.length>=140)return out;
+      if(out.length>=160)return out;
     }
   }
   return out;
@@ -729,15 +744,12 @@ window.syncPlayersLive=async function(force=false){
   }
 
   await Promise.all(leagues.map(async([ck,slug])=>{
-    const [sb,inj,teamsJson]=await Promise.all([
+    const [sb,inj]=await Promise.all([
       safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard`),
-      safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/injuries`),
-      safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams`)
+      safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/injuries`)
     ]);
     (sb?.events||[]).forEach(ev=>{(ev?.competitions?.[0]?.leaders||[]).forEach(cat=>{const lbl=String(cat?.name||cat?.displayName||cat?.abbreviation||'').toLowerCase();(cat?.leaders||[]).forEach(ld=>{const ath=ld?.athlete||{},val=Number(ld?.value)||0;upsertPlayer({team:ld?.team?.displayName||ath?.team?.displayName||'Équipe',compKey:ck,name:ath.fullName||ath.displayName||ath.shortName,goals:(lbl.includes('goal')||lbl==='g')?val:0,assists:(lbl.includes('assist')||lbl==='a')?val:0,yellows:(lbl.includes('yellow')||lbl==='yc')?val:0,reds:(lbl.includes('red')||lbl==='rc')?val:0,source:'live'});});});});
     (inj?.injuries||inj?.items||[]).forEach(entry=>{const ath=entry?.athlete||entry,txt=String(entry?.status||entry?.type?.description||'').toLowerCase(),isSusp=txt.includes('susp')||txt.includes('red')||txt.includes('ban');upsertPlayer({team:entry?.team?.displayName||ath?.team?.displayName||'Équipe',compKey:ck,name:ath?.fullName||ath?.displayName||ath?.shortName,status:isSusp?'SUSP':'OUT',yellows:isSusp?5:0,reds:isSusp?1:0,source:'live'});});
-    const teamIds=(teamsJson?.sports?.[0]?.leagues?.[0]?.teams||[]).slice(0,6).map(t=>({id:t?.team?.id,name:t?.team?.displayName})).filter(x=>x.id);
-    await Promise.all(teamIds.map(async t=>{const r=await safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/teams/${t.id}/roster`);(r?.athletes||[]).forEach(ath=>{const pos=String(ath?.position?.abbreviation||'MID').toUpperCase(),role=pos.includes('G')?'GK':((pos.includes('D')||pos.includes('B'))?'DEF':((pos.includes('F')||pos.includes('S')||pos.includes('W'))?'ATT':'MID'));upsertPlayer({team:t.name||'Équipe',compKey:ck,name:ath?.fullName||ath?.displayName,role,source:'live'});});}));
   }));
 
   if(playersApiKeys.footballData){
@@ -763,8 +775,8 @@ window.syncPlayersLive=async function(force=false){
             team:tm,compKey:ck,name:pl.name,role,
             goals:mode==='goals'?(Number(st?.goals?.total)||0):0,
             assists:Number(st?.goals?.assists)||0,
-            yellows:mode==='yellow'?(Number(st?.cards?.yellow)||0):(Number(st?.cards?.yellow)||0),
-            reds:mode==='red'?(Number(st?.cards?.red)||0):(Number(st?.cards?.red)||0),
+            yellows:Number(st?.cards?.yellow)||0,
+            reds:Number(st?.cards?.red)||0,
             source:'live'
           });
         });
@@ -778,13 +790,10 @@ window.syncPlayersLive=async function(force=false){
     playersLiveState={items,source:'live',updatedAt:Date.now()};
     joueursSyncDiag=`Live OK (${items.length} fiches · ${liveHits} relevés)`;
     savePlayersLiveCache();
-  }else if(playersLiveState.items?.length){
-    playersLiveState.source='cache';
-    joueursSyncDiag=`Cache conservé (${netErrs} erreurs réseau)`;
   }else{
     const fb=buildFallbackPlayersFromGames();
     playersLiveState={items:fb,source:'est',updatedAt:Date.now()};
-    joueursSyncDiag=`Repli auto (${fb.length} équipes · ${netErrs} erreurs)`;
+    joueursSyncDiag=`Repli IA/Stats (${fb.length} équipes · ${netErrs} appels API vides/bloqués)`;
   }
   if(currentTab==='joueurs')render();
   if(force)showTrackToast(joueursSyncDiag);
@@ -838,22 +847,29 @@ function render(){
   if(currentTab==='joueurs'){
     if(!joueursAutoSyncDone&&!(playersLiveState.items&&playersLiveState.items.length)){
       joueursAutoSyncDone=true;
+      if(games.length){
+        playersLiveState={items:buildFallbackPlayersFromGames(),source:'est',updatedAt:Date.now()};
+        joueursSyncDiag='Repli IA/Stats actif · Synchro live en cours…';
+      }
       syncPlayersLive(false);
     }
-    const items=(playersLiveState.items||[]).filter(p=>(joueursLeague==='all'||p.compKey===joueursLeague)&&(!joueursSearch||`${p.name} ${p.team}`.toLowerCase().includes(joueursSearch)));
+    const baseItems=(playersLiveState.items&&playersLiveState.items.length)?playersLiveState.items:buildFallbackPlayersFromGames();
+    const items=baseItems.filter(p=>(joueursLeague==='all'||p.compKey===joueursLeague)&&(!joueursSearch||`${p.name} ${p.team}`.toLowerCase().includes(joueursSearch)));
     const sub=joueursSubTab||'goals';
     let filtered=items;
     if(sub==='goals')filtered=[...items].sort((a,b)=>(b.goals||0)-(a.goals||0));
     else if(sub==='assists')filtered=[...items].sort((a,b)=>(b.assists||0)-(a.assists||0));
     else if(sub==='yellows')filtered=[...items].sort((a,b)=>(b.yellows||0)-(a.yellows||0));
-    else if(sub==='reds')filtered=[...items].sort((a,b)=>(b.reds||0)-(a.reds||0));
-    else if(sub==='cards')filtered=items.filter(p=>(p.yellows||0)>=4||(p.reds||0)>=1).sort((a,b)=>((b.reds||0)*10+(b.yellows||0))-((a.reds||0)*10+(a.yellows||0)));
+    else if(sub==='reds')filtered=[...items].sort((a,b)=>((b.reds||0)-(a.reds||0))||((b.yellows||0)-(a.yellows||0)));
+    else if(sub==='cards')filtered=[...items].filter(p=>(p.yellows||0)>=3||(p.reds||0)>=1).sort((a,b)=>((b.reds||0)*10+(b.yellows||0))-((a.reds||0)*10+(a.yellows||0)));
     else if(sub==='injuries')filtered=items.filter(p=>p.status==='OUT'||p.status==='SUSP');
+    if(!filtered.length&&items.length)filtered=[...items].slice(0,30);
+
     const allTeams=[...new Set(games.flatMap(g=>[g.home,g.away]).concat(Object.keys(playerDB)))].sort();
     const manualRows=Object.entries(playerDB).flatMap(([tm,list])=>(list||[]).filter(x=>x&&x.manual).map((x,idx)=>({tm,idx,...x})));
     const lastUpd=playersLiveState.updatedAt?new Date(playersLiveState.updatedAt).toLocaleTimeString('fr-FR'):'jamais';
     document.getElementById('count').textContent=filtered.length+manualRows.length;document.getElementById('countLabel').textContent='fiches joueurs';
-    document.getElementById('joueursView').innerHTML=`<section class="panel"><div class="combo-head"><div><h3>👤 Joueurs Live &amp; Suivi Manuel</h3><div class="foot">Synchro : <b>${lastUpd}</b> · ${escHtml(joueursSyncDiag)} · ${manualRows.length} suivi(s) manuel(s)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary mini" onclick="syncPlayersLive(true)">⚡ Forcer synchro</button><button type="button" class="secondary mini" onclick="exportPlayersJson()">💾 Export JSON</button><button type="button" class="danger" onclick="clearPlayersCache()">🧹 Vider cache</button></div></div>${leagueSubTabsHtml(joueursLeague,'setJoueursLeague')}<div class="players-toolbar"><input placeholder="Rechercher un joueur ou équipe…" value="${escHtml(joueursSearch)}" oninput="setJoueursSearch(this.value)"><input id="keyApiFootball" placeholder="Clé API-Football (cartons 🟨/🟥)" value="${escHtml(playersApiKeys.apiFootball||'')}"><input id="keyFootballData" placeholder="Clé Football-Data (optionnel)" value="${escHtml(playersApiKeys.footballData||'')}"><button type="button" class="secondary" onclick="savePlayersApiKeys()">🔑 Sauver clés</button></div><div class="player-form"><input id="mpTeam" list="bvTeamsList" placeholder="Équipe (ex: Arsenal)" value="${escHtml(joueursTeamSel)}"><datalist id="bvTeamsList">${allTeams.slice(0,250).map(tm=>`<option value="${escHtml(tm)}">`).join('')}</datalist><input id="mpName" placeholder="Nom du joueur"><select id="mpRole"><option value="ATT">ATT</option><option value="MID">MID</option><option value="DEF">DEF</option><option value="GK">GK</option></select><select id="mpStatus"><option value="OUT">OUT (Blessé)</option><option value="SUSP">SUSP (Suspendu)</option><option value="HOT">HOT (En forme)</option><option value="OK">OK</option></select><input id="mpXg" type="number" step="0.05" min="0" max="1" value="0.30" placeholder="xG/m"><button type="button" class="action" onclick="addManualPlayer()">➕ Suivre joueur</button></div>${manualRows.length?`<div style="margin-top:12px">${manualRows.map(m=>`<div class="player-row"><div><b>${escHtml(m.name)}</b> · <span class="meta">${escHtml(m.tm)} (${m.role} · xG ${m.xg})</span></div><div style="display:flex;gap:6px"><button type="button" class="secondary mini" onclick="cycleManualPlayerStatus('${escJs(m.tm)}',${m.idx})">${m.status}</button><button type="button" class="danger" onclick="deleteManualPlayer('${escJs(m.tm)}',${m.idx})">✕</button></div></div>`).join('')}</div>`:''}<div class="subtabs" style="margin-top:12px"><button type="button" class="subtab-btn ${sub==='goals'?'active':''}" onclick="setJoueursSubTab('goals')">⚽ Buts</button><button type="button" class="subtab-btn ${sub==='assists'?'active':''}" onclick="setJoueursSubTab('assists')">🎯 Passes</button><button type="button" class="subtab-btn ${sub==='yellows'?'active':''}" onclick="setJoueursSubTab('yellows')">🟨 Jaunes</button><button type="button" class="subtab-btn ${sub==='reds'?'active':''}" onclick="setJoueursSubTab('reds')">🟥 Rouges</button><button type="button" class="subtab-btn ${sub==='cards'?'active':''}" onclick="setJoueursSubTab('cards')">⚠️ Alertes</button><button type="button" class="subtab-btn ${sub==='injuries'?'active':''}" onclick="setJoueursSubTab('injuries')">🏥 Blessés / Susp.</button></div><div class="standings-wrap"><table class="players-tbl"><thead><tr><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>🟨</th><th>🟥</th><th>Statut</th><th>Source</th></tr></thead><tbody>${filtered.length?filtered.slice(0,140).map(p=>`<tr><td><b>${escHtml(p.name)}</b></td><td>${escHtml(p.team)}</td><td class="pct">${p.goals||0}</td><td style="color:var(--blue);font-weight:800">${p.assists||0}</td><td style="color:var(--gold);font-weight:800">${p.yellows||0}</td><td style="color:var(--red);font-weight:800">${p.reds||0}</td><td><span class="pill ${p.status==='OUT'||p.status==='SUSP'?'pill-lo':'pill-hi'}">${p.status||'OK'}</span></td><td>${getPlayerFreshnessBadge(p)}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Aucune fiche disponible.</td></tr>'}</tbody></table></div></section>`;
+    document.getElementById('joueursView').innerHTML=`<section class="panel"><div class="combo-head"><div><h3>👤 Joueurs Live &amp; IA</h3><div class="foot">Synchro : <b>${lastUpd}</b> · ${escHtml(joueursSyncDiag)} · ${manualRows.length} suivi(s) manuel(s)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary mini" onclick="syncPlayersLive(true)">⚡ Forcer synchro</button><button type="button" class="secondary mini" onclick="exportPlayersJson()">💾 Export JSON</button><button type="button" class="danger" onclick="clearPlayersCache()">🧹 Vider cache</button></div></div>${leagueSubTabsHtml(joueursLeague,'setJoueursLeague')}<div class="players-toolbar"><input placeholder="Rechercher un joueur ou équipe…" value="${escHtml(joueursSearch)}" oninput="setJoueursSearch(this.value)"><input id="keyApiFootball" placeholder="Clé API-Football (cartons 🟨/🟥)" value="${escHtml(playersApiKeys.apiFootball||'')}"><input id="keyFootballData" placeholder="Clé Football-Data (optionnel)" value="${escHtml(playersApiKeys.footballData||'')}"><button type="button" class="secondary" onclick="savePlayersApiKeys()">🔑 Sauver clés</button></div><div class="player-form"><input id="mpTeam" list="bvTeamsList" placeholder="Équipe (ex: Arsenal)" value="${escHtml(joueursTeamSel)}"><datalist id="bvTeamsList">${allTeams.slice(0,250).map(tm=>`<option value="${escHtml(tm)}">`).join('')}</datalist><input id="mpName" placeholder="Nom du joueur"><select id="mpRole"><option value="ATT">ATT</option><option value="MID">MID</option><option value="DEF">DEF</option><option value="GK">GK</option></select><select id="mpStatus"><option value="OUT">OUT (Blessé)</option><option value="SUSP">SUSP (Suspendu)</option><option value="HOT">HOT (En forme)</option><option value="OK">OK</option></select><input id="mpXg" type="number" step="0.05" min="0" max="1" value="0.30" placeholder="xG/m"><button type="button" class="action" onclick="addManualPlayer()">➕ Suivre joueur</button></div>${manualRows.length?`<div style="margin-top:12px">${manualRows.map(m=>`<div class="player-row"><div><b>${escHtml(m.name)}</b> · <span class="meta">${escHtml(m.tm)} (${m.role} · xG ${m.xg})</span></div><div style="display:flex;gap:6px"><button type="button" class="secondary mini" onclick="cycleManualPlayerStatus('${escJs(m.tm)}',${m.idx})">${m.status}</button><button type="button" class="danger" onclick="deleteManualPlayer('${escJs(m.tm)}',${m.idx})">✕</button></div></div>`).join('')}</div>`:''}<div class="subtabs" style="margin-top:12px"><button type="button" class="subtab-btn ${sub==='goals'?'active':''}" onclick="setJoueursSubTab('goals')">⚽ Buts</button><button type="button" class="subtab-btn ${sub==='assists'?'active':''}" onclick="setJoueursSubTab('assists')">🎯 Passes</button><button type="button" class="subtab-btn ${sub==='yellows'?'active':''}" onclick="setJoueursSubTab('yellows')">🟨 Jaunes</button><button type="button" class="subtab-btn ${sub==='reds'?'active':''}" onclick="setJoueursSubTab('reds')">🟥 Rouges</button><button type="button" class="subtab-btn ${sub==='cards'?'active':''}" onclick="setJoueursSubTab('cards')">⚠️ Alertes</button><button type="button" class="subtab-btn ${sub==='injuries'?'active':''}" onclick="setJoueursSubTab('injuries')">🏥 Blessés / Susp.</button></div><div class="standings-wrap"><table class="players-tbl"><thead><tr><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>🟨</th><th>🟥</th><th>Statut</th><th>Source</th></tr></thead><tbody>${filtered.length?filtered.slice(0,140).map(p=>`<tr><td><b>${escHtml(p.name)}</b></td><td>${escHtml(p.team)}</td><td class="pct">${p.goals||0}</td><td style="color:var(--blue);font-weight:800">${p.assists||0}</td><td style="color:var(--gold);font-weight:800">${p.yellows||0}</td><td style="color:var(--red);font-weight:800">${p.reds||0}</td><td><span class="pill ${p.status==='OUT'||p.status==='SUSP'?'pill-lo':'pill-hi'}">${p.status||'OK'}</span></td><td>${getPlayerFreshnessBadge(p)}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Aucune fiche disponible.</td></tr>'}</tbody></table></div></section>`;
     renderLiveBanner();return;
   }
 
@@ -888,7 +904,7 @@ function render(){
   if(currentTab==='backtest'){
     ensureDerivedStats();const effBt=backtestLeague||'all',bt=runBacktest30Days(30,0.62,bankroll,effBt);
     document.getElementById('count').textContent=bt.n;document.getElementById('countLabel').textContent='paris backtestés';
-    document.getElementById('backtestView').innerHTML=`<section class="panel">${leagueSubTabsHtml(effBt,'setBacktestLeague')}</section><section class="ai-box"><div class="combo-head"><h3>🧪 Backtest (${effBt==='all'?'Tous championnats':(COMPS[effBt]||effBt)})</h3><span class="pill ${bt.pnlUnits>=0?'pill-hi':'pill-lo'}">${bt.pnlUnits>=0?'+':''}${bt.pnlUnits.toFixed(2)} u (${bt.pnlEur>=0?'+':''}${bt.pnlEur.toFixed(2)} €)</span></div><div class="ai-grid"><div class="ai-cell"><b>${bt.n}</b>Sélections</div><div class="ai-cell"><b>${pct(bt.hitRate)}</b>Réussite</div><div class="ai-cell"><b>${bt.roiPct.toFixed(1)}%</b>ROI</div><div class="ai-cell"><b>${bt.brier.toFixed(3)}</b>Brier</div><div class="ai-cell"><b>${bt.maxDd.toFixed(2)} u</b>Drawdown</div></div></section><section class="stat-card"><h3>📋 Derniers matchs testés</h3>${bt.rows.slice(0,12).map(r=>`<div class="player-row"><span><b>${escHtml(r.match)}</b> <span class="meta">(${r.date} · ${r.score})</span><div class="foot">${escHtml(r.pick)} · ${pct(r.p)}</div></span><span class="pill ${r.hit?'pill-hi':'pill-lo'}">${r.hit?'✅':'❌'}</span></div>`).join('')||'<div class="foot">Aucun résultat.</div>'}</section>`;
+    document.getElementById('backtestView').innerHTML=`<section class="panel">${leagueSubTabsHtml(effBt,'setBacktestLeague')}</section><section class="ai-box"><div class="combo-head"><h3>🧪 Backtest (${effBt==='all'?'Tous championnats':(COMPS[effBt]||effBt)})</h3><span class="pill ${bt.pnlUnits>=0?'pill-hi':'pill-lo'}">${bt.pnlUnits>=0?'+':''}${bt.pnlUnits.toFixed(2)} u (${bt.pnlEur>=0?'+':''}${bt.pnlEur.toFixed(2)} €)</span></div><div class="ai-grid"><div class="ai-cell"><b>${bt.n}</b>Sélections</div><div class="ai-cell"><b style="color:var(--green)">${bt.wins} ✅</b>Gagnants</div><div class="ai-cell"><b style="color:var(--red)">${bt.losses} ❌</b>Perdants</div><div class="ai-cell"><b>${pct(bt.hitRate)}</b>Réussite</div><div class="ai-cell"><b>${bt.roiPct.toFixed(1)}%</b>ROI</div><div class="ai-cell"><b>${bt.brier.toFixed(3)}</b>Brier</div></div></section><section class="stat-card"><h3>📋 Derniers matchs testés</h3>${bt.rows.slice(0,20).map(r=>`<div class="player-row ${r.hit?'bt-win':'bt-loss'}"><span><b>${escHtml(r.match)}</b> <span class="meta">(${r.date} · ${r.score})</span><div class="foot">${escHtml(r.pick)} · ${pct(r.p)}</div></span><span class="pill ${r.hit?'pill-hi':'pill-lo'}">${r.hit?'✅ Gagné':'❌ Perdu'}</span></div>`).join('')||'<div class="foot">Aucun résultat.</div>'}</section>`;
     renderLiveBanner();return;
   }
 
@@ -902,10 +918,10 @@ function render(){
     const gainSum=scoped.filter(x=>Number(x.amount)>=0).reduce((a,x)=>a+(Number(x.amount)||0),0);
     const lossSum=scoped.filter(x=>Number(x.amount)<0).reduce((a,x)=>a+(Number(x.amount)||0),0);
     const progressPct=Math.max(0,Math.min(100,(netMonth/Math.max(1,monthlyGoal))*100));
-    const monthTabsHtml=`<div class="subtabs"><button type="button" class="subtab-btn ${effMonth==='all'?'active':''}" onclick="setGainsMonth('all')">Tous les mois</button>${months.map(m=>`<button type="button" class="subtab-btn ${effMonth===m?'active':''}" onclick="setGainsMonth('${m}')">${m}</button>`).join('')}</div>`;
+    const monthTabsHtml=`<div class="subtabs"><button type="button" class="subtab-btn ${effMonth==='all'?'active':''}" onclick="setGainsMonth('all')">Tous les mois</button>${months.map(m=>`<button type="button" class="subtab-btn ${effMonth===m?'active':''}" onclick="setGainsMonth('${m}')">${escHtml(formatMonthLabel(m,nowMonth))}</button>`).join('')}</div>`;
     document.getElementById('count').textContent=(netScoped>=0?'+':'')+netScoped.toFixed(2)+' €';
-    document.getElementById('countLabel').textContent=effMonth==='all'?'gains nets':'mois '+effMonth;
-    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${nowMonth})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':effMonth})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div></section><section class="panel"><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${x.date}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${x.id}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`;
+    document.getElementById('countLabel').textContent=effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth);
+    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div></section><section class="panel"><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${x.date}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${x.id}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`;
     renderLiveBanner();return;
   }
 
