@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -15,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -25,10 +26,6 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          api-level: "34"
-          build-tools: "34.0.0"
-          cmdline-tools: "11.0"
 
       - name: Prepare www folder
         run: |
@@ -45,6 +42,7 @@ jobs:
       - name: Build debug APK
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../BetValue-Pro-debug.apk
 
