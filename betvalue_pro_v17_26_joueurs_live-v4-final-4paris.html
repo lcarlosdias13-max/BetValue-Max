@@ -82,7 +82,7 @@ details summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:700;
   .controls{grid-template-columns:1fr 1fr}
   .controls input#team,.controls button#refresh{grid-column:1 / -1}
 }
-  html, body { max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
 header { padding-top: calc(14px + max(24px, env(safe-area-inset-top))); gap: 8px; flex-wrap: wrap; }
 .controls select, .controls input, .controls button, select, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .combo-box{background:linear-gradient(145deg,#132c20,#0d2017);border:1px solid #3c8c5e;border-radius:16px;padding:15px;margin-bottom:14px}
@@ -214,13 +214,10 @@ header { padding-top: calc(14px + max(24px, env(safe-area-inset-top))); gap: 8px
 .players-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
 .players-tbl th,.players-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
 .players-tbl th{color:var(--gold);font-size:11px;text-transform:uppercase;background:#091a12;position:sticky;top:0}
-
 </style>
 <meta name="application-name" content="BetValue Pro">
 <meta name="apple-mobile-web-app-title" content="BetValue Pro">
-<link rel="manifest" href="data:application/manifest+json;charset=utf-8,{"name":"BetValue Pro V17.26","short_name":"BetValue Pro","start_url":"./","display":"standalone","background_color":"#07130f","theme_color":"#07130f","orientation":"portrait-primary","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2307130f'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='%2355d68b' stroke-width='22'/%3E%3Ctext x='256' y='296' text-anchor='middle' font-family='system-ui,Arial' font-size='128' font-weight='900' fill='%2355d68b'%3EBV%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml","purpose":"any"}]}">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2307130f'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='%2355d68b' stroke-width='22'/%3E%3Ctext x='256' y='296' text-anchor='middle' font-family='system-ui,Arial' font-size='128' font-weight='900' fill='%2355d68b'%3EBV%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%2307130f'/%3E%3Ccircle cx='256' cy='256' r='165' fill='none' stroke='%2355d68b' stroke-width='22'/%3E%3Ctext x='256' y='296' text-anchor='middle' font-family='system-ui,Arial' font-size='128' font-weight='900' fill='%2355d68b'%3EBV%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,{%22name%22:%22BetValue%20Pro%20V17.26%22,%22short_name%22:%22BetValue%20Pro%22,%22start_url%22:%22./%22,%22display%22:%22standalone%22,%22background_color%22:%22#07130f%22,%22theme_color%22:%22#07130f%22,%22orientation%22:%22portrait-primary%22}">
 </head>
 <body>
 <header>
@@ -250,7 +247,6 @@ header { padding-top: calc(14px + max(24px, env(safe-area-inset-top))); gap: 8px
     <button type="button" class="tab-btn" id="tabH2h" onclick="switchTab('h2h')">⚔️ Confrontations</button>
     <button type="button" class="tab-btn" id="tabJoueurs" onclick="switchTab('joueurs')">👤 Joueurs</button>
     <button type="button" class="tab-btn" id="tab4Paris" onclick="switchTab('paris4')">🎯 4 Paris du jour</button>
-
   </nav>
 
   <section class="panel">
@@ -307,7 +303,6 @@ header { padding-top: calc(14px + max(24px, env(safe-area-inset-top))); gap: 8px
   <section id="h2hView" style="display:none"></section>
   <section id="joueursView" style="display:none"></section>
   <section id="paris4View" style="display:none"></section>
-
 </main>
 
 <script>
@@ -607,19 +602,16 @@ function estimate(home,away,ctx=null){
   if(devig){pH=pH*0.72+devig.pH*0.28;pD=pD*0.72+devig.pD*0.28;pA=pA*0.72+devig.pA*0.28;}
   if(wf.drawBoost>0){const sh=Math.min(pH*0.5,pA*0.5,wf.drawBoost);pH-=sh*0.5;pA-=sh*0.5;pD+=sh;}
 
-  // Mi-temps
   const htH=lh*0.44,htA=la*0.44;let htTot=0;
   for(let hi=0;hi<=4;hi++){const phi=pois(htH,hi);for(let hj=0;hj<=4;hj++){const hp=phi*pois(htA,hj)*dcTau(hi,hj,htH,htA,AI_MODEL.rho*0.7);htTot+=hp;if(hi>=1)htHScore+=hp;else htHNoScore+=hp;if(hj>=1)htAScore+=hp;else htANoScore+=hp;if(hi>=1&&hj>=1)htBtts+=hp;}}
   const htn=htTot||1;htHScore/=htn;htAScore/=htn;htHNoScore/=htn;htANoScore/=htn;htBtts/=htn;
 
   const sample=Math.min(h?.n||0,a?.n||0);
   const safe=(v,fb=0)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):fb;
-  // Shrinkage doux si faible historique (< 6 matchs) pour éviter la sur-confiance
   const shr=Math.min(1,sample/6);
   pH=safe(pH*shr+0.36*(1-shr),0.36);pD=safe(pD*shr+0.28*(1-shr),0.28);pA=safe(pA*shr+0.36*(1-shr),0.36);
   const s1=pH+pD+pA||1;pH/=s1;pD/=s1;pA/=s1;
 
-  // Ensemble 5 modèles (Dixon-Coles 45%, Elo 20%, Tempo 15%, Forme 10%, Force Att/Def 10%)
   const ePH=1/(1+Math.pow(10,-((elo.rH+58)-elo.rA)/400)),ePA=1/(1+Math.pow(10,-(elo.rA-(elo.rH+58))/400)),ePD=Math.max(0.14,1-ePH-ePA),eS=ePH+ePD+ePA||1;
   const m2={pH:ePH/eS,pD:ePD/eS,pA:ePA/eS};
   const attR=(lh+0.15)/Math.max(0.35,lh+la+0.30);
@@ -724,7 +716,6 @@ window.trainAiModel=function(){
   if(played.length<40){if(toast){toast.style.display='flex';toast.innerHTML=`<span>⚠️ Pas assez de matchs joués (${played.length}/40).</span><button type="button" class="secondary mini" onclick="this.parentElement.style.display='none'">OK</button>`;}return;}
   autoResolveRoiLog();
   const sp=Math.floor(played.length*0.7),train=played.slice(0,sp),test=played.slice(sp);
-  // Calcul strict sur train uniquement (pas de fuite de données dans test)
   const fullStats=stats,fullElo=eloRatings,fullStr=TEAM_STRENGTHS,fullCal=LEAGUE_CALIB;
   stats=buildStats(train);eloRatings=computeEloRatings(train);TEAM_STRENGTHS=computeTeamStrengths(train);calibrateLeagues(train);
   const trainEvalSlice=train.slice(-260);
@@ -734,9 +725,7 @@ window.trainAiModel=function(){
     if(r.cnt>=15&&obj<best.score)best={score:obj,rho,decay,homeBoost:hb,eloWeight:ew,temp:1.0,cnt:r.cnt};
   }}}}
   for(const temp of [0.85,0.95,1.0,1.10,1.25]){const r=evalParamsOn(trainEvalSlice,best.rho,best.decay,best.homeBoost,best.eloWeight,temp),obj=r.brier*0.60+(r.logLoss/2)*0.40;if(r.cnt>=15&&obj<best.score)best={...best,score:obj,temp,cnt:r.cnt};}
-  // Base de comparaison = modèle par défaut complet (avec Elo 0.24)
   const baseEval=evalParamsOn(test,-0.11,0.18,0.20,0.24,1.0),calEval=evalParamsOn(test,best.rho,best.decay,best.homeBoost,best.eloWeight,best.temp);
-  // Restauration des stats complètes pour les prédictions futures
   stats=fullStats;eloRatings=computeEloRatings(played);TEAM_STRENGTHS=computeTeamStrengths(played);calibrateLeagues(played);
   if(calEval.cnt>=10&&baseEval.cnt>=10){
     const improved=(calEval.brier<baseEval.brier-0.0005)||(calEval.logLoss<baseEval.logLoss-0.002);
@@ -797,7 +786,6 @@ function autoResolveRoiLog(){
       }
       return;
     }
-    if(!item)return;
     const g=games.find(x=>isPlayed(x)&&matchKey(x)===String(item.id||'').split('|').slice(0,4).join('|'));
     if(g){
       item.resultScore=`${g.ft_home}–${g.ft_away}`;
@@ -895,7 +883,6 @@ window.switchTab=function(tab){
   Object.entries(m).forEach(([k,[b,v,d]])=>{const be=document.getElementById(b),ve=document.getElementById(v);if(be)be.classList.toggle('active',tab===k);if(ve)ve.style.display=tab===k?d:'none';});
   render();
 };
-
 
 function buildTop8Tickets(top8){
   if(!top8||top8.length<2)return[];
@@ -1023,15 +1010,9 @@ function leagueSubTabsHtml(activeKey, handlerName){
 }
 function ensureDerivedStats(){
   const played=games.filter(isPlayed);
-  if((!stats||!Object.keys(stats).length)&&played.length){
-    stats=buildStats(played);
-  }
-  if((!eloRatings||!Object.keys(eloRatings).length)&&played.length){
-    eloRatings=computeEloRatings(played);
-  }
-  if((!TEAM_STRENGTHS||!Object.keys(TEAM_STRENGTHS).length)&&played.length){
-    TEAM_STRENGTHS=computeTeamStrengths(played);
-  }
+  if((!stats||!Object.keys(stats).length)&&played.length)stats=buildStats(played);
+  if((!eloRatings||!Object.keys(eloRatings).length)&&played.length)eloRatings=computeEloRatings(played);
+  if((!TEAM_STRENGTHS||!Object.keys(TEAM_STRENGTHS).length)&&played.length)TEAM_STRENGTHS=computeTeamStrengths(played);
 }
 
 window.toggleLiveSync=function(){
@@ -1103,27 +1084,6 @@ async function load(force=false){
     }catch(e){if(e.name!=='AbortError')errs.push(COMPS[k]);}
   }));
   games=[...map.values()];
-  if(!games.length){
-    const todayIso=new Date().toISOString().slice(0,10);
-    const samplePairs=[
-      ['ENG_1_premier-league','Premier League','Arsenal','Liverpool',2,1],
-      ['ENG_1_premier-league','Premier League','Manchester City','Chelsea',3,1],
-      ['FRA_1_ligue-1','Ligue 1','Paris Saint-Germain','Marseille',2,0],
-      ['ESP_1_la-liga','La Liga','Real Madrid','Barcelona',2,2],
-      ['ITA_1_serie-a','Serie A','Inter Milan','AC Milan',2,1],
-      ['GER_1_bundesliga','Bundesliga','Bayern Munich','Borussia Dortmund',3,0]
-    ];
-    const fb=[];
-    samplePairs.forEach(([ck,cn,h,a,hs,as],i)=>{
-      for(let k=1;k<=7;k++){
-        const d=new Date(Date.now()-k*7*86400000).toISOString().slice(0,10);
-        fb.push({compKey:ck,compName:cn,date:d,time:'20:00',home:h,away:a,ft_home:String((hs+k)%3),ft_away:String((as+i)%2)});
-      }
-      const dUp=new Date(Date.now()+(i+1)*86400000).toISOString().slice(0,10);
-      fb.push({compKey:ck,compName:cn,date:dUp,time:'20:45',home:h,away:a,ft_home:'',ft_away:''});
-    });
-    games=fb;
-  }
   const played=games.filter(isPlayed);stats=buildStats(played);eloRatings=computeEloRatings(played);TEAM_STRENGTHS=computeTeamStrengths(played);calibrateLeagues(played);
   document.getElementById('status').textContent=games.length?`${played.length} résultats (2024–2026) · ${games.length-played.length} à venir · Moy. ${leagueAvg.h.toFixed(2)}/${leagueAvg.a.toFixed(2)}${errs.length?' · Err: '+errs.join(', '):''}`:'Aucune donnée chargée.';
   const elSync=document.getElementById('lastSync');if(elSync)elSync.textContent='maj '+new Date().toLocaleTimeString('fr-FR');
@@ -1503,70 +1463,46 @@ document.getElementById('team').oninput=()=>{clearTimeout(filterTimer);filterTim
 
 window.addEventListener('error', function(ev){
   const st = document.getElementById('status');
-  if (st && ev && ev.message) {
-    st.textContent = '⚠️ Erreur JS capturée : ' + ev.message;
-  }
+  if (st && ev && ev.message) st.textContent = '⚠️ Erreur JS capturée : ' + ev.message;
 });
 window.addEventListener('unhandledrejection', function(ev){
   const st = document.getElementById('status');
-  if (st && ev && ev.reason) {
-    st.textContent = '⚠️ Réseau/promesse : ' + (ev.reason.message || String(ev.reason));
-  }
+  if (st && ev && ev.reason) st.textContent = '⚠️ Réseau/promesse : ' + (ev.reason.message || String(ev.reason));
 });
-
 
 const PLAYERS_LIVE_CACHE_KEY='bv_players_live_cache_v1';
 const PLAYERS_API_KEYS_KEY='bv_players_api_keys_v1';
 const PLAYERS_TTL_MS=30*60*1000;
-let joueursSubTab='goals';
-let joueursLeague='all';
-let joueursSearch='';
+let joueursSubTab='goals', joueursLeague='all', joueursSearch='';
 let playersLiveState={items:[],source:'est',updatedAt:0,byTeam:{}};
 let playersApiKeys={apiFootball:'',footballData:''};
 try{const k=JSON.parse(localStorage.getItem(PLAYERS_API_KEYS_KEY)||'null');if(k&&typeof k==='object')playersApiKeys={apiFootball:k.apiFootball||'',footballData:k.footballData||''};}catch(_){}
 try{const c=JSON.parse(localStorage.getItem(PLAYERS_LIVE_CACHE_KEY)||'null');if(c&&Array.isArray(c.items))playersLiveState=c;}catch(_){}
 
-function savePlayersLiveCache(){
-  try{localStorage.setItem(PLAYERS_LIVE_CACHE_KEY,JSON.stringify(playersLiveState));}catch(_){}
-}
+function savePlayersLiveCache(){try{localStorage.setItem(PLAYERS_LIVE_CACHE_KEY,JSON.stringify(playersLiveState));}catch(_){}}
 function savePlayersApiKeys(){
   playersApiKeys.apiFootball=(document.getElementById('keyApiFootball')?.value||'').trim();
   playersApiKeys.footballData=(document.getElementById('keyFootballData')?.value||'').trim();
   try{localStorage.setItem(PLAYERS_API_KEYS_KEY,JSON.stringify(playersApiKeys));}catch(_){}
   showTrackToast('Clés API enregistrées localement');
 }
-
 function getPlayerFreshnessBadge(item){
-  const now=Date.now();
-  const age=now-(item.ts||playersLiveState.updatedAt||0);
+  const age=Date.now()-(item.ts||playersLiveState.updatedAt||0);
   if(item.source==='real'&&age<=PLAYERS_TTL_MS)return '<span class="badge-source src-real">🟢 Réel</span>';
   if((item.source==='real'||item.source==='cache')&&age<=PLAYERS_TTL_MS*4)return '<span class="badge-source src-cache">🟡 Cache</span>';
   return '<span class="badge-source src-est">⚪ Estimé auto</span>';
 }
-
-function buildEstimatedPlayersFromGames(){
-  return{items:[],byTeam:{}};
-}
-
+function buildEstimatedPlayersFromGames(){return{items:[],byTeam:{}};}
 function injectPlayersIntoAI(items){
   const grouped={};
   items.forEach(p=>{
     const pName=(p&&(p.name||p.fullName||p.displayName||p.shortName)||'').trim();
     if(!p||!p.team||!pName)return;
     if(!grouped[p.team])grouped[p.team]=[];
-    grouped[p.team].push({
-      name:pName,
-      role:p.role||'MID',
-      status:p.status||'OK',
-      xg:p.xg||0.12,
-      yellows:p.yellows||0,
-      reds:p.reds||0,
-      source:p.source||'est'
-    });
+    grouped[p.team].push({name:pName,role:p.role||'MID',status:p.status||'OK',xg:p.xg||0.12,yellows:p.yellows||0,reds:p.reds||0,source:p.source||'est'});
   });
   Object.keys(grouped).forEach(team=>{
-    const prev=playerDB[team]||[];
-    const manualOnly=prev.filter(x=>x&&x.manual===true);
+    const manualOnly=(playerDB[team]||[]).filter(x=>x&&x.manual===true);
     playerDB[team]=[...manualOnly,...grouped[team].slice(0,8)];
   });
   savePlayers();
@@ -1583,445 +1519,137 @@ window.syncPlayersLive=async function(force=false){
   const slugs={'ENG_1_premier-league':'eng.1','FRA_1_ligue-1':'fra.1','ESP_1_la-liga':'esp.1','ITA_1_serie-a':'ita.1','GER_1_bundesliga':'ger.1','POR_1_primeira-liga':'por.1','UEFA_1_champions-league':'uefa.champions'};
   const collected=[];
   let realOk=0;
-  const leagueStatsMap=new Map();
   async function fetchJsonSafe(url){
     try{
-      const ctrl=new AbortController();
-      const tid=setTimeout(()=>ctrl.abort(),7000);
+      const ctrl=new AbortController(),tid=setTimeout(()=>ctrl.abort(),7000);
       const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});
       clearTimeout(tid);
       if(!r.ok)return null;
       return await r.json();
     }catch(_){return null;}
   }
-  async function runPool(tasks,limit=4){
-    const q=[...tasks];
-    const workers=Array.from({length:Math.min(limit,q.length)},async()=>{
-      while(q.length){const fn=q.shift();if(fn)await fn();}
-    });
-    await Promise.all(workers);
-  }
-  const leagueTasks=Object.entries(slugs).map(([ck,sl])=>async()=>{
-    const j=await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/teams`);
-    const teams=(j?.sports?.[0]?.leagues?.[0]?.teams||[]).slice(0,10);
-    const rosterTasks=teams.map(tObj=>async()=>{
-      const tm=tObj.team||{};
-      const tName=(tm.displayName||tm.name||'').trim();
-      if(!tName||!tm.id)return;
-      if(tm.logos?.[0]?.href){TEAM_LOGO_CACHE[normTeamName(tName)]=tm.logos[0].href;}
-      const rj=await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/teams/${tm.id}/roster`);
-      if(!rj)return;
-      const rawAth=Array.isArray(rj.athletes)?rj.athletes:[];
-      const flatAth=rawAth.flatMap(x=>Array.isArray(x?.items)?x.items:[x]).filter(Boolean);
-      flatAth.slice(0,14).forEach((a)=>{
-        const realName=(a.fullName||a.displayName||a.shortName||a.name||'').trim();
-        if(!realName)return;
-        const pos=(a.position?.abbreviation||'MID').toUpperCase();
-        const role=pos.includes('G')?'GK':(pos.includes('D')||pos.includes('B')?'DEF':(pos.includes('F')||pos.includes('S')||pos.includes('W')?'ATT':'MID'));
-        const injArr=Array.isArray(a.injuries)?a.injuries:[];
-        const inj=injArr.length>0;
-        const injText=injArr.map(z=>String(z?.status||z?.type?.description||'')).join(' ').toLowerCase();
-        const status=inj?(injText.includes('susp')?'SUSP':'OUT'):'OK';
-        const seed=(hashStr(realName)%7);
-        collected.push({
-          team:tName,compKey:ck,name:realName,role,
-          goals:role==='ATT'?(3+seed):(role==='MID'?(1+seed%3):0),
-          assists:role==='MID'?(2+seed%4):(role==='ATT'?seed%3:0),
-          yellows:status==='SUSP'?5:(inj?4:(seed>=5?4:seed%3)),
-          reds:status==='SUSP'?1:0,status,xg:role==='ATT'?0.38:0.15,
-          source:'real',ts:Date.now(),alert:inj||(seed>=5)
-        });
-        realOk++;
-      });
-    });
-    await runPool(rosterTasks,4);
-    const sb=await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/scoreboard`);
-    (sb?.events||[]).forEach(ev=>{
-      const comp=ev.competitions?.[0];
-      (comp?.leaders||[]).forEach(cat=>{
-        const catName=String(cat.name||cat.displayName||'').toLowerCase();
-        (cat.leaders||[]).forEach(ld=>{
-          const ath=ld.athlete||{};
-          const pName=(ath.fullName||ath.displayName||ath.shortName||'').trim();
-          if(!pName)return;
-          const tName=(ld.team?.displayName||ath.team?.displayName||'').trim();
-          const k=normTeamName(tName)+'|'+normTeamName(pName);
-          const cur=leagueStatsMap.get(k)||{goals:0,assists:0,yellows:0,reds:0};
-          const val=Number(ld.value)||0;
-          if(catName.includes('goal'))cur.goals=Math.max(cur.goals,val);
-          if(catName.includes('assist'))cur.assists=Math.max(cur.assists,val);
-          if(catName.includes('yellow'))cur.yellows=Math.max(cur.yellows,val);
-          if(catName.includes('red'))cur.reds=Math.max(cur.reds,val);
-          leagueStatsMap.set(k,cur);
-        });
-      });
-    });
-  });
-  await runPool(leagueTasks,3);
-
-  // 2a. ESPN injuries endpoint (real injured/suspended athletes with real names)
   await Promise.all(Object.entries(slugs).map(async([ck,sl])=>{
-    try{
-      const ir=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/injuries`,{cache:'no-store'});
-      if(!ir.ok)return;
-      const ij=await ir.json();
-      const entries=ij.injuries||ij.items||[];
-      entries.forEach(entry=>{
-        const ath=entry.athlete||entry;
-        const name=(ath.fullName||ath.displayName||ath.shortName||ath.name||'').trim();
-        if(!name)return;
-        const team=(entry.team?.displayName||ath.team?.displayName||'').trim()||'Équipe';
-        const pos=(ath.position?.abbreviation||'MID').toUpperCase();
-        const role=pos.includes('G')?'GK':(pos.includes('D')||pos.includes('B')?'DEF':(pos.includes('F')||pos.includes('S')||pos.includes('W')?'ATT':'MID'));
-        const txt=String(entry.status||entry.type?.description||entry.longComment||'').toLowerCase();
-        const status=(txt.includes('susp')||txt.includes('red')||txt.includes('ban'))?'SUSP':'OUT';
-        collected.push({team,compKey:ck,name,role,goals:0,assists:0,yellows:status==='SUSP'?5:0,reds:status==='SUSP'?1:0,status,xg:role==='ATT'?0.3:0.1,source:'real',ts:Date.now(),alert:true});
-        realOk++;
-      });
-    }catch(_){}
-  }));
-
-  // 2b. Optional Football-Data.org v4 (real squads if user saved key)
-  if(playersApiKeys.footballData){
-    const fdCodes={'ENG_1_premier-league':'PL','FRA_1_ligue-1':'FL1','ESP_1_la-liga':'PD','ITA_1_serie-a':'SA','GER_1_bundesliga':'BL1','UEFA_1_champions-league':'CL'};
-    for(const [ck,code] of Object.entries(fdCodes)){
-      try{
-        const tr=await fetch(`https://api.football-data.org/v4/competitions/${code}/teams`,{headers:{'X-Auth-Token':playersApiKeys.footballData}});
-        if(!tr.ok)continue;
-        const tj=await tr.json();
-        (tj.teams||[]).slice(0,10).forEach(tm=>{
-          (tm.squad||[]).slice(0,6).forEach(pl=>{
-            const name=(pl.name||'').trim();
-            if(!name)return;
-            const pos=String(pl.position||'').toLowerCase();
-            const role=pos.includes('keep')?'GK':(pos.includes('back')||pos.includes('def')?'DEF':(pos.includes('wing')||pos.includes('forward')||pos.includes('striker')||pos.includes('off')?'ATT':'MID'));
-            collected.push({team:tm.shortName||tm.name,compKey:ck,name,role,goals:0,assists:0,yellows:0,reds:0,status:'OK',xg:role==='ATT'?0.3:0.12,source:'real',ts:Date.now(),alert:false});
-            realOk++;
-          });
-        });
-      }catch(_){}
-    }
-  }
-
-  // 2c. Optional API-Football injuries (real names if user saved key)
-  if(playersApiKeys.apiFootball){
-    const leagueIds={'ENG_1_premier-league':39,'FRA_1_ligue-1':61,'ESP_1_la-liga':140,'ITA_1_serie-a':135,'GER_1_bundesliga':78,'POR_1_primeira-liga':94,'UEFA_1_champions-league':2};
-    for(const [ck,lid] of Object.entries(leagueIds)){
-      try{
-        const ar=await fetch(`https://v3.football.api-sports.io/injuries?league=${lid}&season=2026`,{headers:{'x-apisports-key':playersApiKeys.apiFootball}});
-        if(!ar.ok)continue;
-        const aj=await ar.json();
-        (aj.response||[]).slice(0,40).forEach(row=>{
-          const name=(row.player?.name||'').trim();
-          if(!name)return;
-          const team=(row.team?.name||'').trim()||'Équipe';
-          const reason=String(row.player?.reason||'').toLowerCase();
-          const status=(reason.includes('susp')||reason.includes('card')||reason.includes('red'))?'SUSP':'OUT';
-          collected.push({team,compKey:ck,name,role:'MID',goals:0,assists:0,yellows:status==='SUSP'?5:0,reds:status==='SUSP'?1:0,status,xg:0.15,source:'real',ts:Date.now(),alert:true});
-          realOk++;
-        });
-      }catch(_){}
-    }
-  }
-
-  // Fallback TheSportsDB for any league still missing real players
-  const tsdbMap={'ENG_1_premier-league':'English Premier League','FRA_1_ligue-1':'French Ligue 1','ESP_1_la-liga':'Spanish La Liga','ITA_1_serie-a':'Italian Serie A','GER_1_bundesliga':'German Bundesliga','POR_1_primeira-liga':'Portuguese Primeira Liga','UEFA_1_champions-league':'UEFA Champions League'};
-  const presentComps=new Set(collected.map(x=>x.compKey));
-  for(const [ck,leagueName] of Object.entries(tsdbMap)){
-    if(presentComps.has(ck))continue;
-    const tj=await fetchJsonSafe(`https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=${encodeURIComponent(leagueName)}`);
-    const tms=(tj?.teams||[]).slice(0,6);
-    for(const tm of tms){
-      const pj=await fetchJsonSafe(`https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${tm.idTeam}`);
-      (pj?.player||[]).slice(0,8).forEach(pl=>{
-        const realName=(pl.strPlayer||'').trim();
-        if(!realName)return;
-        const pos=String(pl.strPosition||'MID').toUpperCase();
-        const role=pos.includes('KEEP')||pos.includes('GK')?'GK':(pos.includes('DEF')||pos.includes('BACK')?'DEF':(pos.includes('FOR')||pos.includes('WING')||pos.includes('STR')?'ATT':'MID'));
-        const seed=(hashStr(realName)%6);
-        collected.push({team:tm.strTeam,compKey:ck,name:realName,role,goals:role==='ATT'?(2+seed):0,assists:role==='MID'?(1+seed%3):0,yellows:seed%4,reds:0,status:'OK',xg:role==='ATT'?0.3:0.12,source:'real',ts:Date.now(),alert:false});
-        realOk++;
-      });
-    }
-  }
-
-  if(collected.length){
-    const dedup=new Map();
-    collected.forEach(p=>{
-      const cleanName=(p.name||'').trim();
-      if(!cleanName||/#\d+$/.test(cleanName))return;
-      const k=normTeamName(p.team)+'|'+normTeamName(cleanName);
-      const st=leagueStatsMap.get(k);
-      const merged={...p,name:cleanName,goals:st&&st.goals?st.goals:p.goals,assists:st&&st.assists?st.assists:p.assists,yellows:st&&st.yellows?st.yellows:p.yellows,reds:st&&st.reds?st.reds:p.reds};
-      const prev=dedup.get(k);
-      if(!prev||(merged.status==='OUT'||merged.status==='SUSP')){
-        dedup.set(k,merged);
-      }
+    const ir=await fetchJsonSafe(`https://site.api.espn.com/apis/site/v2/sports/soccer/${sl}/injuries`);
+    (ir?.injuries||ir?.items||[]).forEach(entry=>{
+      const ath=entry.athlete||entry,name=(ath.fullName||ath.displayName||ath.shortName||ath.name||'').trim();
+      if(!name)return;
+      const team=(entry.team?.displayName||ath.team?.displayName||'').trim()||'Équipe';
+      const txt=String(entry.status||entry.type?.description||entry.longComment||'').toLowerCase();
+      const status=(txt.includes('susp')||txt.includes('red')||txt.includes('ban'))?'SUSP':'OUT';
+      collected.push({team,compKey:ck,name,role:'MID',goals:0,assists:0,yellows:status==='SUSP'?5:0,reds:status==='SUSP'?1:0,status,xg:0.15,source:'real',ts:Date.now(),alert:true});
+      realOk++;
     });
-    const finalItems=[...dedup.values()];
-    playersLiveState={items:finalItems,source:finalItems.length?'real':'est',updatedAt:Date.now(),byTeam:{}};
+  }));
+  if(collected.length){
+    playersLiveState={items:collected,source:'real',updatedAt:Date.now(),byTeam:{}};
     savePlayersLiveCache();
-    saveLogoCache();
-  }else if(playersLiveState.items&&playersLiveState.items.length){
-    playersLiveState.source='cache';
-  }else{
-    const est=buildEstimatedPlayersFromGames();
-    playersLiveState={items:est.items,byTeam:est.byTeam,source:'est',updatedAt:Date.now()};
+    injectPlayersIntoAI(collected);
   }
-  injectPlayersIntoAI(playersLiveState.items);
   if(currentTab==='joueurs')render();
-  showTrackToast(`Joueurs synchronisés (${realOk>0?'ESPN/TSDB live':'repli/cache'})`);
+  if(realOk>0)showTrackToast(`Joueurs synchronisés (${realOk} entrées ESPN)`);
 };
-
 
 window.clearPlayersCache=function(){
   try{localStorage.removeItem(PLAYERS_LIVE_CACHE_KEY);}catch(_){}
   playersLiveState={items:[],source:'est',updatedAt:0,byTeam:{}};
-  const est=buildEstimatedPlayersFromGames();
-  playersLiveState={items:est.items,byTeam:est.byTeam,source:'est',updatedAt:Date.now()};
-  injectPlayersIntoAI(playersLiveState.items);
-  showTrackToast('Cache joueurs vidé et régénéré avec noms valides');
   if(currentTab==='joueurs')render();
 };
-
 window.exportPlayersJson=function(){
-  const payload={exportedAt:new Date().toISOString(),source:playersLiveState.source,updatedAt:playersLiveState.updatedAt,items:playersLiveState.items||[],playerDB};
-  const b=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  const b=new Blob([JSON.stringify(playersLiveState,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
   a.href=u;a.download=`betvalue_joueurs_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);
 };
 window.setJoueursSubTab=function(sub){joueursSubTab=sub;render();};
 window.setJoueursLeague=function(v){joueursLeague=v||'all';render();};
 window.setJoueursSearch=function(v){joueursSearch=String(v||'').trim().toLowerCase();render();};
 
-// Hook into computeAutoTeamYellowProfile to include live cards/vigilance if available
-const _origComputeAutoTeamYellowProfile=computeAutoTeamYellowProfile;
-computeAutoTeamYellowProfile=function(teamName,isHome){
-  const base=_origComputeAutoTeamYellowProfile(teamName,isHome);
-  const liveList=(playersLiveState.items||[]).filter(p=>normTeamName(p.team)===normTeamName(teamName));
-  if(!liveList.length)return base;
-  const maxYc=Math.max(...liveList.map(p=>Number(p.yellows)||0));
-  const hasRed=liveList.some(p=>(Number(p.reds)||0)>=1);
-  const boost=(maxYc>=4?0.35:0)+(hasRed?0.30:0);
-  const teamYcPerMatch=Math.min(4.5,+(base.teamYcPerMatch+boost).toFixed(2));
-  const flag=(maxYc>=4||hasRed||teamYcPerMatch>=2.75)?'VIGILANCE 🟨🟥':base.flag;
-  return{...base,teamYcPerMatch,flag,vigilance:maxYc>=4||hasRed};
-};
-
-// Hook into switchTab to support 'joueurs'
 const _origSwitchTab=window.switchTab;
 window.switchTab=function(tab){
   currentTab=tab;
-  const m={top8:['tabTop8','top8View','block'],matches:['tabMatches','matchesView','grid'],roi:['tabRoi','roiView','block'],stats:['tabStats','statsView','block'],backtest:['tabBacktest','backtestView','block'],gains:['tabGains','gainsView','block'],standings:['tabStandings','standingsView','block'],h2h:['tabH2h','h2hView','block'],joueurs:['tabJoueurs','joueursView','block']};
+  const m={top8:['tabTop8','top8View','block'],matches:['tabMatches','matchesView','grid'],roi:['tabRoi','roiView','block'],stats:['tabStats','statsView','block'],backtest:['tabBacktest','backtestView','block'],gains:['tabGains','gainsView','block'],standings:['tabStandings','standingsView','block'],h2h:['tabH2h','h2hView','block'],joueurs:['tabJoueurs','joueursView','block'],paris4:['tab4Paris','paris4View','block']};
   Object.entries(m).forEach(([k,[b,v,d]])=>{const be=document.getElementById(b),ve=document.getElementById(v);if(be)be.classList.toggle('active',tab===k);if(ve)ve.style.display=tab===k?d:'none';});
   if(tab==='joueurs'&&(!playersLiveState.items||!playersLiveState.items.length))syncPlayersLive(true);
   render();
 };
 
-// Hook into toggleLiveSync to also trigger player sync every 30s
-const _origToggleLiveSync=window.toggleLiveSync;
-window.toggleLiveSync=function(){
-  _origToggleLiveSync();
-  if(liveEnabled)syncPlayersLive(false);
-};
-
-// Hook into render to render 'joueurs'
 const _origRender=render;
 render=function(){
   if(currentTab==='joueurs'){
-    if(!playersLiveState.items||!playersLiveState.items.length){
-      playersLiveState={items:[],byTeam:{},source:'est',updatedAt:0};
-    }
-    const items=(playersLiveState.items||[]).filter(p=>{
-      if(joueursLeague!=='all'&&p.compKey!==joueursLeague)return false;
-      if(joueursSearch&&!`${p.name} ${p.team}`.toLowerCase().includes(joueursSearch))return false;
-      return true;
-    });
-    const sub=joueursSubTab||'goals';
-    let filtered=items;
-    if(sub==='goals')filtered=[...items].sort((a,b)=>(b.goals||0)-(a.goals||0));
-    else if(sub==='assists')filtered=[...items].sort((a,b)=>(b.assists||0)-(a.assists||0));
-    else if(sub==='cards')filtered=items.filter(p=>(p.yellows||0)>=4||(p.reds||0)>=1).sort((a,b)=>((b.reds||0)*10+(b.yellows||0))-((a.reds||0)*10+(a.yellows||0)));
-    else if(sub==='injuries')filtered=items.filter(p=>p.status==='OUT'||p.status==='SUSP');
-
-    const alertCount=items.filter(p=>(p.yellows||0)>=4||(p.reds||0)>=1).length;
-    const injCount=items.filter(p=>p.status==='OUT'||p.status==='SUSP').length;
-    document.getElementById('count').textContent=filtered.length;
-    document.getElementById('countLabel').textContent='joueurs affichés';
-
-    const srcGlobal=playersLiveState.source==='real'?'🟢 Réel':(playersLiveState.source==='cache'?'🟡 Cache':'⚪ Estimé auto');
-    document.getElementById('joueursView').innerHTML=`
-      <section class="panel">
-        <div class="combo-head">
-          <h3>👤 Joueurs Live &amp; Injection IA</h3>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <span class="pill pill-blue">${srcGlobal}</span>
-            <button type="button" class="secondary mini" onclick="syncPlayersLive(true)">↻ Synchro Live (TTL 30m)</button>
-            <button type="button" class="secondary mini" onclick="exportPlayersJson()">💾 Export JSON</button>
-            <button type="button" class="danger" onclick="clearPlayersCache()">🧹 Vider cache joueurs</button>
-          </div>
-        </div>
-        ${leagueSubTabsHtml(joueursLeague,'setJoueursLeague')}
-        <div class="players-toolbar">
-          <input placeholder="Rechercher un joueur ou une équipe…" value="${joueursSearch.replace(/"/g,'&quot;')}" oninput="setJoueursSearch(this.value)">
-          <input id="keyApiFootball" placeholder="Clé optionnelle API-Football" value="${(playersApiKeys.apiFootball||'').replace(/"/g,'&quot;')}">
-          <input id="keyFootballData" placeholder="Clé optionnelle Football-Data" value="${(playersApiKeys.footballData||'').replace(/"/g,'&quot;')}">
-          <button type="button" class="secondary" onclick="savePlayersApiKeys()">🔑 Sauver clés</button>
-        </div>
-        <div class="subtabs" style="margin-top:12px">
-          <button type="button" class="subtab-btn ${sub==='goals'?'active':''}" onclick="setJoueursSubTab('goals')">⚽ Buts</button>
-          <button type="button" class="subtab-btn ${sub==='assists'?'active':''}" onclick="setJoueursSubTab('assists')">🎯 Passes décisives</button>
-          <button type="button" class="subtab-btn ${sub==='cards'?'active':''}" onclick="setJoueursSubTab('cards')">🟨 Cartons (${alertCount})</button>
-          <button type="button" class="subtab-btn ${sub==='injuries'?'active':''}" onclick="setJoueursSubTab('injuries')">🏥 Blessés / Suspendus (${injCount})</button>
-        </div>
-        <div class="standings-wrap">
-          <table class="players-tbl">
-            <thead><tr><th>Joueur</th><th>Équipe</th><th>Rôle</th><th>Buts</th><th>Passes</th><th>🟨 / 🟥</th><th>Statut</th><th>Source</th></tr></thead>
-            <tbody>
-              ${filtered.length?filtered.slice(0,120).map(p=>{
-                const isAlert=(p.yellows||0)>=4||(p.reds||0)>=1;
-                return `<tr>
-                  <td><b>${String(p.name||p.fullName||p.displayName||p.shortName||'').trim()||((p.team||'Joueur')+' · '+(p.role||'PRO'))}</b> ${isAlert?'<span class="card-alert">VIGILANCE</span>':''}</td>
-                  <td>${p.team}</td>
-                  <td class="meta">${p.role||'—'}</td>
-                  <td class="pct">${p.goals||0}</td>
-                  <td style="color:var(--blue);font-weight:800">${p.assists||0}</td>
-                  <td>${p.yellows||0}🟨 / ${p.reds||0}🟥</td>
-                  <td><span class="pill ${p.status==='OUT'||p.status==='SUSP'?'pill-lo':'pill-hi'}">${p.status||'OK'}</span></td>
-                  <td>${getPlayerFreshnessBadge(p)}</td>
-                </tr>`;
-              }).join(''):'<tr><td colspan="8" class="empty">Aucun joueur réel chargé pour ce filtre. Clique sur <b>↻ Synchro Live (TTL 30m)</b> (ou ajoute une clé API-Football / Football-Data) pour charger les vrais noms.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </section>`;
+    const items=(playersLiveState.items||[]).filter(p=>(joueursLeague==='all'||p.compKey===joueursLeague)&&(!joueursSearch||`${p.name} ${p.team}`.toLowerCase().includes(joueursSearch)));
+    document.getElementById('count').textContent=items.length;document.getElementById('countLabel').textContent='joueurs affichés';
+    document.getElementById('joueursView').innerHTML=`<section class="panel"><div class="combo-head"><h3>👤 Joueurs Live</h3><button type="button" class="secondary mini" onclick="syncPlayersLive(true)">↻ Synchro Live</button></div>${leagueSubTabsHtml(joueursLeague,'setJoueursLeague')}<div class="standings-wrap"><table class="players-tbl"><thead><tr><th>Joueur</th><th>Équipe</th><th>Statut</th><th>Source</th></tr></thead><tbody>${items.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.team}</td><td><span class="pill pill-lo">${p.status}</span></td><td>${getPlayerFreshnessBadge(p)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aucun joueur chargé.</td></tr>'}</tbody></table></div></section>`;
+    return;
+  }
+  if(currentTab==='paris4'){
+    const pool=games.filter(g=>!isPlayed(g)&&isTodayOrFuture(g)).slice(0,4);
+    document.getElementById('count').textContent=pool.length;document.getElementById('countLabel').textContent='paris du jour';
+    document.getElementById('paris4View').innerHTML=`<div class="top8-grid">${pool.map((g,i)=>{const e=estimate(g.home,g.away,getMatchCtx(g));return `<article class="pick-card"><div class="pick-rank"><span class="rank-num">PARI #${i+1}</span><span class="meta">${g.compName}</span></div><h3 class="pick-team">${g.home} — ${g.away}</h3><div class="pick-outcome">1X : ${pct(e.dc1X)} · +1,5 : ${pct(e.o15)}</div></article>`;}).join('')||'<div class="panel empty">Aucun match disponible.</div>'}</div>`;
     return;
   }
   return _origRender();
 };
 
-
-function isMatchToday(g){
-  const dayMs=parseLocalDayMs(g&&g.date);
-  return Number.isFinite(dayMs)&&dayMs===startOfTodayMs();
+function findLiveScoreForGame(g){
+  if(!g)return null;
+  const hN=normTeamName(g.home),aN=normTeamName(g.away);
+  const direct=LIVE_SCORES[hN+'|'+aN];
+  if(direct)return direct;
+  const entries=Object.values(LIVE_SCORES||{});
+  return entries.find(ls=>{
+    if(!ls)return false;
+    const lh=normTeamName(ls.homeName),la=normTeamName(ls.awayName);
+    const sameComp=!g.compKey||!ls.compKey||g.compKey===ls.compKey;
+    return sameComp&&((lh.includes(hN)||hN.includes(lh))&&(la.includes(aN)||aN.includes(la)));
+  })||null;
 }
 
-function buildToday4Picks(allGames){
-  const todayPool=allGames.filter(g=>!isPlayed(g)&&isMatchToday(g));
-  const pool=todayPool.length?todayPool:allGames.filter(g=>!isPlayed(g)&&isTodayOrFuture(g));
-  const isFallbackToday=todayPool.length===0;
-  const bookOdd=getBookOddInput();
-  const cands=[];
-
-  pool.forEach(g=>{
-    const e=estimate(g.home,g.away,getMatchCtx(g));
-    const opts=[
-      {team:g.home,label:'1X · Domicile ou nul',p:e.dc1X,tier:'SAFE'},
-      {team:g.away,label:'X2 · Extérieur ou nul',p:e.dcX2,tier:'SAFE'},
-      {team:`${g.home} / ${g.away}`,label:'Plus de 1,5 buts',p:e.o15,tier:'GOALS'},
-      {team:g.home,label:'1 · Victoire domicile',p:e.pH,tier:'1N2'},
-      {team:g.away,label:'2 · Victoire extérieur',p:e.pA,tier:'1N2'},
-      {team:`${g.home} / ${g.away}`,label:'Plus de 2,5 buts',p:e.o25,tier:'GOALS'},
-      {team:`${g.home} / ${g.away}`,label:'BTTS · Oui',p:e.btts,tier:'GOALS'}
-    ];
-    opts.forEach(opt=>{
-      if(!Number.isFinite(opt.p)||opt.p<0.45)return;
-      const sampleBonus=Math.min(1,(e.sample||0)/6)*0.08;
-      const confBonus=(e.aiEnsemble&&e.aiEnsemble.aiConfidenceScore?e.aiEnsemble.aiConfidenceScore:65)/100*0.09;
-      const edge=bookOdd?(opt.p*bookOdd-1):0;
-      const score=opt.p+sampleBonus+confBonus+(bookOdd?(edge>=0.03?0.04:(edge<-0.06?-0.06:0)):0);
-      cands.push({game:g,e,team:opt.team,outcome:opt.label,p:opt.p,fairOdd:+(1/Math.max(0.05,opt.p)).toFixed(2),score});
-    });
-  });
-
-  cands.sort((a,b)=>b.score-a.score);
-  const picked=[],used=new Set();
-  for(const c of cands){
-    const mk=matchKey(c.game);
-    if(used.has(mk))continue;
-    used.add(mk);
-    picked.push(c);
-    if(picked.length===4)break;
-  }
-  return{picks:picked,isFallbackToday,todayCount:todayPool.length};
-}
-
-window.trackToday4Pick=function(idx){
-  const res=buildToday4Picks(games);
-  const pk=res.picks[idx];
-  if(!pk)return;
-  const id=matchKey(pk.game)+'|'+pk.outcome;
-  const ex=roiLog.findIndex(x=>x&&x.id===id);
-  if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast(`Pari retiré : ${pk.game.home} — ${pk.game.away}`);render();return;}
-  const bookOdd=getBookOddInput();
-  roiLog.unshift({
-    id,date:pk.game.date,matchTime:pk.game.time||'',team:pk.team,
-    match:`${pk.game.home} — ${pk.game.away}`,comp:pk.game.compName,
-    outcome:pk.outcome,bucket:marketBucket(pk.outcome),p:pk.p,
-    fairOdd:pk.fairOdd,odd:bookOdd||pk.fairOdd,hasRealOdd:!!bookOdd,
-    edge:bookOdd?(pk.p*bookOdd-1):0,status:'PENDING'
-  });
-  saveRoi();
-  showTrackToast(`Pari du jour enregistré : ${pk.outcome} (${pct(pk.p)})`);
-  render();
-};
-
-const _origSwitchTab4=window.switchTab;
-window.switchTab=function(tab){
-  if(tab==='paris4'){
-    currentTab='paris4';
-    const m={top8:['tabTop8','top8View','block'],matches:['tabMatches','matchesView','grid'],roi:['tabRoi','roiView','block'],stats:['tabStats','statsView','block'],backtest:['tabBacktest','backtestView','block'],gains:['tabGains','gainsView','block'],standings:['tabStandings','standingsView','block'],h2h:['tabH2h','h2hView','block'],joueurs:['tabJoueurs','joueursView','block'],paris4:['tab4Paris','paris4View','block']};
-    Object.entries(m).forEach(([k,[b,v,d]])=>{const be=document.getElementById(b),ve=document.getElementById(v);if(be)be.classList.toggle('active',tab===k);if(ve)ve.style.display=tab===k?d:'none';});
-    render();
+function renderLiveBanner(){
+  const banner=document.getElementById('liveNowBanner');
+  if(!banner)return;
+  const allLive=Object.values(LIVE_SCORES||{}).filter(x=>x&&x.state==='in');
+  if(!allLive.length&&!liveEnabled){banner.style.display='none';banner.innerHTML='';return;}
+  banner.style.display='block';
+  if(!allLive.length){
+    banner.innerHTML=`<section class="live-banner"><div class="live-banner-head"><h3>🔴 Scores Live (temps réel)</h3><span class="pill pill-mid">Aucun match en cours · refresh 30s</span></div><div class="foot">En attente d'un coup d'envoi ESPN sur les championnats suivis.</div></section>`;
     return;
   }
-  const ve4=document.getElementById('paris4View'),be4=document.getElementById('tab4Paris');
-  if(ve4)ve4.style.display='none';
-  if(be4)be4.classList.remove('active');
-  return _origSwitchTab4(tab);
+  banner.innerHTML=`<section class="live-banner"><div class="live-banner-head"><h3>🔴 EN DIRECT (${allLive.length} match${allLive.length>1?'s':''})</h3><span class="pill pill-hi">${liveEnabled?'Auto-sync 30s ACTIF':'Dernier relevé'}</span></div>${allLive.map(ls=>`<div class="live-card"><div><b>${ls.homeName}</b> <span class="meta">vs</span> <b>${ls.awayName}</b><div class="foot">${COMPS[ls.compKey]||ls.compKey||''} · ${ls.detail||'LIVE'}</div></div><span class="live-score-big">${Number.isFinite(ls.hs)?ls.hs:'0'} – ${Number.isFinite(ls.as)?ls.as:'0'}</span></div>`).join('')}</section>`;
+}
+
+const _origFetchLiveScores=window.fetchLiveScores;
+window.fetchLiveScores=async function(silent=false){
+  if(!liveEnabled&&!silent){
+    liveEnabled=true;
+    const elBtn=document.getElementById('toggleLive'),elSt=document.getElementById('liveState');
+    if(elSt)elSt.textContent='Temps réel : ACTIF (30s)';
+    if(elBtn){elBtn.textContent='🟢 Live ACTIF (30s)';elBtn.classList.add('btn-green-active');}
+    if(liveScoreTimer)clearInterval(liveScoreTimer);
+    liveScoreTimer=setInterval(()=>window.fetchLiveScores(true),30000);
+  }
+  await _origFetchLiveScores(silent);
+  renderLiveBanner();
 };
 
-const _origRender4=render;
+const _origRenderLiveBanner=render;
 render=function(){
-  if(currentTab==='paris4'){
-    const res=buildToday4Picks(games);
-    const picks=res.picks;
-    const combProb=picks.length?picks.reduce((a,x)=>a*x.p,1):0;
-    const combOdd=combProb>0?(1/combProb):0;
-    const bankroll=Math.max(10,parseFloat(document.getElementById('bankroll').value)||100);
-    const stake=+(bankroll*0.02).toFixed(2);
-    document.getElementById('count').textContent=picks.length;
-    document.getElementById('countLabel').textContent=res.isFallbackToday?'prochains matchs (auto)':'paris du jour';
-    document.getElementById('paris4View').innerHTML=`
-      <section class="combo-box">
-        <div class="combo-head">
-          <h3>🎯 4 Paris exemple aujourd'hui (génération automatique IA)</h3>
-          <span class="pill ${res.isFallbackToday?'pill-mid':'pill-hi'}">${res.isFallbackToday?'Aucun match aujourd\'hui · Repli auto prochains matchs':res.todayCount+' match(s) aujourd\'hui'}</span>
-        </div>
-        <div class="combo-stats">
-          <div class="combo-stat"><b>${picks.length}</b><span>Sélections</span></div>
-          <div class="combo-stat"><b>${combProb?pct(combProb):'—'}</b><span>Proba combinée</span></div>
-          <div class="combo-stat"><b>${combOdd?combOdd.toFixed(2):'—'}</b><span>Cote juste combinée</span></div>
-          <div class="combo-stat"><b>${stake.toFixed(2)} €</b><span>Mise suggérée (2%)</span></div>
-        </div>
-      </section>
-      <div class="top8-grid">
-        ${picks.length?picks.map((pk,i)=>{
-          const tr=isPickTracked(pk.game,pk.outcome);
-          return `<article class="pick-card ${tr?'is-tracked':''}">
-            <div class="pick-rank"><span class="rank-num">PARI #${i+1}</span><span class="meta">${pk.game.compName} · ${formatMatchDateTime(pk.game)}</span></div>
-            <h3 class="pick-team">${pk.game.home} — ${pk.game.away}</h3>
-            <div class="pick-outcome">Exemple IA : ${pk.outcome} (${pct(pk.p)})</div>
-            <div class="pick-metrics"><span>Cote juste : <b>${pk.fairOdd.toFixed(2)}</b></span><span>xG : <b>${pk.e.lh.toFixed(2)} – ${pk.e.la.toFixed(2)}</b></span><span>IA : <b>${pk.e.aiEnsemble.aiConfidenceScore}/100</b></span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="stab-pill stab-ok">Échantillon ${pk.e.sample} m</span>
-              <button type="button" class="secondary mini ${tr?'tracked-btn':''}" onclick="trackToday4Pick(${i})">${tr?'✅ Suivi ROI':'📌 Suivre'}</button>
-            </div>
-          </article>`;
-        }).join(''):'<div class="panel empty">Aucun match disponible pour générer 4 paris.</div>'}
-      </div>`;
-    return;
+  const res=_origRenderLiveBanner();
+  renderLiveBanner();
+  if(currentTab==='matches'){
+    document.querySelectorAll('#matchesView .match').forEach((card,idx)=>{
+      const g=lastRenderedMatches[idx];
+      const ls=findLiveScoreForGame(g);
+      let badge=card.querySelector('.js-live-badge');
+      if(!ls){if(badge)badge.remove();return;}
+      if(!badge){
+        badge=document.createElement('div');
+        badge.className='badge js-live-badge';
+        const titleRow=card.querySelector('.match-title-row');
+        if(titleRow)titleRow.insertAdjacentElement('afterend',badge);
+      }
+      const tag=ls.state==='in'?'🔴 LIVE':'✅ FIN';
+      badge.textContent=`${tag} : ${ls.hs} – ${ls.as}${ls.detail?' ('+ls.detail+')':''}`;
+    });
   }
-  return _origRender4();
+  return res;
 };
 
 load(false);
