@@ -1,3 +1,5 @@
+
+
 name: Build Android APK
 
 on:
@@ -51,28 +53,10 @@ jobs:
             npx cap copy android
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               mkdir -p "android/app/src/main/res/$dir"
-              for name in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
-                cp logo.png "android/app/src/main/res/$dir/$name"
-              done
+              cp logo.png "android/app/src/main/res/$dir/ic_launcher.png"
+              cp logo.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+              cp logo.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
             done
-          fi
-
-
-          src = Image.open("logo.png").convert("RGBA")
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for folder, size in sizes.items():
-              out_dir = os.path.join("android/app/src/main/res", folder)
-              os.makedirs(out_dir, exist_ok=True)
-              resized = src.resize((size, size), Image.Resampling.LANCZOS)
-              for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                  resized.save(os.path.join(out_dir, name), format="PNG")
-          EOF
           fi
 
       - name: Build debug APK
@@ -87,4 +71,3 @@ jobs:
         with:
           name: betvalue-pro-apk
           path: BetValue-Pro-debug.apk
-
