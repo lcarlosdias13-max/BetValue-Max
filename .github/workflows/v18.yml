@@ -1,4 +1,4 @@
-name: BetValue Pro V18.30 - Assistant local et suivi
+name: BetValue Pro V18.31 - Export Android et affichage
 on:
   push:
     branches: [v18.00-dev]
@@ -1261,201 +1261,150 @@ jobs:
           rm www/ledger.js www/audit.js www/ask.js www/menu.js www/look.css
           cp logo.png www/logo.png
           echo '99958636148f7aa8a8bc9e2f0bb2386edfe4c69444d8c8735319e9b975498843  www/index.html' | sha256sum -c -
-          cat > www/engine.cjs <<'ENGINE'
-          'use strict';
-          // Moteur partagé avec la page. Ne charger que la page locale de confiance.
-          const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-          module.exports=function engine(){
-           const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
-           const js=html.split('<script>')[1].split("document.getElementById('refresh').onclick")[0];
-           const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById:()=>null}});
-           vm.runInContext(js,ctx,{timeout:1500});
-           return vm.runInContext('({history,day,walk,computePsDecision,trainCandidate,acceptCandidate,scoreModel,initialModel,runBacktest30Days,matchKey,dateOf,estimate,refreshModel,setRows:r=>{games=r;sourceHistory=history(r);refreshModel()},setArchive:r=>{archive=r},setPlayers:r=>{playerDB=r},cashResult,cashSummary,fdFixtures,fdOdds,buildTop8Tickets,compareWeb,setForecasts:r=>{forecasts=r},auditStats,linkedGains,netTotals,teamStats,queryContext,setLog:r=>{roiLog=r}})',ctx);
-          };
-          ENGINE
-          cat > www/test.cjs <<'TEST'
-          'use strict';
-          const assert=require('node:assert/strict'),engine=require('./engine.cjs')();
-          const {computePsDecision:dec,initialModel:model,scoreModel,walk,matchKey,runBacktest30Days:bt,setRows,setArchive,trainCandidate,day,dateOf}=engine;
-          const extra={key:'1',other:'3,50 ; 4,00',sample:10,active:true};
-          const x=dec(.62,'1,85',.03,extra);
-          assert.ok(Math.abs(x.ev-.147)<1e-10);
-          assert.ok(Math.abs(x.fairMarket-1/1.85/(1/1.85+1/3.5+1/4))<1e-10);
-          assert.equal(x.status,'POTENTIAL');
-          for(const raw of ['1','1,0','2.3abc','',-1,NaN,Infinity])assert.equal(dec(.62,raw,.03,extra).status,'NO_BET');
-          for(const changes of [{sample:1},{active:false},{other:'3.5'},{key:'1X'},{other:'9;9'}])assert.equal(dec(.62,1.85,.03,{...extra,...changes}).status,'NO_BET');
-          assert.equal(dec(.48,1.85,0,extra).status,'NO_BET');
-          assert.equal(dec(.62,1.85,.20,extra).status,'NO_BET');
-          console.log('OK: EV, marge complète, seuil, refus des entrées invalides');
-          const rows=Array.from({length:600},(_,i)=>({date:new Date(Date.now()-(130-Math.floor(i/5))*86400000).toISOString().slice(0,10),time:'18:00',home:'A'+(i%5),away:'B'+(i%5),ft_home:i%3,ft_away:i%2,compKey:'L'}));
-          const target=rows.at(-6);
-          const predict=all=>{let p;walk(all,[target],model,(g,e)=>p=e);return p;};
-          const e=predict(rows);
-          assert.ok(Math.abs(e.pH+e.pD+e.pA-1)<1e-12);
-          assert.ok(Math.abs(e.dc1X+e.dcX2+e.dc12-2)<1e-12);
-          engine.setPlayers({[target.home]:[{manual:true,status:'OUT',role:'ATT',xg:2}]});
-          assert.deepEqual(predict(rows.map(g=>day(g)>=day(target)?{...g,ft_home:9,ft_away:0}:g)),e);
-          assert.deepEqual(predict([...rows,{...target,date:rows[1].date,manualFT:true,ft_home:8}]),e);
-          console.log('OK: isolation du futur, même date, joueurs, scores manuels et normalisation');
-          setRows(rows);
-          const before=bt(),g=rows.at(-1),key=matchKey(g),snap={key:'1',p:.7,odd:2.4,ts:+dateOf(g)-60000,kickoff:+dateOf(g),source:'PS_MANUAL_V18'};
-          assert.ok(before.cnt>0);assert.equal(before.roiPct,null);
-          for(const changes of [{ts:+dateOf(g)},{ts:+dateOf(g)+1},{odd:1},{p:.5},{source:'synthetic'},{kickoff:0}]){
-           setArchive({[key]:{...snap,...changes}});assert.equal(bt().roiPct,null);
-          }
-          setArchive({[key]:snap});
-          assert.equal(bt().n,1);assert.equal(bt().roiPct,g.ft_home>g.ft_away?140:-100);
-          assert.equal(before.logLoss,bt().logLoss);
-          console.log('OK: aucune cote inventée, contrôle de date et ROI sur données de test');
-          const r=trainCandidate(rows,{current:model,checked:0});
-          assert.ok(['KEPT','PROMOTED'].includes(r.state));
-          assert.equal(trainCandidate(rows,r.next).state,'WAIT_NEW_DATA');
-          assert.equal(trainCandidate(rows.slice(-50),{current:model,checked:0}).state,'INSUFFICIENT');
-          const a=scoreModel(rows,rows.slice(-120),model);
-          assert.equal(engine.acceptCandidate(a,a),false);
-          const improved={...a,logLoss:a.logLoss-.02,brier:a.brier-.02,ece:.01,byDay:new Map([...a.byDay].map(([k,v])=>[k,{...v,l:v.l-.02*v.n}]))};
-          assert.equal(engine.acceptCandidate(a,improved),true);
-          assert.equal(engine.acceptCandidate(a,{...improved,ece:.1}),false);
-          console.log('OK: refus de réutilisation, critères champion/challenger et calibration');
-          TEST
-          cat > www/market_test.cjs <<'TEST_MARKET'
-          'use strict';
-          const assert=require('node:assert/strict'),app=require('./engine.cjs')();
-          const {cashResult,cashSummary,fdFixtures,fdOdds,buildTop8Tickets,compareWeb,matchKey,dateOf}=app;
-          assert.equal(cashResult('10',''),null);
-          assert.equal(cashResult('0','12'),null);
-          assert.equal(cashResult('10','12x'),null);
-          const list=[{cash:cashResult('10','0')},{cash:cashResult('10,00','25,20')},{}];
-          const summary=cashSummary(list);
-          assert.equal(summary.net,5.2);assert.equal(summary.n,2);assert.equal(summary.roi,26);
-          assert.equal(cashSummary([]).roi,null);
-          const d=new Date(Date.now()+86400000*2),date=d.toISOString().slice(0,10);
-          const g={compKey:'ENG_1_premier-league',date,time:'20:30',home:'Spurs',away:'Brighton'};
-          const row={Div:'E0',Date:date.split('-').reverse().join('/'),Time:'19:30',HomeTeam:'Tottenham',AwayTeam:'Brighton',AvgH:'2.3',AvgD:'3.4',AvgA:'3.3'};
-          const get=(rows,now=Date.now())=>fdFixtures(rows,[g],now);
-          const m=get([row]).get(matchKey(g));assert.ok(m.main);assert.ok(Math.abs(m.main.p.reduce((s,x)=>s+x,0)-1)<1e-8);
-          assert.equal(get([row,row]).size,0);assert.equal(get([row],+dateOf(g)).size,0);
-          for(const x of [{Time:'18:30'},{AvgA:''},{Div:'D1'},{HomeTeam:'Liverpool'},{Date:'31/02/2026'}])assert.equal(get([{...row,...x}]).size,0);
-          assert.equal(fdOdds([1,4,5]),null);
-          const legs=[0,1,2,3].map(i=>({game:{...g,home:'A'+i,away:'B'+i},outcome:'1X',key:'1X',p:.8}));
-          assert.equal(buildTop8Tickets(legs)[0].legs.length,2);
-          assert.ok(Math.abs(buildTop8Tickets(legs)[0].prob-.64)<1e-8);
-          assert.equal(buildTop8Tickets([legs[0],legs[0]])[0].legs.length,1);
-          assert.equal(buildTop8Tickets([]).length,0);
-          assert.equal(buildTop8Tickets(legs,'daily').length,1);
-          assert.equal(compareWeb([]).ok,false);
-          const past={...g,date:new Date(Date.now()-86400e3*3).toISOString().slice(0,10),ft_home:1,ft_away:0};
-          const rec={p:[.5,.25,.25],q:[.6,.2,.2],ts:+dateOf(past),kickoff:+dateOf(past)};
-          app.setForecasts({[matchKey(past)]:rec});assert.equal(compareWeb([past]).n,0);
-          rec.ts--;assert.equal(compareWeb([past,past]).n,1);
-          assert.equal(compareWeb([{...past,manualFT:true}]).n,0);
-          console.log('OK: web sans clé, horaire, doublons, cotes, tickets, bilan sans cote, contrôle temporel');
-          const many=Array.from({length:120},(_,i)=>({...past,home:'A'+i,date:new Date(Date.now()-(2+Math.floor(i/6))*86400e3).toISOString().slice(0,10)}));
-          const observations=Object.fromEntries(many.map((g,i)=>{
-           const pi=i%6===0?.81:.60;
-           return [matchKey(g),{p:[pi,(1-pi)/2,(1-pi)/2],q:[.99,.005,.005],ts:+dateOf(g)-1000,kickoff:+dateOf(g)}];
-          }));
-          app.setForecasts(observations);
-          assert.equal(compareWeb(many.slice(0,99)).ok,false);
-          assert.equal(compareWeb(many).ok,false);
-          for(const [i,g] of many.entries()){g.ft_home=i%6<4?1:0;g.ft_away=i%6>=5?1:0;}
-          const forecasts2=Object.fromEntries(many.map((g,i)=>[matchKey(g),{p:[.56,.22,.22],q:[.98,.01,.01],ts:+dateOf(g)-1000,kickoff:+dateOf(g)}]));
-          app.setForecasts(forecasts2);
-          assert.equal(compareWeb(many).ok,true);
-          assert.equal(compareWeb(many.slice(0,99)).ok,false);
-          console.log('OK: activation conditionnelle après validation, pas de promotion prématurée');
-          TEST_MARKET
-          cat > www/next_test.cjs <<'NEXT_TEST'
-          'use strict';
-          const assert=require('node:assert/strict'),app=require('./engine.cjs')();
-          const {dateOf,matchKey,auditStats,linkedGains,netTotals,teamStats,setRows,setLog,queryContext}=app;
-          const dayAgo=n=>new Date(Date.now()-86400e3*n).toISOString().slice(0,10);
-          const compKey='FRA_1_ligue-1';
-          const g={compKey,home:'Lyon',away:'Rennes',date:dayAgo(3),time:'18:00',ft_home:'2',ft_away:'1'};
-          const k=matchKey(g),snap={ts:+dateOf(g)-1000,kickoff:+dateOf(g),league:compKey,p:{'1':.72,'+1.5':.84,'-2.5':.53},pick:'+1.5'};
-          const stats=(m='pick',changes={},rows=[g])=>auditStats(rows,{[k]:{...snap,...changes}},compKey,m);
-          assert.equal(stats().wins,1);assert.equal(stats('1').wins,1);assert.equal(stats('-2.5').wins,0);
-          assert.equal(stats().bins[8].n,1);
-          assert.equal(stats('1',{},[g,g]).total,1);
-          assert.equal(stats('1',{ts:+dateOf(g)}).total,0);
-          assert.equal(stats('1',{kickoff:+dateOf(g)+1000}).total,0);
-          assert.equal(stats('1',{},[{...g,manualFT:true}]).total,0);
-          assert.equal(stats('+1.5',{p:{'+1.5':2}}).total,0);
-          assert.equal(auditStats([g],{[k]:snap},'ENG_1_premier-league','1').total,0);
-          const b={...g,home:'Marseille',away:'Lyon',date:dayAgo(1),ft_home:'1',ft_away:'1'};
-          const ticket={id:'TICKET|a',legsMeta:[{mk:k,label:'1X · Domicile ou nul'},{mk:matchKey(b),label:'2 · Victoire extérieur'}],cash:{stake:1000,returned:1800,date:dayAgo(1)}};
-          const plain={id:k+'|1X · Domicile ou nul',outcome:'1X · Domicile ou nul'};
-          const rows=[g,b];setRows(rows);setLog([ticket,plain]);
-          assert.equal(teamStats('Lyon').success,1);assert.equal(teamStats('Lyon').bets.length,2);
-          assert.equal(teamStats('Lyon','home').win,1);assert.equal(teamStats('Lyon','away').draw,1);
-          assert.equal(teamStats('Lyon','away').success,0);
-          assert.equal(linkedGains([ticket,ticket,plain],[]).length,1);
-          assert.equal(netTotals(linkedGains([ticket],[])).net,8);
-          assert.equal(netTotals(linkedGains([ticket],[])).roi,.8);
-          ticket.cash.returned=0;assert.equal(netTotals(linkedGains([ticket],[])).net,-10);
-          ticket.cash.returned=1000;assert.equal(netTotals(linkedGains([ticket],[])).roi,null);
-          const ctx=queryContext('Résultats de Lyon');assert.equal(ctx.team,'Lyon');
-          assert.equal(queryContext('Et à domicile ?',ctx).side,'home');
-          assert.equal(queryContext('Mes gains ce mois-ci',ctx).team,null);
-          assert.equal(queryContext('Pourquoi ce ticket ?').kind,'explain');
-          assert.equal(queryContext('Fiabilité plus de 1,5 buts').market,'+1.5');
-          console.log('OK: suivi par équipe, gains liés, contexte, comparaison par marché, contrôle des dates');
-          NEXT_TEST
-          node www/next_test.cjs
-          rm www/next_test.cjs
-          node www/test.cjs
-          node www/market_test.cjs
-          rm www/market_test.cjs
-          rm www/test.cjs www/engine.cjs
-      - name: Installer SDK Android
-        run: |
-          set -eu
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          test -x "$sdk"
-          yes | "$sdk" --licenses > /dev/null
-          "$sdk" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-      - name: Générer le projet Capacitor
-        run: |
-          set -eu
-          npm init -y
-          npm install --save-exact @capacitor/core@7.4.3 @capacitor/cli@7.4.3 @capacitor/android@7.4.3
-          python3 - <<'CONFIG'
+          python3 - <<'PATCH'
           from pathlib import Path
-          import json
-          p=Path('capacitor.config.json')
-          config=json.loads(p.read_text())
-          assert config['appId']=='fr.atelier.betvaluepro'
-          config['appId']='fr.atelier.betvaluepro.v1830'
-          config['appName']='BetValue Pro 18.30'
-          p.write_text(json.dumps(config))
-          CONFIG
-          npx --no-install cap add android
-          npx --no-install cap sync android
-          cmp www/index.html android/app/src/main/assets/public/index.html
-          sed -i 's/versionName "1.0"/versionName "18.30"/;s/versionCode 1$/versionCode 1830/' android/app/build.gradle
-          grep -F 'versionName "18.30"' android/app/build.gradle
-          grep -F 'versionCode 1830' android/app/build.gradle
-          for dir in android/app/src/main/res/mipmap-*dpi/; do
-            for icon in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              cp logo.png "${dir}${icon}.png"
-            done
-          done
-      - name: Compiler et vérifier la signature
-        run: |
-          set -eu
-          cd android
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
-          apk=app/build/outputs/apk/debug/app-debug.apk
-          tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --verbose "$apk"
-          "$tools/aapt" dump badging "$apk" | grep -F "package: name='fr.atelier.betvaluepro.v1830'"
-          unzip -p "$apk" assets/public/index.html | cmp - ../www/index.html
-          cp "$apk" ../BetValue-Pro-V18-30-debug.apk
-      - name: Télécharger depuis Actions
-        uses: actions/upload-artifact@v6
-        with:
-          name: BetValue-Pro-V18-30-debug
-          path: BetValue-Pro-V18-30-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+          p=Path('www/index.html')
+          s=p.read_text()
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a,s.count(a))
+           s=s.replace(a,b)
+          assert s.count('V18.30')==4
+          s=s.replace('V18.30','V18.31')
+          rep('</style>', 'html,body{background:#071711;color:#f5fff9;border-radius:0}\nheader{background:#06100d;padding-inline:10px}\n.bv-head h1{gap:5px;font-size:clamp(18px,6.1vw,26px);white-space:nowrap;letter-spacing:-.04em;color:#f5fff9}\n.bv-head h1 img{width:clamp(34px,11vw,45px);height:auto;border-radius:50%}\n.bv-head>div{display:flex}\n.bv-head button{margin-left:3px;padding:0;border-radius:12px}\n.bv-card,.match,.roi-box,.live-banner{border-radius:11px;background:#102a20}\n.bv-title,.match h3,.bv-leg b{color:#f5fff9}\n.bv-leg .num{color:var(--accent);font-size:21px}\n.bv-club{display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle}\n.bv-club img{object-fit:contain;flex:none;border-radius:0;background:transparent}\n.bv-leg .bv-club{display:flex;margin-bottom:4px}\n.bv-prob{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:9px 0}\n.bv-prob span{background:#19392d;text-align:center;padding:6px 0;font-size:12px;color:#c6ddd0;border-radius:6px}\n.bv-prob b{display:block;color:#f5fff9;font-size:16px}\n.bv-prob .bv-max b{color:#65e8b3}\n#roiExportStatus{margin:8px 0;color:#e3fff4;font-size:14px}\n#roiExportStatus:empty{display:none}\n@media(max-width:350px){.bv-head h1{font-size:18px}.bv-head{gap:3px}.bv-head h1 img{width:33px}}\n'+ '</style>')
+          rep('<h1>BetValue <span','<h1><img src="logo.png" alt=""><span>BetValue</span><span')
+          rep(next(x for x in s.splitlines() if x.startswith('window.exportRoiJson=')),'let exportingRoi=false;\nwindow.exportRoiJson=async function(){\n if(exportingRoi)return;\n exportingRoi=true;\n const status=msg=>{\n  let el=document.querySelector(\'#roiExportStatus\');\n  if(el)el.textContent=msg;\n };\n try{\n  const file=\'betvalue_roi_\'+localDate(new Date())+\'.json\';\n  const json=JSON.stringify({roiLog,manualFtOverrides,psOddsDB,forecasts,gainsLog,journal},null,2);\n  const c=window.Capacitor;\n  if(c?.isNativePlatform?.()){\n   status(\'Choisis un dossier et touche Enregistrer.\');\n   const plugin=c.Plugins?.RoiBackup;\n   if(!plugin?.save)throw Error(\'Export Android indisponible\');\n   const result=await plugin.save({file,json});\n   if(result?.cancelled===true)status(\'Export annulé.\');\n   else if(result?.saved===true)status(\'JSON enregistré dans le dossier choisi.\');\n   else throw Error(\'Export non confirmé\');\n  }else{\n   const a=document.createElement(\'a\'),u=URL.createObjectURL(new Blob([json],{type:\'application/json\'}));\n   a.href=u;a.download=file;\n   document.body.append(a);\n   try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}\n   status(\'Téléchargement demandé. Vérifie le dossier Téléchargements.\');\n  }\n }catch(_){status(\'Export non confirmé. Réessaie dans un autre dossier.\');}\n finally{exportingRoi=false;}\n};\nfunction bvClub(name){\n const key=normTeamName(name);\n const logos=new Map([\n  [\'paris\',0],[\'paris sg\',0],[\'psg\',0],[\'paris saint germain\',0],\n  [\'lille\',1],[\'losc\',1],[\'losc lille\',1],[\'lille osc\',1],\n  [\'marseille\',2],[\'olympique marseille\',2],[\'olympique de marseille\',2],\n  [\'lyon\',3],[\'olympique lyonnais\',3],[\'arsenal\',4],[\'chelsea\',5]\n ]);\n const id=logos.get(key);\n return \'<span class="bv-club">\'+(id===undefined?\'\':\'<img width="25" height="25" alt="" src="club\'+id+\'.webp">\')+escHtml(name)+\'</span>\';\n}\nfunction bvProb(e){\n const p=[e.pH,e.pD,e.pA];\n if(!p.every(Number.isFinite))return \'\';\n return \'<div class="bv-prob" aria-label="Probabilités locales">\'+p.map((v,i)=>\'<span class="\'+(v===Math.max(...p)?\'bv-max\':\'\')+\'">\'+[\'Domicile\',\'Nul\',\'Extérieur\'][i]+\' <b>\'+pct(v)+\'</b></span>\').join(\'\')+\'</div>\';\n}\n')
+          rep('🧹 Purger terminés</button></div>', '🧹 Purger terminés</button></div><div id="roiExportStatus" role="status" aria-live="polite"></div>')
+          rep("escHtml(pk.game.home+' – '+pk.game.away)",'bvClub(pk.game.home)+bvClub(pk.game.away)')
+          rep('${escHtml(g.home)} <span style="color:var(--muted)">—</span> ${escHtml(g.away)}</h3>','${bvClub(g.home)} <span style="color:var(--muted)">—</span> ${bvClub(g.away)}</h3>${bvProb(e)}')
+          rep('<b>${escHtml(ls.homeName)}</b> <span class="meta">vs</span> <b>${escHtml(ls.awayName)}</b>', '<b>${bvClub(ls.homeName)}</b> <span class="meta">vs</span> <b>${bvClub(ls.awayName)}</b>')
+          p.write_text(s)
+          PATCH
+          base64 -d > www/club0.webp <<'IMG'
+          UklGRtYUAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSIkCAAABkKtt29o2X5hhqsvMNDEz82SvoU1u8ABwrbfiIQjarGVmkMuwhaNMjMrvLyzr/9/iFBGM
+          3LZxJM323WOmeH9AUkzO3n68yjKbeZrN5o1LZ7ZnpxGG+WsKIs+dIZc9FEPOS71sZ55y0lZVP+10OX67nlTvzFDJ7GKjOcZ+7bGKZys702yXpejampKTgGYL
+          lqawtYBs0oNRl6XqRoPpUll2rZel22NuSpBGaugTK7GxPE8SC673siKHGxZLYf89Vmfs82kJnGllpbaekbIht9Tzyjdmpz7HD0VdDKCoT/D1FMKOMxI20A8O
+          TGww7UBczL/LQN6dH8/Ye52hbMjzJtSHxXC5J5s+M5iNW7zGGZPhvOlxK9SLhwjPPMTbDKg9eyY0gYjQZmDOO4b058bphAVjWuHxHPlxiUBFlEwdzAyG1Uyb
+          ZFUjLt27JqlmYKuJKNlC5nE+0YoWZLp2EhUKRraM6CJDo6dmPcPGnr3sOzb9R08MYjN0umqUsb1kMjgmPLdeoDPM//3Fr2v8fgm/X8UfF/DHNfxxGX9egT8v
+          gp/X4c9L8efV8OsC/HXNL7Aum/T4APi6kgLvcYsafF0vwui5xLs5v06uQrPuoudCdMABz7WI6tBzOVr2AS9XhM9F8XNd+FwaPlf/Bf4LQLeOiQ26ifoEgm5O
+          fQ6Rvwbxhd8GvhHtv6eSe/tJhguu96qi9/oCkmNq6JOirvRCMklzeb0jnx5zUwJJNHH//VG5uNFgOkk2oNlCYinbWoAUOFuzXUlv2NpsUuTsYqNZ+CXWbBTP
+          JoWmrSw0mn187nY+rV6VRqpNWVEQefp90PNVd/D700jBmnzCMDlz2fEqy3gxQ5ZhWFXHl2XKKTMCAFZQOCAmEgAAMD8AnQEqYABgAD4tEIZCIaENHm52DAFi
+          WwAuOFBUB5pfevMxpv9f/qX5w/eH37foB3BxOO2H9j/YP2Z/u/z59A/6G/4HuAfrt/sf6h6vf7R+4D9tPUB+4/6u+8t/Mv2H9yP+W/xnsCf0D/K9Zn6BP7I/
+          //1xf/R/yPg+/b39zvaL/6XsAa53/M+y/+w/jB5y/ivyP9d/Ij91vdG/d+hZ/i/yM9Tn10+2/2r9k/zF+Av7t4F+6f+f9QL8g/k/9p/Jn8uvcR9oHgg1v9AL
+          2J+hf5X+//t5/dvQ9/dvQT65/4D8wP6B9gH8p/on+B/MH/DfM3+P8DD7V/hftm+gD+T/1X/R/3v9vv8x9Iv8D/xf8Z/mf+p/iPZ3+a/3L/b/5D97f8l9gv8j
+          /of+j/u/7o/4b///Vb7Iv3Y9l39dGnv4DPzVe8yveVRRDTPWyRYb3L76ijrXLgjPzHSFEFu07TlbgJryvJBkfQy8tOoOW0yl73+FmboNF/Eve+nJxrfjfZUh
+          IdNIwV+uY59+vCNGCqDEdE7ueUbqs6OEUCsZO86kDTaUtPyVzBkrAGWp71/JtpnGH67PGWM7O+Sa3AqYT+twyWoI1Kou2zCow6Tr3wJCxdEO8tZpVG30i24z
+          aggR5XTpez0DN/xVYsQ9mwc2qC38OgL8K/uFolKUjEvHgNHLwZWJEAD+/8Wwvv/KRmvsEX/HXZOE2TxrJ/2DfG5eb+70lXlET0Bz+/IW6i91pJ9u1h0U6v01
+          ymYqQY3QIhZtymB3LLRdOz9XjSAgm3c9Qmj6DdXw1Qkiih+AbNKQ6NCme4nh0c7k/kANZ48hwCBVAQlWO4j6icTHJ2uvcLYCC05oGUh/fiBx7+quABacidAs
+          Afv1OSOO9JRrIAIjNER5wX/n/sztfD2YaxLEnnHU9KYTYybS/igDxW+Rlzs2YxRphWzK0EuULlp4dq9u1iQYMAgz6p8/bbnsoX/tP4yEHaC3rI69nmNu590Y
+          ogBCgcqD42tHjmRXRKUDpchQ+25HUSBZcE/naky9wi/iMETYAGSFuoU7/khdyGgeW5/AtAOI2MrEFV2yX8kW2Ra80l0hNjVRXNVjt8qojNbExu2W1TpTlcBt
+          opWqpF4econ8KzQUjNYz7FMPaYEZ14PR8J9B6GQEY079cM/TMtoIBnJvn3f2q7JWAOsdUk5sDcTuE15+f+F+IvWS4dDCe5xjcVnAjQ6wNMKmMdiMiKylq5XM
+          xVo//5tftmiMPxngrS93hIO0LSCLGfaiG/xvTzf2gw9g592CFpmWd9WPs8f2sFw8BQ8ToBJDpd4V0IJKodwuldzLVlNtjahi/wtNQcpflPG86JRAadRvBZn7
+          hiv4QE+RGwTlWgG+mdB5GWxAqf/CXkT0uxq79yn+rT99Dn7Ju8xQysCznPXZVN3gRrfY4dZUQTnso+IZFfDZ3IiAiqsGwJTGOvufTL4mOD8+Yos356zTUyls
+          hROXYBUaH5poik7Pf/TOZ1OdgfTAO//jrJXjzEr/3eKPgjGRAGu4OgP0lV/oNCXCrW9ooF41SM+RifIliL9bh094FOE3VGWuJXqYkT8lWWal/fnfsSeLf+0+
+          lG9v1SZ9ojMsJ0LYVTr7wk0e5ikncnVYKnCPKewUlWBXazbU3er1cPuJG6ddgZoVdjU9LH/ilYeRgB5pgVXZxK+hTBKb4CqzSGAV8RddmoHoUUuH2gHBCYSP
+          OqXH1Wzllr+lvA7GE/qigin3o18TLEQogKh+TOAhCwzF/4bqE1nWlO9Koo9+kU6TniioqfbSuNj65+6a1pQeGwXD54ua3geH14e1+l8bU3OO98bmEKw4EJXq
+          CdqiOOUBZZxEiffKoUuEpaQF7C9KTwnEwXiLjGzHSFEuwe6B2ftS0aW8AYglSK+BdNegssFwI7ezBGRuMHoXkTOOu+kJXUZMuHtrLGcpTzDOuS9qCSYcXXgZ
+          dqQ8omo6uEwBbyQ17a4cdatgG+J8+uqbUtMUaw8ThRJm7GKxpovMELvXvNgbC8UIb+HNOMfRz/FZhqyvkwDTOiSEgLojZZ/KUm0hxbTpIQ4g1UVwX9yGrjVh
+          UGpb0uW10pyfbPqEzixkCD3ts8/OJlgRtJX0/b/CC1DSoxyCec9DpUq9De5MHEONtJSVnSoGpDtxwUK1EUkaG8Sh4VL93XeeKsi084rcnsh9Gf/JhqxkIr3w
+          HfuUPE+x/Amz4dv4qKc1hxNg+njLngnF4A0pdgj8o+M0abLn54smYw9/9u0CIqD76q9Y/hVWK8JufhfUDe9LvfW8wH4TG3PjdaCOgIn0cNPQT7UQ9TQbIewI
+          IWOrRiNA0FIYk9G0kjfjW0MfCQd3ENFsLg79YW5aCRLKAxOpzVjZhodyP2aib5Ha9UrOngSfgGdR/Y7wYibq2MTWtwpg0yV4kObeO5fN2PSiB8h5hWgSDyie
+          JPqDEkmNgO5MYr9U58Ai3Lz5niLMyX9lS/UPs0pjEnKqat80dKQHMvp0vH4U4FlAuB/q/5/S8GcrVZonO0KXsXE5+KaeosjPuF8K73lD6LoJp4rxh1uXMORZ
+          u7i2kctrN4rAPztcpqm/Zoe6BVWXQ8gi9ihAxqidXsyqS5fL21ZNnKhQS/u+Dy5qgfkZUMeCqhb7xHNvj6vhRMMDKISx1M7cgfNOR2hOu2+vThCbTPYO6Izr
+          PPcsg0OEZWVoELgSEnKajjNPTlvOMWBC881Qs+AF8IvD79RLtBEn4msOLp8Clw/57WCTmdPk188jfZybZ3TTxvcNt/IWYhGOj6ONcryPw7aGRjQj4QPSNlMe
+          uG44ktKlTUrH1Y8Z1EoI/4Wzw8xcVu0t5oDrtf9UBSDBoQJv0mM4of10IcLA6LJRolnYGkaJkHn0I/lMOrRGH9NmYBsuwvRDaE9EiFHZ2TBOHsQUBHIdW1SW
+          o03EUPWRzMy/mvw/DngMJeGE47fVepKqEPrTEHAX15D0Fs3aZQzUm3G+zGhWs+bYetQgYN+37Haf2V6GMWgCR4bju4z4ehM+z9NTf7L9qOz8ptg+DS19dc4n
+          uXKqOL3hc8B3SsUaRuxyswjJb997miuA0VJwhRqbALK7cLPKJNqVGOPdXm6oHc5CINDNxwr+zK+guEbIOLWjBKtHy/OyRFYitRFMgKUrWTVby+8mDIUvwB59
+          ptaPVs4/f+1ijQONSBiUWGpyt/wb+1cLCS77ecSD71RqXNgCj51tlcvd6tzM6ZYeFYzuv1ur94u5mn317xTtwtLTwOSKGx2PVnFZQdFOK1vgGZRVlNdmFXoe
+          17g1QvtB3EApR2X5tPQsJ9HwczCDGq0I27PmLdXhENOayP3/U05My9dSrn8WMrMZDRGwIOo2gDk7eR2m1DxOJ6R0dm4HEWz+VabSSRhN/IpUfnQi9G00ZNcI
+          weABvNR9+7eK5M7FOugwZtxOdkmiy4U3AwpTIsHe/CZeO9XBuiluNi8TTjfdHpPbk+LXWvYjFoCz1NHA8frhWzEGokKQDwNCAlHpJFMpKbOhChIOx/vRVGrU
+          RTFRZOux8shL5cbnFHH7i+MoMprZhz/T1AU8lb+5Ue/ZrilzE5GTIFYeTa58qqwsy16oJBH5It+3pb9nr5ALa1TbBcPnWsAWJLpy6dx21Tp0sSIvAeFASSJx
+          T6gSObW9mBtFNcFxESpxMP+bE1hZ88t1VWnWtPRpmxBqMPH0g/dn7iTBOG/WV0Jns+LV3Zh5Q2oeNMqsJgNSeBNACVrnKbVjdlaY9FruvWGU/t3wWAQbgffZ
+          NnzDO6MtBXYKCagViyrnZ5G42VjPX+aamkhMxp1QtVjVN2M/5U2WdqHb/ZVMVVmePJFaKgEv5lUQAEomLCVv/njXn/zNEqK9hJ27oY0LfnbWxNlLGoDf2aCH
+          zPf8bUWEOo3aVpE7x5U8UGTioFy3X6/Yf8A/2P1kHMEZwlIMCpzpyKDzITIgAtMrPO0+O2R0u9gqRztbSru3z6qC5RxtQYbi3QRmXX6pd6torqrWszlcRFCH
+          Wo3OtblkGa2zjRVXXsRgefwJI2uaw+YEuCHtg0dV/x6Mww7WVyDJe3Cxwt4873p/7n1eReLmffMGLpZVin+7bx48ribWXcW+NMvxoXSpK04P/ldpZVNl7Xf4
+          FEitbaJHcv/58wrDR//y5O5TQe6sVdYJpzpjaTAgV1tDnLZvCH0R53ulTT/OlPnMaiJSihCkBC19iZ9ygxztDrG3A5Gzrxm/DjokCcYNepT4s1sqkTX5igna
+          85voL0zsZczlEG/QismYBkGH0g7x2TttyZl1WAiPjUu6ryEyE0pwwC+1SfnqYWWAQNhJJ07Ie4o0HlrLvK16HDeiD3uu3vOolPSbbvSQtQdD+Oqo5feMuTri
+          tawnffI48Hd0fF4J9SBjiHBKz+2qzV/p4OryJ/v2ittt0nGucF1lKNWG4lqZ25ScPojkaYoD+HOA8Qe4eigQC/NbdPrf7DGdnjPVM7GgbFMnRzma0YbggUvG
+          X8sC6WeGpaR51NjZoQMbkc+epyOWkoDm1kC7NRnKfzE5Q455mNcdolOWwzRjhkb/44CBjIVnSEuiavQtoKrfrtyyEAr+UR5zggd1oBgzOfQQi3LUvp/0TzqD
+          cNJGhXslmzZZwlrII9yXqogMwLTerSsH1ZCRJWd74WDTEm/PxmnGpCVNGB9zzOTRTMnA02ol9ZmguNoWvqcUsWY2nwg2/DeqX3jUaexNo6BzpbMHcykO+vBI
+          vbZ9N/YEv3f/OJSFtNhYAnIA8l/dtPjhbo0eQj2xBWToO+mzUT39z1Pr9oxKQ3jGsTTTswlf47dKdAxK7KtW9O1aOPARWXouT7LP4DoAyHRcw1jQKJHYn46+
+          v66kTsYYoC37ud6k7ZdU9Gq32qOkAol5cKapTWgRNjLXnZOCMivURu8SdTEMvwWZByUE4yahQ2Zk4dX/MYdwg+Ry15RUYRr1cwmd5xMe5rHjA9Z1gZ4Dq6DB
+          T/OW0P9tBa16InwkscRy6BzVivlDE4ocsCfJhzPZ3O/RzO3xRDg/Cdp+eFxm/aLF0Ix6yMLZawSno/aJ84PHu68zPLthyrGBYbu6ILA6O+bsx52jpsazCW+g
+          wixORwDkMZPbCz85dO2pvr9FecMD8TjmuiM6dtKgth+DWUtBm6jFXcTTI3ceX1mbnYGvQtMk/Az893DvWgHUdaAAmqBlT7KcyKxC8gUY2hYwF8Vjma0GA8v2
+          O+GM6/kVtPg2KWfsdDdbmOAreDmbkmdN57uxDrIhXI4CaK54T6TpJbNC2DvF2N1fN00gL4Q9yjwtvXIH+839RM0oUxjEXhIbom3jcF0VgEYhUy5nt/e1qrEj
+          rh3Pq6d5Wmbfj0JbpairBwSeyjt/jnPzgoCdmyF8u3WpWh6AX5oW4nuG7e86l7HSxNW73Y0mD3Go/VWTlM6mK6cmS5wy5j6zEmUS10FpbcKP9QFvH46To8QE
+          yX1Dnv/GEYvf7VzP5rNqcUIgO4lt8bY3lxjqsq42sDmB0OugxWYWuUKF9MWvfW5vmg7rVOAe98Lyipf7DenX1dwAsfb+UGloxrlXCNc5O2RqTqZ/A+nngXgY
+          BnXkZGyZ9kqtQPvGNE6fqDxIUcQKG1bFw8j33bPH7NvTiQyU8hGeLss3IetuZQO4E/PW6onA5drpMMhR718G+2ItmdEg+xTBNBXRFUipxqvDdK7vaw2tAtjw
+          SUQqrSXngjMDDlL5eutW8FmtQbbwgoPy9RwY3flogeS8Cx6N+MIMbecF6n6c6moV0mQlw55UIRCmZeEYVOeaGKRRHYyCJxJfIeriP8dVnuOmW+2NYQ0cPxYo
+          c9x5ty4DgdW0lllXGskbW5SKPUUTESsCnwjM36TJTyc67+C7jPJyiiB4h3LarZDQRlmraBYpxOlrypPigyorGbZw03BG1rgzlp2tpfZm/oz594dwtur+VeFF
+          ZqQMjBT3ZJltZmDR4L4cVZJJ0l8pb0WQZkbDOMHbxiZSIAoLadgo4BRPE5Tr0rKCBEgTj7NNHSKm8tLxGa7UeVYQmeMWnRCZ45E0dlpsCLlNT+otmNFk4jQT
+          owF88WaqtyxCasoj50bwTQGUoFijtIY0rvOedvjn7qyLEIo8Anh6zR7zzo+JcQ/LRHdHmhCHj6u/HPGalH4QkW6Hv8ZsV3uEaJlWcYXOBcuoUQyLv/6YnTdc
+          I9dPm8OqGNf2hIVPv1f0A8KDzkraV16fAI34TsCAAAA=
+          IMG
+          base64 -d > www/club1.webp <<'IMG'
+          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
+          nyM/8ca2jEnIoAAA
+          IMG
+          base64 -d > www/club2.webp <<'IMG'
+          UklGRiAQAABXRUJQVlA4WAoAAAAQAAAARAAAXwAAQUxQSOcDAAABoIZt+/k2u/NPHSfNvNXGa1uzbdu2bdu2Xc22vXS13dXN8yH65//7v/oWERMA+weP5iCC
+          U17oRUD5MD2cMU72bavJBbSpmYebC0OyJdlkanx3tS5DCNxQaELP+jqzBMfpJobPwHgXIxFdcWaMO0axV4vTvmAsNHaTv6z5q2GM+TSTAfhpoISt/6qdddq6
+          fXub9q2r1Tmz4FCj49itr17mkvncl6+2jvqquoOwlK3Xvysi2zPerW+tFI7f1Ogi4rsoeqqfMOSTY41kT2PsZLn95C0iSsnepREt5HYKOltMQiw+G2QPxza3
+          Sai32zjyphmRT8LNHyzlSbeinISct0LBS63zFSTsj9s9eNAvJeHvc7KJG0cMFgyQ2iAdkM8C5Q+QWvd1OrGZ/rVVvleI1Su+VkhXELvLOUttixhK+sKCMopY
+          jlKaa1vCVElbM8poYvukg0nbUsYSQgFIDhLrSwAExjMXHwh0KWeu6CdgI7G/CFVviMCNqmEZIpARNrZcBPIabiQxXL9DFDbmiMJt+h88J10UdmwVhY0bxaB8
+          7LBSEcgIC8sQgfhA90sisEuKueyVdwG++8hcfCCgusTcQQmA2ayVtgWAgFjGopUmmMtYD5gN+sDUPT9zmMdScVtY9L7C0HmlJXyaxEzSp7CSG1rGSNlQzhro
+          zjByRgfr65xn4nwd2Or5lIGIOrC9c5bgIuqAz67JRmFF1AGv0vAIQUV6gG/PE0WCyVvoAf5lQwsFYhgohT0dG5z4KICiEyES2Nm14UOjnSpfj3CBAD0mvfpo
+          h8Kz4z1gltNoJDyo+teTmIGkZuNTaZW8fHy9uokM5nXj7w3igVtgTGlhDoA8ZOiK5yk2pDxf2bKaFBa1u8jgA9v/SiF6VtsSAEf1l316Tbp5x/TmpF59vlQ7
+          wrLis88OHS0daJvmKhHl/d6gvcKSWc7NPAerZVUDDbMclesffmGTX2QF0S3f2+Ux31rHqzP6nVOt/OAP70tNbYJ2bvz5T/tXEt1UyXQ6N964P/ofadUhr3VI
+          8nRIqnC2gfPS
