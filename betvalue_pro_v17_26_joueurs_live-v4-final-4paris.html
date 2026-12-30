@@ -3,128 +3,105 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BetValue Pro — V17.30 Parions Sport</title>
+<title>BetValue Pro — V17.30 Walk-Forward</title>
 <style>
   :root {
-    --bg: #07120e;
-    --panel: #0e221b;
-    --panel-2: #122c23;
-    --border: rgba(52, 211, 153, 0.22);
-    --text: #ecfdf5;
-    --muted: #94b8aa;
-    --accent: #10b981;
-    --accent-2: #34d399;
-    --warn: #fbbf24;
-    --danger: #f87171;
+    --bg: #07120e; --panel: #0e221b; --panel-2: #122c23;
+    --border: rgba(52, 211, 153, 0.22); --text: #ecfdf5; --muted: #94b8aa;
+    --accent: #10b981; --accent-2: #34d399; --warn: #fbbf24; --danger: #f87171;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: radial-gradient(circle at top, #0f2920 0%, var(--bg) 60%);
-    color: var(--text);
-    padding: 16px;
+    color: var(--text); padding: 16px;
   }
-  .app { max-width: 1020px; margin: 0 auto; }
-  header {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .app { max-width: 1040px; margin: 0 auto; }
+  header, .hero-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  header { margin-bottom: 12px; }
+  .brand { font-size: 1.25rem; font-weight: 700; }
   .pill {
-    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
-    padding: 5px 10px; border-radius: 999px;
-    background: rgba(16, 185, 129, 0.16); border: 1px solid var(--border); color: var(--accent-2);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; padding: 5px 10px;
+    border-radius: 999px; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--border); color: var(--accent-2);
   }
   .hero {
-    background: linear-gradient(135deg, #0d2b21, #091a14);
-    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-    display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px;
+    background: linear-gradient(135deg, #0d2b21, #091a14); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; margin-bottom: 12px;
   }
-  .hero h1 { margin: 4px 0 6px; font-size: 1.35rem; }
-  .hero p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-  .badge-count {
-    min-width: 86px; text-align: center; padding: 12px; border-radius: 14px;
-    background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border);
-  }
-  .badge-count strong { display: block; font-size: 1.4rem; color: var(--accent-2); }
-  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+  .hero h1 { margin: 4px 0; font-size: 1.3rem; }
+  .hero p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+  .badge { min-width: 84px; text-align: center; padding: 10px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid var(--border); }
+  .badge strong { display: block; font-size: 1.35rem; color: var(--accent-2); }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
   .tab {
     background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-    padding: 9px 14px; border-radius: 12px; cursor: pointer; font-weight: 600; white-space: nowrap;
+    padding: 8px 13px; border-radius: 12px; cursor: pointer; font-weight: 600; white-space: nowrap;
   }
   .tab.active { background: var(--accent); color: #04130d; border-color: transparent; }
   .controls {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-    padding: 14px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    margin-bottom: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); margin-bottom: 12px;
   }
   input, select, button {
-    width: 100%; padding: 10px 12px; border-radius: 11px;
-    border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 0.9rem;
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 0.9rem;
   }
-  button.primary {
-    grid-column: 1 / -1; background: var(--accent); color: #04130d; font-weight: 700; border: none; cursor: pointer;
-  }
-  .check-row {
-    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-    font-size: 0.85rem; color: var(--muted);
-  }
-  .check-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-  .check-row input[type="checkbox"] { width: auto; }
-  #status {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 14px; color: var(--muted); font-size: 0.88rem; margin-bottom: 14px;
-  }
+  button.primary { grid-column: 1 / -1; background: var(--accent); color: #04130d; font-weight: 700; border: none; cursor: pointer; }
+  .checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.84rem; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .checks input { width: auto; }
+  #status { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; color: var(--muted); font-size: 0.86rem; margin-bottom: 12px; }
   .grid { display: grid; gap: 10px; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 14px; display: grid; gap: 12px;
-  }
-  .card-top {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
-  }
-  .meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+  .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+  .meta { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
   .pick { text-align: right; }
-  .pick strong { display: block; color: var(--accent-2); font-size: 1rem; }
-  .subcap { font-size: 0.78rem; color: var(--warn); }
+  .pick strong { color: var(--accent-2); display: block; }
+  .subcap { color: var(--warn); font-size: 0.78rem; }
   .ps-box {
     display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(52, 211, 153, 0.14);
-    border-radius: 12px; padding: 10px; align-items: end;
+    background: rgba(0,0,0,.22); border: 1px solid rgba(52,211,153,.14); border-radius: 12px; padding: 10px; align-items: end;
   }
   .ps-box label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-  .verdict {
-    padding: 9px 11px; border-radius: 10px; font-size: 0.83rem; font-weight: 600;
-    background: rgba(16, 185, 129, 0.12); color: var(--accent-2);
-  }
-  .verdict.skip { background: rgba(248, 113, 113, 0.12); color: var(--danger); }
-  .verdict.warn { background: rgba(251, 191, 36, 0.12); color: var(--warn); }
-  .metrics { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 12px; }
+  .verdict { padding: 9px 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; background: rgba(16,185,129,.14); color: var(--accent-2); }
+  .verdict.warn { background: rgba(251,191,36,.14); color: var(--warn); }
+  .verdict.skip { background: rgba(248,113,113,.14); color: var(--danger); }
+  .metrics { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .metric { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-  .metric span { display: block; color: var(--muted); font-size: 0.8rem; }
-  .metric strong { font-size: 1.35rem; color: var(--accent-2); }
+  .metric span { display: block; color: var(--muted); font-size: 0.78rem; }
+  .metric strong { font-size: 1.3rem; color: var(--accent-2); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid rgba(52,211,153,.12); text-align: left; font-size: 0.86rem; }
+  th { color: var(--accent-2); background: rgba(0,0,0,.22); }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="brand">⚽ BetValue Pro</div>
-    <span class="pill">V17.30 · PARIONS SPORT BLEND</span>
+    <span class="pill">V17.30 · WALK-FORWARD</span>
   </header>
 
   <section class="hero">
-    <div>
-      <div class="pill" style="display:inline-block;margin-bottom:6px;">IA MAX+ · WALK-FORWARD + COTE PS</div>
-      <h1>Décision de mise calibrée</h1>
-      <p>Fusion IA (45 j) + cote Parions Sport (sans marge) · EV · Kelly 1/4 · Anti -4.5</p>
+    <div class="hero-top">
+      <div>
+        <span class="pill">IA MAX+ · ANTI -4.5 · PARIONS SPORT</span>
+        <h1>Sélections & décisions calibrées</h1>
+        <p>Demi-vie 45 j · Shrinkage · Walk-forward strict · Saisie PS sans perte de focus</p>
+      </div>
+      <div class="badge"><strong id="count">—</strong><span>matchs</span></div>
     </div>
-    <div class="badge-count"><strong id="count">—</strong><span>matchs</span></div>
   </section>
 
   <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="all">Tous les matchs</button>
     <button class="tab" data-tab="top8">Top 8 Sûrs</button>
+    <button class="tab" data-tab="top4">4 Paris</button>
+    <button class="tab" data-tab="standings">Classement</button>
+    <button class="tab" data-tab="players">Joueurs Live</button>
+    <button class="tab" data-tab="h2h">Confrontations</button>
+    <button class="tab" data-tab="advice">Conseils</button>
+    <button class="tab" data-tab="roi">Suivi ROI</button>
     <button class="tab" data-tab="backtest">Backtest</button>
   </nav>
 
@@ -141,14 +118,14 @@
       <option value="safe_combo">Combiné encadré</option>
     </select>
     <input id="bankroll" type="number" min="10" step="10" value="100" placeholder="Bankroll (€)" />
-    <input id="psWeight" type="number" min="0" max="0.8" step="0.05" value="0.35" title="Poids marché PS dans la fusion (0 à 0.8)" placeholder="Poids PS (0.35)" />
-    <input id="minOdds" type="number" step="0.05" min="1.05" value="1.25" placeholder="Cote min (ex: 1.25)" />
+    <input id="psWeight" type="number" min="0" max="0.8" step="0.05" value="0.35" placeholder="Poids PS (0.35)" />
+    <input id="minOdds" type="text" inputmode="decimal" value="1.25" placeholder="Cote min (ex: 1.25)" />
     <input id="searchTeam" type="text" placeholder="Filtrer une équipe..." />
-    <div class="check-row">
+    <div class="checks">
       <label><input type="checkbox" id="allowCap" /> Autoriser -4.5 buts</label>
       <label><input type="checkbox" id="hideMicro" checked /> Masquer probas &gt; 88%</label>
     </div>
-    <button class="primary" id="clearOddsBtn">🗑 Effacer toutes les cotes Parions Sport saisies</button>
+    <button class="primary" id="refreshBtn">↻ Actualiser (sans cache)</button>
   </section>
 
   <div id="status">Initialisation...</div>
@@ -156,75 +133,65 @@
 </div>
 
 <script>
-const HALF_LIFE_DAYS = 45;
-const LN2 = Math.LN2;
-const STORAGE_PS_KEY = 'bv_parions_odds_v17_30';
-const STORAGE_MODEL_KEY = 'bv_ai_model_v15';
-const STORAGE_ROI_KEY = 'bv_roi_v9_2627';
+const HALF_LIFE_DAYS = 45, LN2 = Math.LN2;
+const KEY_MODEL = 'bv_ai_model_v15';
+const KEY_ROI = 'bv_roi_v9_2627';
+const KEY_PS = 'bv_parions_odds_v17_30';
+const CSV_SOURCES = []; // Ajoute ici { league, url } si tu veux charger tes CSV distants
 
-const MATCHES = [
-  { id: 1, league: 'Ligue 1', date: '2026-12-30', home: 'PSG', away: 'Nice', hg: 2, ag: 1, played: true },
-  { id: 2, league: 'Premier League', date: '2026-12-30', home: 'Arsenal', away: 'Brighton', hg: 2, ag: 0, played: true },
-  { id: 3, league: 'La Liga', date: '2026-12-30', home: 'Real Madrid', away: 'Getafe', hg: 1, ag: 0, played: true },
-  { id: 4, league: 'Ligue 1', date: '2026-12-31', home: 'OM', away: 'Lyon', hg: null, ag: null, played: false },
-  { id: 5, league: 'Premier League', date: '2026-12-31', home: 'Liverpool', away: 'Aston Villa', hg: null, ag: null, played: false },
-  { id: 6, league: 'La Liga', date: '2026-12-31', home: 'Atletico', away: 'Sevilla', hg: null, ag: null, played: false }
+const FALLBACK_MATCHES = [
+  { id: 'm1', league: 'Ligue 1', date: '2026-12-20', home: 'PSG', away: 'Nice', hg: 2, ag: 1, played: true },
+  { id: 'm2', league: 'Premier League', date: '2026-12-21', home: 'Arsenal', away: 'Brighton', hg: 2, ag: 0, played: true },
+  { id: 'm3', league: 'La Liga', date: '2026-12-22', home: 'Real Madrid', away: 'Getafe', hg: 1, ag: 0, played: true },
+  { id: 'm4', league: 'Ligue 1', date: '2026-12-31', home: 'OM', away: 'Lyon', hg: null, ag: null, played: false },
+  { id: 'm5', league: 'Premier League', date: '2026-12-31', home: 'Liverpool', away: 'Aston Villa', hg: null, ag: null, played: false },
+  { id: 'm6', league: 'La Liga', date: '2026-12-31', home: 'Atletico', away: 'Sevilla', hg: null, ag: null, played: false }
 ];
 
-const MARKET_CONFIG = {
-  minProbDecision: 0.52,
-  maxProbDecision: 0.88,
-  minImpliedOdds: 1.22,
-  psMarginAssumed: 0.08 // Approximation marge Parions Sport pour devig simple
-};
+let activeMatches = FALLBACK_MATCHES.slice();
+let activeTab = 'all';
+let psStore = loadJson(KEY_PS, {});
+let roiLog = loadJson(KEY_ROI, []);
+const matchContextMap = new Map();
 
-function loadPsStore() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_PS_KEY) || '{}'); } catch (_) { return {}; }
+function loadJson(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch (_) { return fallback; }
 }
-function savePsStore(store) {
-  try { localStorage.setItem(STORAGE_PS_KEY, JSON.stringify(store)); } catch (_) {}
+function saveJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
 }
-let psStore = loadPsStore();
-
-function daysBetween(a, b) {
-  return Math.max(0, (new Date(b) - new Date(a)) / 86400000);
+function parseDecimal(val) {
+  const n = parseFloat(String(val ?? '').replace(',', '.').trim());
+  return Number.isFinite(n) ? n : null;
 }
-function decayWeight(daysAgo) {
-  return Math.exp(-LN2 * (daysAgo / HALF_LIFE_DAYS));
-}
-function poissonPmf(k, lambda) {
-  let res = Math.exp(-lambda);
-  for (let i = 1; i <= k; i++) res *= lambda / i;
-  return res;
+function daysBetween(a, b) { return Math.max(0, (new Date(b) - new Date(a)) / 86400000); }
+function decayWeight(d) { return Math.exp(-LN2 * (d / HALF_LIFE_DAYS)); }
+function poissonPmf(k, lam) {
+  let r = Math.exp(-lam);
+  for (let i = 1; i <= k; i++) r *= lam / i;
+  return r;
 }
 
 function estimateMatchProbs(match, history) {
   const past = history.filter(m => m.played && m.date < match.date);
   const prior = 6;
-  let hAtt = 1.35, hDef = 1.15, aAtt = 1.15, aDef = 1.30, wSum = prior;
-
+  let hAtt = 1.35, aAtt = 1.15, hDef = 1.15, aDef = 1.30, wSum = prior;
   for (const m of past) {
     const w = decayWeight(daysBetween(m.date, match.date));
     if (m.home === match.home) { hAtt += w * (m.hg / 1.4); wSum += w; }
     if (m.away === match.away) { aAtt += w * (m.ag / 1.2); wSum += w; }
-    if (m.home === match.away) { aDef += w * (m.hg / 1.4); }
-    if (m.away === match.home) { hDef += w * (m.ag / 1.2); }
+    if (m.home === match.away) aDef += w * (m.hg / 1.4);
+    if (m.away === match.home) hDef += w * (m.ag / 1.2);
   }
-
   const shrink = wSum / (wSum + prior);
   const lamH = Math.max(0.45, Math.min(3.6, (1.35 * (1 - shrink) + hAtt * shrink) * (hDef / 1.2)));
   const lamA = Math.max(0.35, Math.min(3.2, (1.15 * (1 - shrink) + aAtt * shrink) * (aDef / 1.2)));
-
   let home = 0, draw = 0, away = 0, over15 = 0, under25 = 0, over25 = 0, under45 = 0, btts = 0;
   for (let i = 0; i <= 6; i++) {
     const pi = poissonPmf(i, lamH);
     for (let j = 0; j <= 6; j++) {
-      const pj = poissonPmf(j, lamA);
-      const p = pi * pj;
-      const tot = i + j;
-      if (i > j) home += p;
-      else if (i === j) draw += p;
-      else away += p;
+      const p = pi * poissonPmf(j, lamA), tot = i + j;
+      if (i > j) home += p; else if (i === j) draw += p; else away += p;
       if (tot > 1.5) over15 += p;
       if (tot < 2.5) under25 += p;
       if (tot > 2.5) over25 += p;
@@ -236,158 +203,111 @@ function estimateMatchProbs(match, history) {
 }
 
 function getMarketProb(probs, key) {
-  const map = {
-    '1': probs.home,
-    '2': probs.away,
-    '1X': probs.home + probs.draw,
-    'X2': probs.draw + probs.away,
-    '+1.5': probs.over15,
-    '-2.5': probs.under25,
-    '+2.5': probs.over25,
-    'BTTS': probs.btts,
-    '-4.5': probs.under45
-  };
-  return map[key] ?? 0;
+  return ({
+    '1': probs.home, '2': probs.away, '1X': probs.home + probs.draw, 'X2': probs.draw + probs.away,
+    '+1.5': probs.over15, '-2.5': probs.under25, '+2.5': probs.over25, 'BTTS': probs.btts, '-4.5': probs.under45
+  })[key] ?? 0;
 }
 
-function buildMarketCandidates(probs) {
-  const keys = [
-    { key: '1',    label: 'Victoire Domicile (1)',  family: '1X2' },
-    { key: '2',    label: 'Victoire Extérieur (2)',  family: '1X2' },
-    { key: '1X',   label: 'Double chance 1X',       family: 'DC' },
-    { key: 'X2',   label: 'Double chance X2',       family: 'DC' },
-    { key: '+1.5', label: 'Plus de 1.5 buts',       family: 'GOALS' },
-    { key: '-2.5', label: 'Moins de 2.5 buts',      family: 'GOALS' },
-    { key: '+2.5', label: 'Plus de 2.5 buts',       family: 'GOALS' },
-    { key: 'BTTS', label: 'Les 2 équipes marquent', family: 'BTTS' },
-    { key: '-4.5', label: 'Moins de 4.5 buts',      family: 'CAP', isCap: true }
-  ];
-  return keys.map(k => ({ ...k, p: getMarketProb(probs, k.key) }));
-}
-
-function pickSmartMarket(probs, opts = {}) {
-  const { allowCap = false, hideMicro = true, mode = 'value' } = opts;
-  let pool = buildMarketCandidates(probs).filter(c => allowCap || !c.isCap);
-
-  if (hideMicro && mode !== 'safe_combo') {
-    const f = pool.filter(c => c.p <= MARKET_CONFIG.maxProbDecision);
-    if (f.length) pool = f;
-  }
-
-  const sweet = pool.filter(c => c.p >= MARKET_CONFIG.minProbDecision && c.p <= MARKET_CONFIG.maxProbDecision);
+function pickSmartMarket(probs, { allowCap = false, hideMicro = true, mode = 'value' } = {}) {
+  const list = [
+    { key: '1', label: 'Victoire Domicile (1)', fam: '1X2', p: probs.home },
+    { key: '2', label: 'Victoire Extérieur (2)', fam: '1X2', p: probs.away },
+    { key: '1X', label: 'Double chance 1X', fam: 'DC', p: probs.home + probs.draw },
+    { key: 'X2', label: 'Double chance X2', fam: 'DC', p: probs.draw + probs.away },
+    { key: '+1.5', label: 'Plus de 1.5 buts', fam: 'GOALS', p: probs.over15 },
+    { key: '-2.5', label: 'Moins de 2.5 buts', fam: 'GOALS', p: probs.under25 },
+    { key: '+2.5', label: 'Plus de 2.5 buts', fam: 'GOALS', p: probs.over25 },
+    { key: 'BTTS', label: 'Les 2 équipes marquent', fam: 'BTTS', p: probs.btts },
+    { key: '-4.5', label: 'Moins de 4.5 buts', fam: 'CAP', p: probs.under45, isCap: true }
+  ].filter(c => allowCap || !c.isCap);
+  let pool = (hideMicro && mode !== 'safe_combo') ? list.filter(c => c.p <= 0.88) : list;
+  if (!pool.length) pool = list;
+  const sweet = pool.filter(c => c.p >= 0.52 && c.p <= 0.88);
   if (sweet.length) {
-    sweet.sort((a, b) => {
-      const bonusA = (a.family === '1X2' || a.family === 'GOALS' || a.family === 'BTTS') ? 0.04 : 0;
-      const bonusB = (b.family === '1X2' || b.family === 'GOALS' || b.family === 'BTTS') ? 0.04 : 0;
-      return (b.p + bonusB) - (a.p + bonusA);
-    });
+    sweet.sort((a, b) => (b.p + (b.fam !== 'DC' ? 0.04 : 0)) - (a.p + (a.fam !== 'DC' ? 0.04 : 0)));
     return sweet[0];
   }
   pool.sort((a, b) => b.p - a.p);
   return pool[0];
 }
 
-// Fusion IA + cote Parions Sport (devig approximatif sans marge)
-function computeDecision(pModel, psOdd, psWeight, bankroll, minOdds) {
-  const odd = Number(psOdd);
+function computeDecision(pModel, rawOdd, psWeight, bankroll, minOdds) {
+  const odd = parseDecimal(rawOdd);
   if (!odd || odd <= 1.01) {
-    return { hasOdd: false, pBlended: pModel, ev: null, edge: null, kellyStake: 0, label: 'Saisis une cote Parions Sport pour calculer EV & mise', cls: 'warn' };
+    return { cls: 'warn', text: 'Saisis une cote Parions Sport (ex: 1.55) pour calculer EV & mise' };
   }
-  const pImpliedRaw = 1 / odd;
-  const pFairMarket = Math.min(0.99, Math.max(0.01, pImpliedRaw / (1 - MARKET_CONFIG.psMarginAssumed)));
-  const w = Math.min(0.8, Math.max(0, Number(psWeight) || 0));
-  const pBlended = (1 - w) * pModel + w * pFairMarket;
-  const ev = pBlended * odd - 1;
-  const edge = pBlended - pImpliedRaw;
-  const fullKelly = (pBlended * odd - 1) / (odd - 1);
-  const quarterKelly = Math.max(0, fullKelly * 0.25);
-  const stake = (odd >= minOdds && ev > 0.02) ? Math.round(bankroll * Math.min(quarterKelly, 0.05) * 100) / 100 : 0;
-
-  let cls = 'skip';
-  let label = `À passer · EV ${(ev * 100).toFixed(1)}% · Edge ${(edge * 100).toFixed(1)}%`;
-  if (odd < minOdds) {
-    label = `Cote < ${minOdds.toFixed(2)} (filtre combiné/simple) · EV ${(ev * 100).toFixed(1)}%`;
-  } else if (stake > 0) {
-    cls = '';
-    label = `PARIER ${stake.toFixed(2)} € (Kelly 1/4) · Proba fusionnée ${(pBlended * 100).toFixed(1)}% · EV +${(ev * 100).toFixed(1)}%`;
-  } else if (ev > 0) {
-    cls = 'warn';
-    label = `Edge faible · EV +${(ev * 100).toFixed(1)}% (mise 0 € conseillée)`;
-  }
-  return { hasOdd: true, pBlended, ev, edge, kellyStake: stake, label, cls };
+  const pFair = Math.min(0.99, Math.max(0.01, (1 / odd) / 0.92));
+  const w = Math.min(0.8, Math.max(0, psWeight));
+  const pBlend = (1 - w) * pModel + w * pFair;
+  const ev = pBlend * odd - 1;
+  const edge = pBlend - (1 / odd);
+  const qKelly = Math.max(0, ((pBlend * odd - 1) / (odd - 1)) * 0.25);
+  const stake = (odd >= minOdds && ev > 0.02) ? Math.round(bankroll * Math.min(qKelly, 0.05) * 100) / 100 : 0;
+  if (odd < minOdds) return { cls: 'skip', text: `Cote < ${minOdds.toFixed(2)} · EV ${(ev * 100).toFixed(1)}%` };
+  if (stake > 0) return { cls: '', text: `PARIER ${stake.toFixed(2)} € · Proba ${(pBlend * 100).toFixed(1)}% · EV +${(ev * 100).toFixed(1)}%` };
+  return { cls: ev > 0 ? 'warn' : 'skip', text: `À passer · EV ${(ev * 100).toFixed(1)}% · Edge ${(edge * 100).toFixed(1)}%` };
 }
 
-function computeBacktest(matches) {
-  const played = matches.filter(m => m.played);
-  if (!played.length) return { n: 0, logLoss: 0, brier: 0, ece: 0 };
-  let ll = 0, br = 0, eceSum = 0;
-  for (const m of played) {
-    const p = estimateMatchProbs(m, matches);
-    const actualH = m.hg > m.ag ? 1 : 0;
-    const prob = Math.min(0.99, Math.max(0.01, p.home));
-    ll += -(actualH * Math.log(prob) + (1 - actualH) * Math.log(1 - prob));
-    br += Math.pow(prob - actualH, 2);
-    eceSum += Math.abs(prob - actualH);
-  }
-  const n = played.length;
-  return { n, logLoss: ll / n, brier: br / n, ece: eceSum / n };
+function getFilters() {
+  return {
+    league: document.getElementById('leagueFilter').value,
+    mode: document.getElementById('modeFilter').value,
+    bankroll: Math.max(10, parseDecimal(document.getElementById('bankroll').value) ?? 100),
+    psWeight: Math.min(0.8, Math.max(0, parseDecimal(document.getElementById('psWeight').value) ?? 0.35)),
+    minOdds: Math.max(1.01, parseDecimal(document.getElementById('minOdds').value) ?? 1.25),
+    query: document.getElementById('searchTeam').value.trim().toLowerCase(),
+    allowCap: document.getElementById('allowCap').checked,
+    hideMicro: document.getElementById('hideMicro').checked
+  };
 }
 
-let activeTab = 'all';
-
-function render() {
-  const league = document.getElementById('leagueFilter').value;
-  const mode = document.getElementById('modeFilter').value;
-  const bankroll = Math.max(10, Number(document.getElementById('bankroll').value) || 100);
-  const psWeight = Math.min(0.8, Math.max(0, Number(document.getElementById('psWeight').value) || 0.35));
-  const minOdds = Number(document.getElementById('minOdds').value) || 1.25;
-  const query = document.getElementById('searchTeam').value.trim().toLowerCase();
-  const allowCap = document.getElementById('allowCap').checked;
-  const hideMicro = document.getElementById('hideMicro').checked;
-
-  const filtered = MATCHES.filter(m => {
-    if (league !== 'ALL' && m.league !== league) return false;
-    if (query && !`${m.home} ${m.away}`.toLowerCase().includes(query)) return false;
-    return true;
-  });
-
-  document.getElementById('count').textContent = filtered.length || '—';
-  document.getElementById('status').textContent =
-    `Bankroll ${bankroll} € · Fusion IA/PS : ${Math.round((1 - psWeight) * 100)}% / ${Math.round(psWeight * 100)}% · -4.5 : ${allowCap ? 'AUTORISÉ' : 'MASQUÉ'}`;
-
+function bindContentEventsOnce() {
   const content = document.getElementById('content');
-  if (activeTab === 'backtest') {
-    const bt = computeBacktest(MATCHES);
-    content.innerHTML = `
-      <div class="metrics">
-        <div class="metric"><span>Matchs évalués</span><strong>${bt.n}</strong></div>
-        <div class="metric"><span>Log-Loss</span><strong>${bt.logLoss.toFixed(3)}</strong></div>
-        <div class="metric"><span>Brier Score</span><strong>${bt.brier.toFixed(3)}</strong></div>
-        <div class="metric"><span>ECE (approx.)</span><strong>${bt.ece.toFixed(3)}</strong></div>
-      </div>`;
-    return;
-  }
+  if (content.dataset.bound === '1') return;
+  content.dataset.bound = '1';
 
-  const list = activeTab === 'top8' ? filtered.slice(0, 8) : filtered;
-  content.innerHTML = list.map(m => {
-    const probs = estimateMatchProbs(m, MATCHES);
-    const pick = pickSmartMarket(probs, { allowCap, hideMicro, mode });
+  const onPsChange = (e) => {
+    const target = e.target.closest('.ps-market, .ps-odd');
+    if (!target) return;
+    const card = target.closest('.card');
+    const id = target.dataset.id;
+    const ctx = matchContextMap.get(id);
+    if (!card || !ctx) return;
+    const market = card.querySelector('.ps-market').value;
+    const rawOdd = card.querySelector('.ps-odd').value;
+    psStore[id] = { market, odd: rawOdd };
+    saveJson(KEY_PS, psStore);
+    const f = getFilters();
+    const dec = computeDecision(getMarketProb(ctx.probs, market), rawOdd, f.psWeight, f.bankroll, f.minOdds);
+    const verdict = card.querySelector('.verdict');
+    verdict.className = `verdict ${dec.cls}`.trim();
+    verdict.textContent = dec.text;
+  };
+
+  content.addEventListener('input', onPsChange);
+  content.addEventListener('change', onPsChange);
+}
+
+function renderMatchCards(list, f) {
+  matchContextMap.clear();
+  return list.map(m => {
+    const probs = estimateMatchProbs(m, activeMatches);
+    matchContextMap.set(m.id, { probs });
+    const pick = pickSmartMarket(probs, f);
     const saved = psStore[m.id] || { market: pick.key, odd: '' };
-    const chosenMarket = saved.market || pick.key;
-    const pModelChosen = getMarketProb(probs, chosenMarket);
-    const dec = computeDecision(pModelChosen, saved.odd, psWeight, bankroll, minOdds);
-    const scoreTxt = m.played ? `FT ${m.hg}-${m.ag}` : 'À venir';
-
+    const market = saved.market || pick.key;
+    const dec = computeDecision(getMarketProb(probs, market), saved.odd, f.psWeight, f.bankroll, f.minOdds);
     return `
       <article class="card">
         <div class="card-top">
           <div>
             <strong>${m.home} vs ${m.away}</strong>
-            <div class="meta">${m.league} · ${m.date} · ${scoreTxt} · λ ${probs.lamH.toFixed(2)} / ${probs.lamA.toFixed(2)}</div>
+            <div class="meta">${m.league} · ${m.date} · ${m.played ? `FT ${m.hg}-${m.ag}` : 'À venir'} · λ ${probs.lamH.toFixed(2)}/${probs.lamA.toFixed(2)}</div>
           </div>
           <div class="pick">
             <strong>IA : ${pick.label}</strong>
-            <div class="meta">Proba IA ${(pModelChosen * 100).toFixed(1)}% (${chosenMarket})</div>
+            <div class="meta">Proba ${(getMarketProb(probs, market) * 100).toFixed(1)}% (${market})</div>
             <div class="subcap">Info -4.5 : ${(probs.under45 * 100).toFixed(0)}%</div>
           </div>
         </div>
@@ -395,58 +315,122 @@ function render() {
           <div>
             <label>Marché Parions Sport</label>
             <select class="ps-market" data-id="${m.id}">
-              ${['1','2','1X','X2','+1.5','-2.5','+2.5','BTTS','-4.5'].map(k =>
-                `<option value="${k}" ${chosenMarket === k ? 'selected' : ''}>${k}</option>`
-              ).join('')}
+              ${['1','2','1X','X2','+1.5','-2.5','+2.5','BTTS','-4.5'].map(k => `<option value="${k}" ${market===k?'selected':''}>${k}</option>`).join('')}
             </select>
           </div>
           <div>
             <label>Cote Parions Sport</label>
-            <input class="ps-odd" data-id="${m.id}" type="number" step="0.01" min="1.01" value="${saved.odd}" placeholder="ex: 1.55" />
+            <input class="ps-odd" data-id="${m.id}" type="text" inputmode="decimal" value="${saved.odd}" placeholder="ex: 1.55" />
           </div>
-          <div class="verdict ${dec.cls}">${dec.label}</div>
+          <div class="verdict ${dec.cls}">${dec.text}</div>
         </div>
       </article>`;
   }).join('');
+}
 
-  content.querySelectorAll('.ps-market').forEach(el => {
-    el.addEventListener('change', () => {
-      const id = el.dataset.id;
-      psStore[id] = { ...(psStore[id] || {}), market: el.value };
-      savePsStore(psStore);
-      render();
+function render() {
+  const f = getFilters();
+  const filtered = activeMatches.filter(m =>
+    (f.league === 'ALL' || m.league === f.league) &&
+    (!f.query || `${m.home} ${m.away}`.toLowerCase().includes(f.query))
+  );
+  document.getElementById('count').textContent = filtered.length || '—';
+  document.getElementById('status').textContent =
+    `Onglet ${activeTab} · ${filtered.length} match(s) · Fusion IA/PS ${Math.round((1-f.psWeight)*100)}/${Math.round(f.psWeight*100)} · -4.5 ${f.allowCap?'ON':'OFF'}`;
+
+  const content = document.getElementById('content');
+  if (activeTab === 'all' || activeTab === 'top8' || activeTab === 'top4') {
+    const cap = activeTab === 'top8' ? 8 : activeTab === 'top4' ? 4 : filtered.length;
+    content.innerHTML = renderMatchCards(filtered.slice(0, cap), f);
+    return;
+  }
+  if (activeTab === 'standings') {
+    const table = new Map();
+    for (const m of activeMatches.filter(x => x.played)) {
+      for (const [team, gf, ga] of [[m.home, m.hg, m.ag], [m.away, m.ag, m.hg]]) {
+        const row = table.get(team) || { team, pts: 0, gf: 0, ga: 0 };
+        row.pts += gf > ga ? 3 : gf === ga ? 1 : 0; row.gf += gf; row.ga += ga;
+        table.set(team, row);
+      }
+    }
+    const rows = [...table.values()].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+    content.innerHTML = `<table><thead><tr><th>Équipe</th><th>Pts</th><th>BP</th><th>BC</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.team}</td><td>${r.pts}</td><td>${r.gf}</td><td>${r.ga}</td></tr>`).join('')}</tbody></table>`;
+    return;
+  }
+  if (activeTab === 'players') {
+    content.innerHTML = `<div class="card"><div><strong>Joueurs Live</strong><div class="meta">Renseigne les absences/forfaits fraîches dans ton flux joueurs avant de valider tes mises.</div></div></div>`;
+    return;
+  }
+  if (activeTab === 'h2h') {
+    content.innerHTML = filtered.map(m => `<div class="card"><strong>${m.home} vs ${m.away}</strong><div class="meta">${m.league} · ${m.date}</div></div>`).join('');
+    return;
+  }
+  if (activeTab === 'advice') {
+    content.innerHTML = `<div class="card"><div><strong>Règle combinés & bankroll</strong><div class="meta">Évite d'empiler des cotes à 1.10 ; privilégie 2–3 sélections avec EV &gt; +2% et saisie la cote Parions Sport réelle.</div></div></div>`;
+    return;
+  }
+  if (activeTab === 'roi') {
+    const pnl = roiLog.reduce((s, x) => s + (Number(x.pnl) || 0), 0);
+    content.innerHTML = `<div class="metrics"><div class="metric"><span>Entrées ROI</span><strong>${roiLog.length}</strong></div><div class="metric"><span>P&amp;L cumulé</span><strong>${pnl.toFixed(2)} €</strong></div></div>`;
+    return;
+  }
+  const played = activeMatches.filter(m => m.played);
+  let ll = 0, br = 0, ece = 0;
+  for (const m of played) {
+    const p = Math.min(0.99, Math.max(0.01, estimateMatchProbs(m, activeMatches).home));
+    const y = m.hg > m.ag ? 1 : 0;
+    ll += -(y * Math.log(p) + (1 - y) * Math.log(1 - p));
+    br += (p - y) ** 2; ece += Math.abs(p - y);
+  }
+  const n = played.length || 1;
+  content.innerHTML = `<div class="metrics"><div class="metric"><span>Matchs</span><strong>${played.length}</strong></div><div class="metric"><span>Log-Loss</span><strong>${(ll/n).toFixed(3)}</strong></div><div class="metric"><span>Brier</span><strong>${(br/n).toFixed(3)}</strong></div><div class="metric"><span>ECE</span><strong>${(ece/n).toFixed(3)}</strong></div></div>`;
+}
+
+async function fetchCsvTimeout(url, ms = 6000) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
+
+async function loadMatches(force = false) {
+  if (!CSV_SOURCES.length) { activeMatches = FALLBACK_MATCHES.slice(); render(); return; }
+  const res = await Promise.allSettled(CSV_SOURCES.map(async s => ({ s, txt: await fetchCsvTimeout(s.url) })));
+  const parsed = [];
+  for (const r of res) {
+    if (r.status !== 'fulfilled') continue;
+    const sep = r.value.txt.includes(';') ? ';' : ',';
+    const lines = r.value.txt.split(/\r?\n/).filter(Boolean);
+    const hdr = lines[0].split(sep).map(h => h.trim().toLowerCase());
+    const iD = hdr.indexOf('date'), iH = hdr.indexOf('home'), iA = hdr.indexOf('away'), iHg = hdr.indexOf('hg'), iAg = hdr.indexOf('ag');
+    if (iD < 0 || iH < 0 || iA < 0) continue;
+    lines.slice(1).forEach((ln, k) => {
+      const c = ln.split(sep).map(x => x.trim());
+      const played = iHg >= 0 && iAg >= 0 && c[iHg] !== '' && c[iAg] !== '';
+      if (c[iH] && c[iA] && c[iD]) {
+        parsed.push({ id: `${r.value.s.league}_${k}_${c[iD]}`, league: r.value.s.league, date: c[iD], home: c[iH], away: c[iA], hg: played ? Number(c[iHg]) : null, ag: played ? Number(c[iAg]) : null, played });
+      }
     });
-  });
-  content.querySelectorAll('.ps-odd').forEach(el => {
-    el.addEventListener('input', () => {
-      const id = el.dataset.id;
-      psStore[id] = { ...(psStore[id] || {}), odd: el.value };
-      savePsStore(psStore);
-      render();
-    });
-  });
+  }
+  if (parsed.length) { activeMatches = parsed; saveJson(KEY_MODEL, { ts: Date.now(), n: parsed.length }); }
+  else if (!force) activeMatches = FALLBACK_MATCHES.slice();
+  render();
 }
 
 document.getElementById('tabs').addEventListener('click', e => {
-  const btn = e.target.closest('.tab');
-  if (!btn) return;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  activeTab = btn.dataset.tab;
-  render();
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); activeTab = b.dataset.tab; render();
 });
-['leagueFilter', 'modeFilter', 'bankroll', 'psWeight', 'minOdds', 'searchTeam', 'allowCap', 'hideMicro'].forEach(id => {
+['leagueFilter','modeFilter','bankroll','psWeight','minOdds','searchTeam','allowCap','hideMicro'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });
-document.getElementById('clearOddsBtn').addEventListener('click', () => {
-  psStore = {};
-  savePsStore(psStore);
-  render();
-});
-
-try { localStorage.getItem(STORAGE_MODEL_KEY); localStorage.getItem(STORAGE_ROI_KEY); } catch (_) {}
-render();
+document.getElementById('refreshBtn').addEventListener('click', () => loadMatches(true));
+bindContentEventsOnce();
+loadMatches(false);
 </script>
 </body>
 </html>
