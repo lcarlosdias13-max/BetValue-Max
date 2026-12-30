@@ -355,6 +355,9 @@ const PLAYERS_API_KEYS_KEY='bv_players_api_keys_v1';
 const PS_ODDS_STORAGE_KEY='bv_parions_odds_v17_30';
 const PLAYERS_TTL_MS=30*60*1000;
 
+function safeStorageGet(key){try{return localStorage.getItem(key);}catch(_){return null;}}
+function safeStorageSet(key,val){try{localStorage.setItem(key,val);}catch(_){}}
+
 let AI_MODEL={rho:-0.11,halfLifeDays:45,homeBoost:0.20,eloWeight:0.24,temp:1.0,brier:null,logLoss:null,ece:null,acc1N2:null,trainedAt:null};
 let eloRatings={},TEAM_STRENGTHS={},LEAGUE_CALIB={};
 let games=[],stats={},leagueAvg={h:1.45,a:1.15},leagueAvgs={},activeController=null,filterTimer=null;
@@ -362,20 +365,34 @@ let h2hLeague='all',h2hPairFilter='all',currentTab='top8',lastRenderedMatches=[]
 let standingsLeague='all',statsLeague='all',backtestLeague='all',gainsMonth='all',LIVE_SCORES={};
 const matchEstimateMap=new Map();
 
-let psOddsDB={}; try{psOddsDB=JSON.parse(localStorage.getItem(PS_ODDS_STORAGE_KEY)||'{}')||{};}catch(_){psOddsDB={};}
-const savePsOdds=()=>{try{localStorage.setItem(PS_ODDS_STORAGE_KEY,JSON.stringify(psOddsDB));}catch(_){}};
-let roiLog=[]; try{roiLog=JSON.parse(localStorage.getItem(ROI_STORAGE_KEY)||'[]')||[];if(!Array.isArray(roiLog))roiLog=[];}catch(_){roiLog=[];}
-const saveRoi=()=>{try{localStorage.setItem(ROI_STORAGE_KEY,JSON.stringify(roiLog));}catch(_){}};
-let manualFtOverrides=[]; try{manualFtOverrides=JSON.parse(localStorage.getItem(MANUAL_FT_STORAGE_KEY)||'[]')||[];if(!Array.isArray(manualFtOverrides))manualFtOverrides=[];}catch(_){manualFtOverrides=[];}
-const saveManualFt=()=>{try{localStorage.setItem(MANUAL_FT_STORAGE_KEY,JSON.stringify(manualFtOverrides));}catch(_){}};
-let playerDB={}; try{playerDB=JSON.parse(localStorage.getItem(PLAYER_STORAGE_KEY)||'{}')||{};}catch(_){playerDB={};}
-const savePlayers=()=>{try{localStorage.setItem(PLAYER_STORAGE_KEY,JSON.stringify(playerDB));}catch(_){}};
-let matchCtxDB={}; try{matchCtxDB=JSON.parse(localStorage.getItem(CTX_STORAGE_KEY)||'{}')||{};}catch(_){matchCtxDB={};}
-let gainsLog=[]; try{gainsLog=JSON.parse(localStorage.getItem(GAINS_STORAGE_KEY)||'[]')||[];if(!Array.isArray(gainsLog))gainsLog=[];}catch(_){gainsLog=[];}
-const saveGains=()=>{try{localStorage.setItem(GAINS_STORAGE_KEY,JSON.stringify(gainsLog));}catch(_){}};
-let monthlyGoal=150; try{const g=parseFloat(localStorage.getItem(GOAL_STORAGE_KEY));if(Number.isFinite(g)&&g>0)monthlyGoal=g;}catch(_){}
-const saveGoal=(v)=>{monthlyGoal=Math.max(1,Number(v)||150);try{localStorage.setItem(GOAL_STORAGE_KEY,String(monthlyGoal));}catch(_){}};
-try{const savedAi=JSON.parse(localStorage.getItem('bv_ai_model_v15')||'null');if(savedAi&&typeof savedAi.rho==='number')AI_MODEL={...AI_MODEL,...savedAi};}catch(_){}
+let psOddsDB={}; try{psOddsDB=JSON.parse(safeStorageGet(PS_ODDS_STORAGE_KEY)||'{}')||{};}catch(_){psOddsDB={};}
+const savePsOdds=()=>safeStorageSet(PS_ODDS_STORAGE_KEY,JSON.stringify(psOddsDB));
+let roiLog=[]; try{roiLog=JSON.parse(safeStorageGet(ROI_STORAGE_KEY)||'[]')||[];if(!Array.isArray(roiLog))roiLog=[];}catch(_){roiLog=[];}
+const saveRoi=()=>safeStorageSet(ROI_STORAGE_KEY,JSON.stringify(roiLog));
+let manualFtOverrides=[]; try{manualFtOverrides=JSON.parse(safeStorageGet(MANUAL_FT_STORAGE_KEY)||'[]')||[];if(!Array.isArray(manualFtOverrides))manualFtOverrides=[];}catch(_){manualFtOverrides=[];}
+const saveManualFt=()=>safeStorageSet(MANUAL_FT_STORAGE_KEY,JSON.stringify(manualFtOverrides));
+let playerDB={}; try{playerDB=JSON.parse(safeStorageGet(PLAYER_STORAGE_KEY)||'{}')||{};}catch(_){playerDB={};}
+const savePlayers=()=>safeStorageSet(PLAYER_STORAGE_KEY,JSON.stringify(playerDB));
+let matchCtxDB={}; try{matchCtxDB=JSON.parse(safeStorageGet(CTX_STORAGE_KEY)||'{}')||{};}catch(_){matchCtxDB={};}
+let gainsLog=[]; try{gainsLog=JSON.parse(safeStorageGet(GAINS_STORAGE_KEY)||'[]')||[];if(!Array.isArray(gainsLog))gainsLog=[];}catch(_){gainsLog=[];}
+const saveGains=()=>safeStorageSet(GAINS_STORAGE_KEY,JSON.stringify(gainsLog));
+let monthlyGoal=150; try{const g=parseFloat(safeStorageGet(GOAL_STORAGE_KEY));if(Number.isFinite(g)&&g>0)monthlyGoal=g;}catch(_){}
+const saveGoal=(v)=>{monthlyGoal=Math.max(1,Number(v)||150);safeStorageSet(GOAL_STORAGE_KEY,String(monthlyGoal));};
+try{const savedAi=JSON.parse(safeStorageGet('bv_ai_model_v15')||'null');if(savedAi&&typeof savedAi.rho==='number')AI_MODEL={...AI_MODEL,...savedAi};}catch(_){}
+
+function getFallbackGames(){
+  const today=new Date().toISOString().slice(0,10);
+  return[
+    {compKey:'ENG_1_premier-league',compName:COMPS['ENG_1_premier-league'],date:today,home:'Arsenal',away:'Chelsea',ft_home:'',ft_away:'',status:'NS',_fallback:true},
+    {compKey:'ENG_1_premier-league',compName:COMPS['ENG_1_premier-league'],date:today,home:'Liverpool',away:'Manchester City',ft_home:'',ft_away:'',status:'NS',_fallback:true},
+    {compKey:'FRA_1_ligue-1',compName:COMPS['FRA_1_ligue-1'],date:today,home:'Paris Saint Germain',away:'Marseille',ft_home:'',ft_away:'',status:'NS',_fallback:true},
+    {compKey:'ESP_1_la-liga',compName:COMPS['ESP_1_la-liga'],date:today,home:'Real Madrid',away:'Barcelona',ft_home:'',ft_away:'',status:'NS',_fallback:true},
+    {compKey:'ENG_1_premier-league',compName:COMPS['ENG_1_premier-league'],date:'2026-12-20',home:'Arsenal',away:'Chelsea',ft_home:'2',ft_away:'1',status:'FT',_fallback:true},
+    {compKey:'ENG_1_premier-league',compName:COMPS['ENG_1_premier-league'],date:'2026-12-20',home:'Liverpool',away:'Manchester City',ft_home:'2',ft_away:'2',status:'FT',_fallback:true},
+    {compKey:'FRA_1_ligue-1',compName:COMPS['FRA_1_ligue-1'],date:'2026-12-20',home:'Paris Saint Germain',away:'Marseille',ft_home:'3',ft_away:'1',status:'FT',_fallback:true},
+    {compKey:'ESP_1_la-liga',compName:COMPS['ESP_1_la-liga'],date:'2026-12-20',home:'Real Madrid',away:'Barcelona',ft_home:'2',ft_away:'0',status:'FT',_fallback:true}
+  ];
+}
 
 let batchTickets=[{id:1,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
 let batchNextId=2;
@@ -429,66 +446,25 @@ function settleGainEntry(id,nextStatus){
   const stake=Math.max(0,Number(item.stake)||meta.stake||Math.abs(Number(item.amount)||0));
   const cleanLbl=String(item.label||'').replace(/^\[(En cours|Annulé)\]\s*/i,'').trim();
 
-  item.odd=odd;
-  item.stake=stake;
-  item.status=nextStatus;
-
-  if(nextStatus==='won'){
-    item.amount=stake>0?+((odd-1)*stake).toFixed(2):Math.abs(Number(item.amount)||0);
-    item.label=cleanLbl;
-  }else if(nextStatus==='lost'){
-    item.amount=stake>0?-stake:-Math.abs(Number(item.amount)||0);
-    item.label=cleanLbl;
-  }else if(nextStatus==='void'){
-    item.amount=0;
-    item.label=cleanLbl?`[Annulé] ${cleanLbl}`:'[Annulé]';
-  }else{
-    item.amount=0;
-    item.label=cleanLbl?`[En cours] ${cleanLbl}`:'[En cours]';
-  }
+  item.odd=odd;item.stake=stake;item.status=nextStatus;
+  if(nextStatus==='won'){item.amount=stake>0?+((odd-1)*stake).toFixed(2):Math.abs(Number(item.amount)||0);item.label=cleanLbl;}
+  else if(nextStatus==='lost'){item.amount=stake>0?-stake:-Math.abs(Number(item.amount)||0);item.label=cleanLbl;}
+  else if(nextStatus==='void'){item.amount=0;item.label=cleanLbl?`[Annulé] ${cleanLbl}`:'[Annulé]';}
+  else{item.amount=0;item.label=cleanLbl?`[En cours] ${cleanLbl}`:'[En cours]';}
   if(item.date)item.month=String(item.date).slice(0,7);
   saveGains();
-  showTrackToast(
-    nextStatus==='won'?`Ticket marqué Gagné (${item.amount>=0?'+':''}${Number(item.amount).toFixed(2)} €)`
-    :nextStatus==='lost'?`Ticket marqué Perdu (${Number(item.amount).toFixed(2)} €)`
-    :nextStatus==='void'?'Ticket marqué Annulé (0.00 €)'
-    :'Ticket remis En cours'
-  );
+  showTrackToast(nextStatus==='won'?`Ticket marqué Gagné (${item.amount>=0?'+':''}${Number(item.amount).toFixed(2)} €)`:nextStatus==='lost'?`Ticket marqué Perdu (${Number(item.amount).toFixed(2)} €)`:nextStatus==='void'?'Ticket marqué Annulé (0.00 €)':'Ticket remis En cours');
   render();
 }
 window.settleGainEntry=settleGainEntry;
 
-function addBatchTicketBox(){
-  batchTickets.push({id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''});
-  render();
-}
-function removeBatchTicketBox(id){
-  batchTickets=batchTickets.filter(t=>t.id!==id);
-  if(!batchTickets.length)batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
-  render();
-}
-function clearBatchTicketBoxes(){
-  batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
-  render();
-}
-function updateBatchTicketField(id,field,val){
-  const t=batchTickets.find(x=>x.id===id);
-  if(!t)return;
-  t[field]=val;
-  refreshBatchSummaryOnly();
-}
-function setBatchTicketStake(id,val){
-  const t=batchTickets.find(x=>x.id===id);
-  if(!t)return;
-  t.stake=val;
-  const inp=document.getElementById(`btStake_${id}`);
-  if(inp)inp.value=String(val);
-  refreshBatchSummaryOnly();
-}
+function addBatchTicketBox(){batchTickets.push({id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''});render();}
+function removeBatchTicketBox(id){batchTickets=batchTickets.filter(t=>t.id!==id);if(!batchTickets.length)batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];render();}
+function clearBatchTicketBoxes(){batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];render();}
+function updateBatchTicketField(id,field,val){const t=batchTickets.find(x=>x.id===id);if(!t)return;t[field]=val;refreshBatchSummaryOnly();}
+function setBatchTicketStake(id,val){const t=batchTickets.find(x=>x.id===id);if(!t)return;t.stake=val;const inp=document.getElementById(`btStake_${id}`);if(inp)inp.value=String(val);refreshBatchSummaryOnly();}
 function computeBatchTicketCalc(t){
-  const odd=parseDecimal(t.odd)||0;
-  const stake=Math.max(0,parseDecimal(t.stake)||0);
-  const valid=odd>=1&&stake>0;
+  const odd=parseDecimal(t.odd)||0,stake=Math.max(0,parseDecimal(t.stake)||0),valid=odd>=1&&stake>0;
   if(!valid)return{valid:false,odd,stake,gross:0,net:0};
   if(t.status==='won')return{valid:true,odd,stake,gross:odd*stake,net:(odd-1)*stake};
   if(t.status==='lost')return{valid:true,odd,stake,gross:0,net:-stake};
@@ -498,55 +474,26 @@ function computeBatchTicketCalc(t){
 function refreshBatchSummaryOnly(){
   let totalStake=0,totalGross=0,totalNet=0,validCount=0;
   batchTickets.forEach(t=>{
-    const c=computeBatchTicketCalc(t);
-    const prevEl=document.getElementById(`btPreview_${t.id}`);
-    if(prevEl){
-      prevEl.textContent=c.valid
-        ?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`
-        :'Saisis une cote ≥ 1.00 et une mise > 0';
-    }
+    const c=computeBatchTicketCalc(t),prevEl=document.getElementById(`btPreview_${t.id}`);
+    if(prevEl)prevEl.textContent=c.valid?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`:'Saisis une cote ≥ 1.00 et une mise > 0';
     if(c.valid){validCount++;totalStake+=c.stake;totalGross+=c.gross;totalNet+=c.net;}
   });
   const sumEl=document.getElementById('batchSummaryText');
-  if(sumEl){
-    sumEl.textContent=`Lot (${validCount} ticket(s)) · Mises ${totalStake.toFixed(2)} € · Gain brut ${totalGross.toFixed(2)} € · Net ${totalNet>=0?'+':''}${totalNet.toFixed(2)} €`;
-  }
+  if(sumEl)sumEl.textContent=`Lot (${validCount} ticket(s)) · Mises ${totalStake.toFixed(2)} € · Gain brut ${totalGross.toFixed(2)} € · Net ${totalNet>=0?'+':''}${totalNet.toFixed(2)} €`;
 }
 function saveBatchTicketsToGains(){
   const d=(document.getElementById('gainDate')?.value)||new Date().toISOString().slice(0,10);
   const valid=batchTickets.map(t=>({t,c:computeBatchTicketCalc(t)})).filter(x=>x.c.valid);
   if(!valid.length){showTrackToast('Saisis au moins 1 ticket valide (cote ≥ 1.00 et mise > 0).');return;}
   valid.forEach(({t,c},idx)=>{
-    const tag=`${t.type} @${c.odd.toFixed(2)} (mise ${c.stake.toFixed(2)}€)`;
-    const note=(t.label||'').trim();
-    const baseLabel=note?`${tag} · ${note}`:tag;
-    const status=t.status||'pending';
+    const tag=`${t.type} @${c.odd.toFixed(2)} (mise ${c.stake.toFixed(2)}€)`,note=(t.label||'').trim(),baseLabel=note?`${tag} · ${note}`:tag,status=t.status||'pending';
     const label=status==='pending'?`[En cours] ${baseLabel}`:(status==='void'?`[Annulé] ${baseLabel}`:baseLabel);
-    const amount=status==='pending'?0:+c.net.toFixed(2);
-    gainsLog.unshift({
-      id:'g_'+Date.now()+'_'+idx,
-      date:d,
-      month:d.slice(0,7),
-      kind:'ticket',
-      type:t.type,
-      odd:c.odd,
-      stake:c.stake,
-      status,
-      amount,
-      label
-    });
+    gainsLog.unshift({id:'g_'+Date.now()+'_'+idx,date:d,month:d.slice(0,7),kind:'ticket',type:t.type,odd:c.odd,stake:c.stake,status,amount:status==='pending'?0:+c.net.toFixed(2),label});
   });
-  saveGains();
-  gainsMonth=d.slice(0,7);
-  clearBatchTicketBoxes();
-  showTrackToast(`${valid.length} ticket(s) enregistré(s) dans Gains.`);
+  saveGains();gainsMonth=d.slice(0,7);clearBatchTicketBoxes();showTrackToast(`${valid.length} ticket(s) enregistré(s) dans Gains.`);
 }
-window.addBatchTicketBox=addBatchTicketBox;
-window.removeBatchTicketBox=removeBatchTicketBox;
-window.clearBatchTicketBoxes=clearBatchTicketBoxes;
-window.updateBatchTicketField=updateBatchTicketField;
-window.setBatchTicketStake=setBatchTicketStake;
-window.saveBatchTicketsToGains=saveBatchTicketsToGains;
+window.addBatchTicketBox=addBatchTicketBox;window.removeBatchTicketBox=removeBatchTicketBox;window.clearBatchTicketBoxes=clearBatchTicketBoxes;
+window.updateBatchTicketField=updateBatchTicketField;window.setBatchTicketStake=setBatchTicketStake;window.saveBatchTicketsToGains=saveBatchTicketsToGains;
 
 function parseLocalDayMs(s){
   const str=String(s||'').trim();
@@ -576,18 +523,14 @@ function timeWeightedAvg(entries,refMs,halfLifeDays,fb){
   if(!entries||!entries.length)return fb;
   const hl=Math.max(10,Number(halfLifeDays)||45);
   let wS=0,vS=0;
-  entries.slice(-20).forEach(e=>{
-    const ageDays=Math.max(0,(refMs-(e.ts||refMs))/86400000);
-    const w=Math.pow(0.5,ageDays/hl);
-    vS+=e.v*w;wS+=w;
-  });
+  entries.slice(-20).forEach(e=>{const ageDays=Math.max(0,(refMs-(e.ts||refMs))/86400000);const w=Math.pow(0.5,ageDays/hl);vS+=e.v*w;wS+=w;});
   return wS>0?vS/wS:fb;
 }
 const pois=(l,k)=>Math.exp(-l)*Math.pow(l,k)/(POIS_FACT[k]||1);
 function dcTau(x,y,lh,la,rho){if(x===0&&y===0)return Math.max(0.05,1-lh*la*rho);if(x===0&&y===1)return Math.max(0.05,1+lh*rho);if(x===1&&y===0)return Math.max(0.05,1+la*rho);if(x===1&&y===1)return Math.max(0.05,1-rho);return 1;}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function showTrackToast(text){const toast=document.getElementById('aiToast');if(!toast)return;toast.style.display='flex';toast.innerHTML=`<span>✅ <b>${escHtml(text)}</b></span><button type="button" class="secondary mini" onclick="this.parentElement.style.display='none'">OK</button>`;}
-function getBookOddInput(){const v=parseDecimal(document.getElementById('bookOdd').value);return Number.isFinite(v)&&v>1.01?v:null;}
+function getBookOddInput(){const v=parseDecimal(document.getElementById('bookOdd')?.value);return Number.isFinite(v)&&v>1.01?v:null;}
 function getPsBlendWeight(){const w=parseDecimal(document.getElementById('psBlendWeight')?.value);return Number.isFinite(w)?Math.max(0,Math.min(0.8,w)):0.35;}
 function allowUnder45Default(){return Boolean(document.getElementById('allowUnder45')?.checked);}
 function hideMicroProbsDefault(){return document.getElementById('hideMicroProbs')?.checked!==false;}
@@ -597,11 +540,7 @@ function applyManualFtOverridesToGames(){
   if(!manualFtOverrides.length||!games.length)return;
   manualFtOverrides.forEach(ov=>{
     const hN=normTeamName(ov.home),aN=normTeamName(ov.away);
-    games.forEach(g=>{
-      if(teamsRoughMatch(normTeamName(g.home),hN)&&teamsRoughMatch(normTeamName(g.away),aN)){
-        g.ft_home=String(ov.hs);g.ft_away=String(ov.as);
-      }
-    });
+    games.forEach(g=>{if(teamsRoughMatch(normTeamName(g.home),hN)&&teamsRoughMatch(normTeamName(g.away),aN)){g.ft_home=String(ov.hs);g.ft_away=String(ov.as);}});
   });
 }
 function reconcileLiveWithPlayedGames(){
@@ -626,7 +565,6 @@ window.forceFinishMatchScore=function(homeName,awayName,hs,as,compKey='ENG_1_pre
   manualFtOverrides.unshift({home:h,away:a,hs:hNum,as:aNum,compKey,ts:Date.now()});
   saveManualFt();
   LIVE_SCORES[`${hN}|${aN}`]={...(LIVE_SCORES[`${hN}|${aN}`]||{}),hs:hNum,as:aNum,state:'post',detail:'FT',compKey,homeName:h,awayName:a};
-  Object.keys(LIVE_SCORES).forEach(k=>{const ls=LIVE_SCORES[k];if(!ls)return;const lh=normTeamName(ls.homeName||k.split('|')[0]||''),la=normTeamName(ls.awayName||k.split('|')[1]||'');if(teamsRoughMatch(lh,hN)&&teamsRoughMatch(la,aN)){ls.state='post';ls.detail='FT';ls.hs=hNum;ls.as=aNum;}});
   applyManualFtOverridesToGames();reconcileLiveWithPlayedGames();autoResolveRoiLog();
   showTrackToast(`Forcé FT : ${h} ${hNum} – ${aNum} ${a}`);render();
 };
@@ -642,7 +580,7 @@ function playedMetrics(teamName){
   const st=stats[teamName];if(!st)return{played:0,pts:0,ppg:0,gf:0,ga:0,gd:0,form5:'—'};
   const rows=[];(st.hF||[]).forEach((f,i)=>rows.push({f,a:st.hA[i]||0}));(st.aF||[]).forEach((f,i)=>rows.push({f,a:st.aA[i]||0}));
   const played=rows.length;let pts=0,gf=0,ga=0;const last5=[];
-  rows.forEach((r,idx)=>{gf+=r.f;ga+=r.a;let res='N';if(r.f>r.a){pts+=3;res='V';}else if(r.f===r.a){pts+=1;}else res='D';if(idx>=played-5)last5.push(res);});
+  rows.forEach((r,idx)=>{gf+=r.f;ga+=r.a;let res='N';if(r.f>r.a){pts+=3;res='V';}else if(r.f===r.a){pts+=1;res='N';}else res='D';if(idx>=played-5)last5.push(res);});
   return{played,pts,ppg:played?pts/played:0,gf,ga,gd:gf-ga,form5:last5.join('')||'—'};
 }
 function teamStability(teamName){const st=stats[teamName];if(!st)return{sd:1.0,label:'Inconnu',ok:false};const sd=stdDev([...st.hF,...st.aF]);return{sd,label:sd<=1.15?'Très stable':(sd<=1.45?'Stable':'Instable'),ok:sd<=1.45};}
@@ -721,11 +659,7 @@ function calibrateLeagues(played){
   });
 }
 function getPlayerImpact(teamName){
-  const list=(playerDB[teamName]||[]).filter(p=>{
-    if(!p)return false;
-    if(p.manual||p.source==='manual')return true;
-    return p.ts&&(Date.now()-p.ts)<=PLAYERS_TTL_MS;
-  });
+  const list=(playerDB[teamName]||[]).filter(p=>{if(!p)return false;if(p.manual||p.source==='manual')return true;return p.ts&&(Date.now()-p.ts)<=PLAYERS_TTL_MS;});
   let manualAtt=0,manualDef=0;
   list.forEach(p=>{
     const xg=Math.max(0,parseFloat(p.xg)||0);
@@ -811,12 +745,8 @@ function pickSmartMarket(e,opts={}){
   let pool=all.filter(c=>allowCap||!c.isCap);
   if(hideMicro){const f=pool.filter(c=>c.p<=0.88);if(f.length)pool=f;}
   const sweet=pool.filter(c=>c.p>=0.50&&c.p<=0.88);
-  if(sweet.length){
-    sweet.sort((a,b)=>(b.p+(b.fam!=='DC'?0.03:0))-(a.p+(a.fam!=='DC'?0.03:0)));
-    return sweet[0];
-  }
-  pool.sort((a,b)=>b.p-a.p);
-  return pool[0]||all[0];
+  if(sweet.length){sweet.sort((a,b)=>(b.p+(b.fam!=='DC'?0.03:0))-(a.p+(a.fam!=='DC'?0.03:0)));return sweet[0];}
+  pool.sort((a,b)=>b.p-a.p);return pool[0]||all[0];
 }
 function computePsDecision(pModel,rawOdd,blendWeight,bankroll){
   const odd=parseDecimal(rawOdd);
@@ -865,7 +795,7 @@ function evalParamsOn(list,rho,halfLifeDays,homeBoost,eloWeight,temp){
 
 window.trainAiModel=function(){
   const played=games.filter(isPlayed).sort((a,b)=>dateOf(a)-dateOf(b)),toast=document.getElementById('aiToast');
-  const bankroll=Math.max(10,parseFloat(document.getElementById('bankroll').value)||100);
+  const bankroll=Math.max(10,parseFloat(document.getElementById('bankroll')?.value)||100);
   if(played.length<40){if(toast){toast.style.display='flex';toast.innerHTML=`<span>⚠️ Pas assez de matchs joués (${played.length}/40).</span><button type="button" class="secondary mini" onclick="this.parentElement.style.display='none'">OK</button>`;}return;}
   autoResolveRoiLog();
   const sp=Math.floor(played.length*0.7),train=played.slice(0,sp),test=played.slice(sp),fullStats=stats;
@@ -888,7 +818,7 @@ window.trainAiModel=function(){
     const improved=(calEval.logLoss<baseEval.logLoss-0.004)&&(calEval.brier<baseEval.brier-0.001);
     const ch=improved?best:{rho:-0.11,halfLifeDays:45,homeBoost:0.20,eloWeight:0.24,temp:1.0};
     AI_MODEL={...ch,brier:calEval.brier,logLoss:calEval.logLoss,ece:bt.ece,acc1N2:calEval.acc,trainedAt:new Date().toLocaleTimeString('fr-FR')};
-    try{localStorage.setItem('bv_ai_model_v15',JSON.stringify(AI_MODEL));}catch(_){}
+    safeStorageSet('bv_ai_model_v15',JSON.stringify(AI_MODEL));
     if(toast){toast.style.display='flex';toast.innerHTML=`<span>✅ <b>IA Walk-Forward calibrée</b> : Log-Loss <b>${baseEval.logLoss.toFixed(3)} → ${calEval.logLoss.toFixed(3)}</b> · Brier <b>${calEval.brier.toFixed(3)}</b> · ECE <b>${(bt.ece*100).toFixed(1)}%</b></span><button type="button" class="secondary mini" onclick="this.parentElement.style.display='none'">OK</button>`;}
   }
   render();
@@ -967,46 +897,32 @@ function computeVolatilityRisk(teamName){
 function runBacktest30Days(days=30,minProb=0.60,bankroll=100,compFilter='all'){
   const allSorted=[...games].filter(isPlayed).sort((a,b)=>dateOf(a)-dateOf(b));
   if(allSorted.length<12)return{rows:[],bins:[],n:0,wins:0,losses:0,hitRate:0,roiPct:0,pnlUnits:0,pnlEur:0,maxDd:0,brier:0,logLoss:0,ece:0};
-  const latestTs=dateOf(allSorted[allSorted.length-1]).getTime();
-  const cutoffTs=latestTs-days*86400000;
+  const latestTs=dateOf(allSorted[allSorted.length-1]).getTime(),cutoffTs=latestTs-days*86400000;
   const savedStats=stats,savedElo=eloRatings,savedStr=TEAM_STRENGTHS,savedAvg=leagueAvg,savedAvgs=leagueAvgs;
-
   const bins=[0.5,0.6,0.7,0.8,0.9,1.01].slice(0,-1).map((lo,i)=>({label:`${Math.round(lo*100)}-${Math.round([0.6,0.7,0.8,0.9,1.01][i+1]*100)}%`,lo,hi:[0.6,0.7,0.8,0.9,1.01][i+1],sumP:0,sumY:0,n:0}));
   const rows=[];let wins=0,losses=0,brierSum=0,logLossSum=0,eq=0,pk=0,maxDd=0,evalCnt=0;
   const unit=Math.max(1,bankroll*0.01);
-
   for(let i=0;i<allSorted.length;i++){
     const g=allSorted[i],gTs=dateOf(g).getTime();
     if(gTs<cutoffTs)continue;
     if(compFilter&&compFilter!=='all'&&g.compKey!==compFilter)continue;
-    const hist=allSorted.slice(0,i);
-    if(hist.length<15)continue;
+    const hist=allSorted.slice(0,i);if(hist.length<15)continue;
     stats=buildStats(hist);eloRatings=computeEloRatings(hist);TEAM_STRENGTHS=computeTeamStrengths(hist);
-    const h=stats[g.home],a=stats[g.away];
-    if(!h||!a||Math.min(h.n,a.n)<4)continue;
+    const h=stats[g.home],a=stats[g.away];if(!h||!a||Math.min(h.n,a.n)<4)continue;
     const e=estimate(g.home,g.away,{...getMatchCtx(g),_refMs:gTs});
     const hs=+g.ft_home,as=+g.ft_away,yH=hs>as?1:0,yD=hs===as?1:0,yA=hs<as?1:0;
     brierSum+=(Math.pow(e.pH-yH,2)+Math.pow(e.pD-yD,2)+Math.pow(e.pA-yA,2))/3;
-    logLossSum+=-Math.log(Math.max(1e-4,yH?e.pH:(yD?e.pD:e.pA)));
-    evalCnt++;
-
-    const best=[
-      {label:'1X · Domicile ou nul',p:e.dc1X,hit:hs>=as},
-      {label:'X2 · Extérieur ou nul',p:e.dcX2,hit:as>=hs},
-      {label:'Plus de 1,5 buts',p:e.o15,hit:hs+as>=2}
-    ].sort((x,y)=>y.p-x.p)[0];
+    logLossSum+=-Math.log(Math.max(1e-4,yH?e.pH:(yD?e.pD:e.pA)));evalCnt++;
+    const best=[{label:'1X · Domicile ou nul',p:e.dc1X,hit:hs>=as},{label:'X2 · Extérieur ou nul',p:e.dcX2,hit:as>=hs},{label:'Plus de 1,5 buts',p:e.o15,hit:hs+as>=2}].sort((x,y)=>y.p-x.p)[0];
     if(best.p<minProb)continue;
-    const bin=bins.find(b=>best.p>=b.lo&&best.p<b.hi);
-    if(bin){bin.n++;bin.sumP+=best.p;bin.sumY+=(best.hit?1:0);}
+    const bin=bins.find(b=>best.p>=b.lo&&best.p<b.hi);if(bin){bin.n++;bin.sumP+=best.p;bin.sumY+=(best.hit?1:0);}
     const odd=Math.min(2.4,Math.max(1.12,1/Math.max(0.25,best.p))),pnlU=best.hit?(odd-1):-1;
     eq+=pnlU;if(eq>pk)pk=eq;maxDd=Math.max(maxDd,pk-eq);
     if(best.hit)wins++;else losses++;
     rows.push({date:g.date,match:`${g.home} — ${g.away}`,score:`${hs}–${as}`,pick:best.label,p:best.p,hit:best.hit});
   }
-
   stats=savedStats;eloRatings=savedElo;TEAM_STRENGTHS=savedStr;leagueAvg=savedAvg;leagueAvgs=savedAvgs;
-  const n=rows.length;
-  const totalBinN=bins.reduce((a,b)=>a+b.n,0)||1;
+  const n=rows.length,totalBinN=bins.reduce((a,b)=>a+b.n,0)||1;
   const ece=bins.reduce((a,b)=>a+(b.n/totalBinN)*Math.abs((b.sumP/Math.max(1,b.n))-(b.sumY/Math.max(1,b.n))),0);
   return{rows:rows.slice(-25).reverse(),bins,n,wins,losses,hitRate:n?wins/n:0,roiPct:n?(eq/n)*100:0,pnlUnits:eq,pnlEur:eq*unit,maxDd,brier:evalCnt?brierSum/evalCnt:0,logLoss:evalCnt?logLossSum/evalCnt:0,ece};
 }
@@ -1048,9 +964,9 @@ function buildTop8Tickets(top8){
   return[{id:'T1_SAFE4',title:'🎟️ Ticket IA #1 — Sécurité Max (4 sélections)',subtitle:'Probabilité combinée la plus élevée',legs:t1Legs,prob:t1Prob,odd:+(1/Math.max(0.001,t1Prob)).toFixed(2)},{id:'T2_VALUE4',title:'🎟️ Ticket IA #2 — Complément Max Proba (4 sélections)',subtitle:'Deuxième combiné équilibré du Top 8',legs:t2Legs,prob:t2Prob,odd:+(1/Math.max(0.001,t2Prob)).toFixed(2)}];
 }
 window.trackToday4Pick=function(idx){const pk=buildToday4Picks(games).picks[idx];if(!pk)return;const id=matchKey(pk.game)+'|'+pk.outcome,ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast(`Pari retiré : ${pk.game.home} — ${pk.game.away}`);render();return;}const b=getBookOddInput();roiLog.unshift({id,date:pk.game.date,team:pk.team,match:`${pk.game.home} — ${pk.game.away}`,comp:pk.game.compName,outcome:pk.outcome,bucket:marketBucket(pk.outcome),p:pk.p,fairOdd:pk.fairOdd,odd:b||pk.fairOdd,hasRealOdd:!!b,edge:b?(pk.p-(1/b)):0,status:'PENDING'});saveRoi();showTrackToast(`Pari du jour enregistré : ${pk.outcome}`);render();};
-window.trackTop8Ticket=function(ti){const tk=buildTop8Tickets(buildTop8(games,document.getElementById('horizon').value))[ti];if(!tk)return;const id='TICKET|'+tk.id+'|'+tk.legs.map(l=>matchKey(l.game)+':'+l.label).join('|'),ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast('Ticket retiré');render();return;}roiLog.unshift({id,date:tk.legs[0].game.date,team:tk.title,match:tk.legs.map(l=>`${l.game.home} (${l.label})`).join(' + '),comp:'Combiné Top 8',outcome:`Combiné (${tk.legs.length})`,bucket:'COMBO',p:tk.prob,fairOdd:tk.odd,odd:tk.odd,status:'PENDING'});saveRoi();showTrackToast(`Ticket enregistré : ${tk.title}`);render();};
-window.trackTop8Option=function(idx,label,p){const pk=buildTop8(games,document.getElementById('horizon').value)[idx];if(!pk)return;const id=matchKey(pk.game)+'|'+label,ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast('Pari retiré');render();return;}const f=+(1/Math.max(0.01,p)).toFixed(2),b=getBookOddInput();roiLog.unshift({id,date:pk.game.date,team:pk.team,match:`${pk.game.home} — ${pk.game.away}`,comp:pk.game.compName,outcome:label,bucket:marketBucket(label),p,fairOdd:f,odd:b||f,status:'PENDING'});saveRoi();showTrackToast(`Pari enregistré : ${label}`);render();};
-window.trackPick=function(idx){const pk=buildTop8(games,document.getElementById('horizon').value)[idx];if(pk)trackTop8Option(idx,pk.outcome,pk.p);};
+window.trackTop8Ticket=function(ti){const tk=buildTop8Tickets(buildTop8(games,document.getElementById('horizon')?.value||'7'))[ti];if(!tk)return;const id='TICKET|'+tk.id+'|'+tk.legs.map(l=>matchKey(l.game)+':'+l.label).join('|'),ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast('Ticket retiré');render();return;}roiLog.unshift({id,date:tk.legs[0].game.date,team:tk.title,match:tk.legs.map(l=>`${l.game.home} (${l.label})`).join(' + '),comp:'Combiné Top 8',outcome:`Combiné (${tk.legs.length})`,bucket:'COMBO',p:tk.prob,fairOdd:tk.odd,odd:tk.odd,status:'PENDING'});saveRoi();showTrackToast(`Ticket enregistré : ${tk.title}`);render();};
+window.trackTop8Option=function(idx,label,p){const pk=buildTop8(games,document.getElementById('horizon')?.value||'7')[idx];if(!pk)return;const id=matchKey(pk.game)+'|'+label,ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast('Pari retiré');render();return;}const f=+(1/Math.max(0.01,p)).toFixed(2),b=getBookOddInput();roiLog.unshift({id,date:pk.game.date,team:pk.team,match:`${pk.game.home} — ${pk.game.away}`,comp:pk.game.compName,outcome:label,bucket:marketBucket(label),p,fairOdd:f,odd:b||f,status:'PENDING'});saveRoi();showTrackToast(`Pari enregistré : ${label}`);render();};
+window.trackPick=function(idx){const pk=buildTop8(games,document.getElementById('horizon')?.value||'7')[idx];if(pk)trackTop8Option(idx,pk.outcome,pk.p);};
 window.trackMatchPick=function(idx,label,p){const g=lastRenderedMatches[idx];if(!g)return;const id=matchKey(g)+'|'+label,ex=roiLog.findIndex(x=>x&&x.id===id);if(ex!==-1){roiLog.splice(ex,1);saveRoi();showTrackToast('Pari retiré');render();return;}const f=+(1/Math.max(0.01,p)).toFixed(2),psSaved=psOddsDB[matchKey(g)],psOdd=parseDecimal(psSaved&&psSaved.odd),b=(psOdd&&psOdd>1.01)?psOdd:getBookOddInput();roiLog.unshift({id,date:g.date,team:`${g.home} — ${g.away}`,match:`${g.home} — ${g.away}`,comp:g.compName,outcome:label,bucket:marketBucket(label),p,fairOdd:f,odd:b||f,status:'PENDING'});saveRoi();showTrackToast(`Pari enregistré : ${label}`);render();};
 window.saveMatchPsOdd=function(idx,fromInput=false){
   const g=lastRenderedMatches[idx];if(!g)return;
@@ -1058,20 +974,16 @@ window.saveMatchPsOdd=function(idx,fromInput=false){
   const selEl=document.getElementById(`psMarket_${idx}`),inpEl=document.getElementById(`psOdd_${idx}`),verEl=document.getElementById(`psVerdict_${idx}`);
   if(!selEl||!inpEl||!verEl)return;
   const marketKey=selEl.value||'1X',rawOdd=inpEl.value;
-  psOddsDB[mk]={marketKey,odd:rawOdd,ts:Date.now()};
-  savePsOdds();
-  const bankroll=Math.max(10,parseFloat(document.getElementById('bankroll').value)||100);
+  psOddsDB[mk]={marketKey,odd:rawOdd,ts:Date.now()};savePsOdds();
+  const bankroll=Math.max(10,parseFloat(document.getElementById('bankroll')?.value)||100);
   const dec=computePsDecision(getMarketProbByKey(e,marketKey),rawOdd,getPsBlendWeight(),bankroll);
-  verEl.className=`ps-verdict ${dec.cls}`.trim();
-  verEl.textContent=dec.text;
+  verEl.className=`ps-verdict ${dec.cls}`.trim();verEl.textContent=dec.text;
   if(!fromInput){
-    const label=getMarketLabelByKey(marketKey),p=getMarketProbByKey(e,marketKey),f=+(1/Math.max(0.01,p)).toFixed(2),id=mk+'|'+label;
-    const oddVal=dec.odd||f;
+    const label=getMarketLabelByKey(marketKey),p=getMarketProbByKey(e,marketKey),f=+(1/Math.max(0.01,p)).toFixed(2),id=mk+'|'+label,oddVal=dec.odd||f;
     const existingIdx=roiLog.findIndex(x=>x&&x.id===id);
     const entry={id,date:g.date,team:`${g.home} — ${g.away}`,match:`${g.home} — ${g.away}`,comp:g.compName,outcome:label,bucket:marketBucket(label),p,fairOdd:f,odd:oddVal,hasRealOdd:!!dec.odd,status:'PENDING'};
     if(existingIdx!==-1)roiLog[existingIdx]=entry;else roiLog.unshift(entry);
-    saveRoi();
-    showTrackToast(`Cote PS ${oddVal.toFixed(2)} enregistrée · ${label}`);
+    saveRoi();showTrackToast(`Cote PS ${oddVal.toFixed(2)} enregistrée · ${label}`);
   }
 };
 window.delRoi=function(i){roiLog.splice(i,1);saveRoi();render();};
@@ -1086,42 +998,22 @@ function buildGainsSvg(entries){
   const settled=(entries||[]).filter(x=>getGainStatus(x)!=='pending');
   if(!settled.length)return'<div class="empty">Aucun mouvement réglé pour le graphique.</div>';
   const ordered=[...settled].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  let cum=0;const pts=[0];
-  ordered.forEach(x=>{cum+=(Number(x.amount)||0);pts.push(cum);});
+  let cum=0;const pts=[0];ordered.forEach(x=>{cum+=(Number(x.amount)||0);pts.push(cum);});
   const minV=Math.min(0,...pts),maxV=Math.max(1,...pts),span=Math.max(1,maxV-minV),W=640,H=160,pad=16;
-  const coords=pts.map((v,i)=>{
-    const x=pts.length===1?W/2:pad+(i/(pts.length-1))*(W-pad*2);
-    const y=H-pad-((v-minV)/span)*(H-pad*2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
+  const coords=pts.map((v,i)=>{const x=pts.length===1?W/2:pad+(i/(pts.length-1))*(W-pad*2);const y=H-pad-((v-minV)/span)*(H-pad*2);return `${x.toFixed(1)},${y.toFixed(1)}`;});
   const stepCoords=[];
-  for(let i=0;i<coords.length;i++){
-    if(i===0){stepCoords.push(coords[0]);}
-    else{
-      const [prevX]=coords[i-1].split(',');
-      const [curX,curY]=coords[i].split(',');
-      stepCoords.push(`${curX},${coords[i-1].split(',')[1]}`);
-      stepCoords.push(`${curX},${curY}`);
-    }
-  }
-  const zeroY=(H-pad-((0-minV)/span)*(H-pad*2)).toFixed(1);
-  const lastVal=pts[pts.length-1];
+  for(let i=0;i<coords.length;i++){if(i===0)stepCoords.push(coords[0]);else{const [curX,curY]=coords[i].split(',');stepCoords.push(`${curX},${coords[i-1].split(',')[1]}`);stepCoords.push(`${curX},${curY}`);}}
+  const zeroY=(H-pad-((0-minV)/span)*(H-pad*2)).toFixed(1),lastVal=pts[pts.length-1];
   return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${pad}" y1="${zeroY}" x2="${W-pad}" y2="${zeroY}" stroke="#2f5c46" stroke-dasharray="4 4" stroke-width="1"/><polyline fill="none" stroke="${lastVal>=0?'#34d399':'#ff8585'}" stroke-width="2.5" points="${stepCoords.join(' ')}"/></svg>`;
 }
 
 window.setStandingsLeague=function(v){standingsLeague=v||'all';render();};
 window.setStatsLeague=function(v){statsLeague=v||'all';render();};
 window.setBacktestLeague=function(v){backtestLeague=v||'all';render();};
-function leagueSubTabsHtml(activeKey,handlerName){
-  const items=[['all','Tous championnats'],...Object.entries(COMPS)];
-  return `<div class="subtabs">${items.map(([k,lbl])=>`<button type="button" class="subtab-btn ${activeKey===k?'active':''}" onclick="${handlerName}('${escJs(k)}')">${escHtml(lbl)}</button>`).join('')}</div>`;
-}
+function leagueSubTabsHtml(activeKey,handlerName){const items=[['all','Tous championnats'],...Object.entries(COMPS)];return `<div class="subtabs">${items.map(([k,lbl])=>`<button type="button" class="subtab-btn ${activeKey===k?'active':''}" onclick="${handlerName}('${escJs(k)}')">${escHtml(lbl)}</button>`).join('')}</div>`;}
 function ensureDerivedStats(){const played=games.filter(isPlayed);if((!stats||!Object.keys(stats).length)&&played.length)stats=buildStats(played);if((!eloRatings||!Object.keys(eloRatings).length)&&played.length)eloRatings=computeEloRatings(played);if((!TEAM_STRENGTHS||!Object.keys(TEAM_STRENGTHS).length)&&played.length)TEAM_STRENGTHS=computeTeamStrengths(played);}
 
-async function runLiveTick(silent=true){
-  if(liveTickBusy)return;liveTickBusy=true;
-  try{await fetchLiveScores(silent);await syncPlayersLive(false);}finally{liveTickBusy=false;}
-}
+async function runLiveTick(silent=true){if(liveTickBusy)return;liveTickBusy=true;try{await fetchLiveScores(silent);await syncPlayersLive(false);}finally{liveTickBusy=false;}}
 window.toggleLiveSync=function(){
   liveEnabled=!liveEnabled;
   const elBtn=document.getElementById('toggleLive'),elSt=document.getElementById('liveState');
@@ -1156,16 +1048,55 @@ async function fetchWithTimeout(url,signal,ms=6500){
   try{return await fetch(url,{signal:ctrl.signal,cache:'no-store'});}
   finally{clearTimeout(t);if(signal)signal.removeEventListener('abort',onAbort);}
 }
-async function getCSV(path,force,signal){const ck='bv_cache_'+path;if(!force){try{const raw=localStorage.getItem(ck);if(raw){const p=JSON.parse(raw);if(Date.now()-p.ts<TTL_MS)return p.text;}}catch(_){}}for(const base of BASES){try{const r=await fetchWithTimeout(base+path,signal,6500);if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();if(!t.trim()||t.trim().startsWith('<!DOCTYPE'))throw Error('invalide');try{localStorage.setItem(ck,JSON.stringify({ts:Date.now(),text:t}));}catch(_){}return t;}catch(e){if(e.name==='AbortError')throw e;}}throw Error('indisponible');}
+async function getCSV(path,force,signal){
+  const ck='bv_cache_'+path;
+  if(!force){try{const raw=safeStorageGet(ck);if(raw){const p=JSON.parse(raw);if(Date.now()-p.ts<TTL_MS)return p.text;}}catch(_){}}
+  for(const base of BASES){
+    try{const r=await fetchWithTimeout(base+path,signal,6500);if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();if(!t.trim()||t.trim().startsWith('<!DOCTYPE'))throw Error('invalide');safeStorageSet(ck,JSON.stringify({ts:Date.now(),text:t}));return t;}
+    catch(e){if(e.name==='AbortError')throw e;}
+  }
+  throw Error('indisponible');
+}
+
 async function load(force=false){
-  if(activeController)activeController.abort();activeController=new AbortController();const {signal}=activeController;
-  document.getElementById('status').textContent=force?'Actualisation forcée…':'Chargement multi-saisons (2024–2026)…';
-  const map=new Map(),errs=[],seasons=['2627','2526','2425'];
-  await Promise.allSettled(Object.keys(COMPS).map(async k=>{try{const calls=[getCSV(`${k}/fixtures_2627.csv`,force,signal).catch(()=>''),...seasons.map(s=>getCSV(`${k}/results_${s}.csv`,force,signal).catch(()=>''))];(await Promise.allSettled(calls)).map(r=>r.status==='fulfilled'?r.value:'').flatMap(t=>csv(t)).forEach(x=>{if(!x.home||!x.away)return;const it={...x,compKey:k,compName:COMPS[k],ft_home:(x.ft_home||'').trim(),ft_away:(x.ft_away||'').trim()},mk=matchKey(it),prev=map.get(mk);if(!prev||(!isPlayed(prev)&&isPlayed(it)))map.set(mk,it);});}catch(e){if(e.name!=='AbortError')errs.push(COMPS[k]);}}));
-  games=[...map.values()];reconcileLiveWithPlayedGames();const played=games.filter(isPlayed);stats=buildStats(played);eloRatings=computeEloRatings(played);TEAM_STRENGTHS=computeTeamStrengths(played);calibrateLeagues(played);
-  document.getElementById('status').textContent=games.length?`${played.length} résultats (2024–2026) · ${games.filter(isStrictlyUpcoming).length} à venir dès aujourd'hui · Moy. ${leagueAvg.h.toFixed(2)}/${leagueAvg.a.toFixed(2)}${errs.length?' · Err: '+errs.join(', '):''}`:'Aucune donnée chargée.';
-  const elSync=document.getElementById('lastSync');if(elSync)elSync.textContent='maj '+new Date().toLocaleTimeString('fr-FR');
-  autoResolveRoiLog();if(AI_MODEL.brier===null&&played.length>=40)trainAiModel();else render();
+  if(activeController)activeController.abort();
+  activeController=new AbortController();
+  const {signal}=activeController;
+  const stEl=document.getElementById('status');
+  if(stEl)stEl.textContent=force?'Actualisation forcée…':'Chargement multi-saisons (2024–2026)…';
+  try{
+    const map=new Map(),errs=[],seasons=['2627','2526','2425'];
+    await Promise.allSettled(Object.keys(COMPS).map(async k=>{
+      try{
+        const calls=[getCSV(`${k}/fixtures_2627.csv`,force,signal).catch(()=>''),...seasons.map(s=>getCSV(`${k}/results_${s}.csv`,force,signal).catch(()=>''))];
+        (await Promise.allSettled(calls)).map(r=>r.status==='fulfilled'?r.value:'').flatMap(t=>csv(t)).forEach(x=>{
+          if(!x.home||!x.away)return;
+          const it={...x,compKey:k,compName:COMPS[k],ft_home:(x.ft_home||'').trim(),ft_away:(x.ft_away||'').trim()},mk=matchKey(it),prev=map.get(mk);
+          if(!prev||(!isPlayed(prev)&&isPlayed(it)))map.set(mk,it);
+        });
+      }catch(e){if(e&&e.name!=='AbortError')errs.push(COMPS[k]);}
+    }));
+    games=[...map.values()];
+    let usedFallback=false;
+    if(!games.length){games=getFallbackGames();usedFallback=true;}
+    reconcileLiveWithPlayedGames();
+    const played=games.filter(isPlayed);
+    stats=buildStats(played);eloRatings=computeEloRatings(played);TEAM_STRENGTHS=computeTeamStrengths(played);calibrateLeagues(played);
+    if(stEl){
+      stEl.textContent=usedFallback
+        ?`⚠️ Mode secours local (${games.filter(isStrictlyUpcoming).length} matchs à venir, sources CSV indisponibles).`
+        :`${played.length} résultats (2024–2026) · ${games.filter(isStrictlyUpcoming).length} à venir dès aujourd'hui · Moy. ${leagueAvg.h.toFixed(2)}/${leagueAvg.a.toFixed(2)}${errs.length?' · Err: '+errs.join(', '):''}`;
+    }
+    const elSync=document.getElementById('lastSync');if(elSync)elSync.textContent='maj '+new Date().toLocaleTimeString('fr-FR');
+    if(!usedFallback)autoResolveRoiLog();
+    if(AI_MODEL.brier===null&&played.length>=40)trainAiModel();
+    else render();
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    if(!games.length){games=getFallbackGames();reconcileLiveWithPlayedGames();const played=games.filter(isPlayed);stats=buildStats(played);eloRatings=computeEloRatings(played);TEAM_STRENGTHS=computeTeamStrengths(played);}
+    if(stEl)stEl.textContent='⚠️ Mode secours local : '+(e&&e.message?e.message:String(e));
+    render();
+  }
 }
 
 function renderMarketRow(idx,label,val){const tracked=isPickTracked(lastRenderedMatches[idx],label);return `<div class="market ${tracked?'is-tracked-row':''}"><span>${escHtml(label)}</span><b class="pct">${pct(val)}</b><span class="odd">Cote ${fair(val)}</span><button type="button" class="secondary mini pin-btn ${tracked?'tracked-btn':''}" onclick="trackMatchPick(${idx},'${escJs(label)}',${val})">${tracked?'✅':'📌'}</button></div>`;}
@@ -1194,10 +1125,10 @@ const KNOWN_SQUADS={'arsenal':[['Bukayo Saka','ATT',9,8,2,0],['Martin Ødegaard'
 let joueursSubTab='goals',joueursLeague='all',joueursSearch='',joueursTeamSel='',joueursSyncDiag='En attente',joueursAutoSyncDone=false;
 let playersLiveState={items:[],source:'est',updatedAt:0};
 let playersApiKeys={apiFootball:'',footballData:''};
-try{const k=JSON.parse(localStorage.getItem(PLAYERS_API_KEYS_KEY)||'null');if(k&&typeof k==='object')playersApiKeys={apiFootball:k.apiFootball||'',footballData:k.footballData||''};}catch(_){}
-try{const c=JSON.parse(localStorage.getItem(PLAYERS_LIVE_CACHE_KEY)||'null');if(c&&Array.isArray(c.items)){c.items=c.items.filter(x=>x&&!/^réf\.\s/i.test(String(x.name||'')));playersLiveState=c;}}catch(_){}
-function savePlayersLiveCache(){try{localStorage.setItem(PLAYERS_LIVE_CACHE_KEY,JSON.stringify(playersLiveState));}catch(_){}}
-window.savePlayersApiKeys=function(){playersApiKeys.apiFootball=(document.getElementById('keyApiFootball')?.value||'').trim();playersApiKeys.footballData=(document.getElementById('keyFootballData')?.value||'').trim();try{localStorage.setItem(PLAYERS_API_KEYS_KEY,JSON.stringify(playersApiKeys));}catch(_){}showTrackToast('Clés API enregistrées');};
+try{const k=JSON.parse(safeStorageGet(PLAYERS_API_KEYS_KEY)||'null');if(k&&typeof k==='object')playersApiKeys={apiFootball:k.apiFootball||'',footballData:k.footballData||''};}catch(_){}
+try{const c=JSON.parse(safeStorageGet(PLAYERS_LIVE_CACHE_KEY)||'null');if(c&&Array.isArray(c.items)){c.items=c.items.filter(x=>x&&!/^réf\.\s/i.test(String(x.name||'')));playersLiveState=c;}}catch(_){}
+function savePlayersLiveCache(){safeStorageSet(PLAYERS_LIVE_CACHE_KEY,JSON.stringify(playersLiveState));}
+window.savePlayersApiKeys=function(){playersApiKeys.apiFootball=(document.getElementById('keyApiFootball')?.value||'').trim();playersApiKeys.footballData=(document.getElementById('keyFootballData')?.value||'').trim();safeStorageSet(PLAYERS_API_KEYS_KEY,JSON.stringify(playersApiKeys));showTrackToast('Clés API enregistrées');};
 function getPlayerFreshnessBadge(item){if(item.source==='manual')return '<span class="badge-source src-cache">⚪ Manuel</span>';const age=Date.now()-(item.ts||playersLiveState.updatedAt||0);if((item.source==='real'||item.source==='live')&&age<=PLAYERS_TTL_MS)return '<span class="badge-source src-real">🟢 Live</span>';if((item.source==='real'||item.source==='live'||item.source==='cache')&&age<=PLAYERS_TTL_MS*4)return '<span class="badge-source src-cache">🟡 Cache</span>';return '<span class="badge-source src-est">🔵 Effectif</span>';}
 window.addManualPlayer=function(){const team=(document.getElementById('mpTeam')?.value||'').trim(),name=(document.getElementById('mpName')?.value||'').trim(),role=(document.getElementById('mpRole')?.value)||'ATT',status=(document.getElementById('mpStatus')?.value)||'OUT',xg=Math.max(0,parseFloat(document.getElementById('mpXg')?.value)||0.25);if(!team||!name){showTrackToast('Renseigne une équipe et un nom de joueur.');return;}if(!playerDB[team])playerDB[team]=[];playerDB[team].unshift({name,role,status,xg,yellows:status==='SUSP'?5:0,reds:status==='SUSP'?1:0,manual:true,source:'manual',ts:Date.now()});savePlayers();joueursTeamSel=team;showTrackToast(`Joueur ajouté : ${name} (${team})`);render();};
 window.cycleManualPlayerStatus=function(team,idx){const list=playerDB[team];if(!list||!list[idx])return;const order=['OK','OUT','SUSP','HOT'];list[idx].status=order[(order.indexOf(list[idx].status)+1)%order.length];savePlayers();render();};
@@ -1229,11 +1160,12 @@ window.switchTab=function(tab){
 
 function render(){
   reconcileLiveWithPlayedGames();
-  const l=document.getElementById('league').value,horizon=document.getElementById('horizon').value,p=document.getElementById('period').value,t=document.getElementById('team').value.trim().toLowerCase();
-  const bookOdd=parseFloat(document.getElementById('bookOdd').value)||0,bankroll=Math.max(10,parseFloat(document.getElementById('bankroll').value)||100);
+  const l=document.getElementById('league')?.value||'all',horizon=document.getElementById('horizon')?.value||'7',p=document.getElementById('period')?.value||'upcoming',t=(document.getElementById('team')?.value||'').trim().toLowerCase();
+  const bookOdd=parseFloat(document.getElementById('bookOdd')?.value)||0,bankroll=Math.max(10,parseFloat(document.getElementById('bankroll')?.value)||100);
+  const countEl=document.getElementById('count'),countLblEl=document.getElementById('countLabel');
 
   if(currentTab==='top8'){
-    const top8=buildTop8(games,horizon);document.getElementById('count').textContent=top8.length;document.getElementById('countLabel').textContent=`sélections (${horizon==='all'?'tout':horizon+' j'})`;
+    const top8=buildTop8(games,horizon);if(countEl)countEl.textContent=top8.length;if(countLblEl)countLblEl.textContent=`sélections (${horizon==='all'?'tout':horizon+' j'})`;
     const tickets=buildTop8Tickets(top8);
     const ticketsHtml=tickets.length?`<div class="top8-tickets">${tickets.map((tk,ti)=>{const tid='TICKET|'+tk.id+'|'+tk.legs.map(l=>matchKey(l.game)+':'+l.label).join('|'),isTr=roiLog.some(x=>x&&x.id===tid);return `<article class="ticket-card ${isTr?'is-tracked':''}"><div class="ticket-head"><h3>${escHtml(tk.title)}</h3><span class="pill pill-hi">Proba ${pct(tk.prob)}</span></div><div class="meta">${escHtml(tk.subtitle)}</div><div class="ticket-legs">${tk.legs.map(l=>`<div class="ticket-leg"><div><b>${escHtml(l.game.home)} — ${escHtml(l.game.away)}</b><div class="foot">${escHtml(l.label)}</div></div><span class="p">${pct(l.p)}</span></div>`).join('')}</div><div class="ticket-foot"><div class="ticket-metrics"><span>Cote combinée : <b>${tk.odd.toFixed(2)}</b></span></div><button type="button" class="secondary mini ${isTr?'tracked-btn':''}" onclick="trackTop8Ticket(${ti})">${isTr?'✅ Ticket suivi':'📌 Suivre ticket'}</button></div></article>`;}).join('')}</div>`:'';
     document.getElementById('top8View').innerHTML=top8.length?`${ticketsHtml}<div class="top8-grid">${top8.map((pk,i)=>{const opts=(pk.top2Candidates&&pk.top2Candidates.length?pk.top2Candidates:[{label:pk.outcome,p:pk.p}]).slice(0,2);const ou=getOuAdviceStrip(pk.e);const optsHtml=`<div class="top8-alt-picks">${opts.map((o,j)=>{const tr=isPickTracked(pk.game,o.label);return `<button type="button" class="alt-pick-btn ${tr?'is-tracked':''}" onclick="trackTop8Option(${i},'${escJs(o.label)}',${o.p})"><span class="alt-pick-lbl">#${j+1} · ${escHtml(o.label)}</span><span class="alt-pick-meta">${pct(o.p)} · Cote ${fair(o.p)} ${tr?'✅':'📌'}</span></button>`;}).join('')}</div>`;return `<article class="pick-card ${isPickTracked(pk.game,pk.outcome)?'is-tracked':''}"><div class="pick-rank"><span class="rank-num">#${i+1} SÛR</span><span class="meta">${escHtml(pk.game.compName)} · ${formatMatchDateTime(pk.game)}</span></div><h3 class="pick-team">${escHtml(pk.team)}</h3><div class="meta">${escHtml(pk.game.home)} — ${escHtml(pk.game.away)}</div><div class="pick-outcome">À jouer : ${escHtml(pk.outcome)} (${pct(pk.p)}) · O/U : ${ou.best.pick} (${pct(ou.best.p)})</div>${optsHtml}<div class="pick-metrics"><span>Cote juste : <b>${fair(pk.p)}</b></span><span>Min. value : <b>${pk.minOdd}</b></span><span>IA : <b>${pk.e.aiEnsemble.aiConfidenceScore}/100</b></span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="stab-pill stab-ok">Audit ${pk.audit.composite}/100</span><button type="button" class="secondary mini ${isPickTracked(pk.game,pk.outcome)?'tracked-btn':''}" onclick="trackPick(${i})">${isPickTracked(pk.game,pk.outcome)?'✅ Parié':'📌 Parier'}</button></div></article>`;}).join('')}</div>`:`<div class="panel empty">Aucune sélection sûre sur cette fenêtre.</div>`;
@@ -1242,7 +1174,7 @@ function render(){
 
   if(currentTab==='paris4'){
     const res=buildToday4Picks(games),picks=res.picks,combProb=picks.length?picks.reduce((a,x)=>a*x.p,1):0,combOdd=combProb>0?(1/combProb):0,stake=+(bankroll*0.02).toFixed(2),bOdd=getBookOddInput();
-    document.getElementById('count').textContent=picks.length;document.getElementById('countLabel').textContent=res.isFallbackToday?'prochains matchs':'paris du jour';
+    if(countEl)countEl.textContent=picks.length;if(countLblEl)countLblEl.textContent=res.isFallbackToday?'prochains matchs':'paris du jour';
     document.getElementById('paris4View').innerHTML=`<section class="combo-box"><div class="combo-head"><h3>🎯 4 Paris du jour</h3><span class="pill ${res.isFallbackToday?'pill-mid':'pill-hi'}">${res.isFallbackToday?'Aucun match restant aujourd\'hui · Repli auto':res.todayCount+' match(s) à venir aujourd\'hui'}</span></div><div class="combo-stats"><div class="combo-stat"><b>${picks.length}</b><span>Sélections</span></div><div class="combo-stat"><b>${combProb?pct(combProb):'—'}</b><span>Proba combinée</span></div><div class="combo-stat"><b>${combOdd?combOdd.toFixed(2):'—'}</b><span>Cote juste</span></div><div class="combo-stat"><b>${stake.toFixed(2)} €</b><span>Mise (2%)</span></div></div></section><div class="top8-grid">${picks.length?picks.map((pk,i)=>{const tr=isPickTracked(pk.game,pk.outcome),edgeTxt=pk.hasBookOdd&&bOdd?` · Edge ${pk.edge>=0?'+':''}${(pk.edge*100).toFixed(1)}% vs ${bOdd.toFixed(2)}`:'';const ou=getOuAdviceStrip(pk.e);const ls=findLiveScoreForGame(pk.game);const finScore=isPlayed(pk.game)?`${pk.game.ft_home}–${pk.game.ft_away}`:(ls&&ls.state==='post'?`${ls.hs}–${ls.as}`:'');const finRes=finScore?evaluateOutcomeAgainstGame(pk.outcome,{ft_home:finScore.split('–')[0],ft_away:finScore.split('–')[1]}):null;return `<article class="pick-card ${tr?'is-tracked':''}"><div class="pick-rank"><span class="rank-num">PARI #${i+1}</span><span class="meta">${escHtml(pk.game.compName)} · ${formatMatchDateTime(pk.game)}</span></div><h3 class="pick-team">${escHtml(pk.game.home)} — ${escHtml(pk.game.away)}</h3>${finScore?`<div class="badge">Score : ${finScore} · ${finRes==='WIN'?'✅ Gagné':'❌ Perdu'}</div>`:(ls&&ls.state==='in'?`<div class="badge">🔴 LIVE : ${ls.hs} – ${ls.as} (${escHtml(ls.detail||'')})</div>`:'')}<div class="pick-outcome">Choix IA : ${escHtml(pk.outcome)} (${pct(pk.p)}) · O/U : ${ou.best.pick} (${pct(ou.best.p)})</div><div class="pick-metrics"><span>Cote : <b>${pk.fairOdd.toFixed(2)}</b>${edgeTxt}</span><span>xG : <b>${pk.e.lh.toFixed(2)} – ${pk.e.la.toFixed(2)}</b></span></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="stab-pill ${pk.e.sample>=6?'stab-ok':'stab-warn'}">${pk.e.sample} m</span><button type="button" class="secondary mini ${tr?'tracked-btn':''}" onclick="trackToday4Pick(${i})">${tr?'✅ Suivi ROI':'📌 Suivre'}</button></div></article>`;}).join(''):'<div class="panel empty">Aucun match à venir disponible.</div>'}</div>`;
     renderLiveBanner();return;
   }
@@ -1256,7 +1188,7 @@ function render(){
       if(hs>as){h.g++;h.pts+=3;a.p++;h.form.push('V');a.form.push('D');}else if(hs<as){a.g++;a.pts+=3;h.p++;h.form.push('D');a.form.push('V');}else{h.n++;a.n++;h.pts+=1;a.pts+=1;h.form.push('N');a.form.push('N');}
     });
     const rows=[...map.values()].sort((a,b)=>(b.pts-a.pts)||((b.bp-b.bc)-(a.bp-a.bc))||(b.bp-a.bp));
-    document.getElementById('count').textContent=rows.length;document.getElementById('countLabel').textContent='équipes classées';
+    if(countEl)countEl.textContent=rows.length;if(countLblEl)countLblEl.textContent='équipes classées';
     document.getElementById('standingsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🏅 Classement — ${eff==='all'?'Tous championnats':escHtml(COMPS[eff]||eff)}</h3><span class="pill pill-hi">${rows.length} équipes</span></div>${leagueSubTabsHtml(eff,'setStandingsLeague')}<div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>#</th><th>Équipe</th><th>Championnat</th><th>J</th><th>G</th><th>N</th><th>P</th><th>BP:BC</th><th>Diff</th><th>Forme</th><th>Elo</th><th>Pts</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="standings-pos">${i+1}</td><td><b>${escHtml(r.team)}</b></td><td class="meta">${escHtml(r.compName)}</td><td>${r.j}</td><td>${r.g}</td><td>${r.n}</td><td>${r.p}</td><td>${r.bp}:${r.bc}</td><td>${r.bp-r.bc}</td><td class="meta">${r.form.slice(-5).join('')||'—'}</td><td>${Math.round(eloRatings[r.team]||1500)}</td><td class="standings-pts">${r.pts}</td></tr>`).join('')||`<tr><td colspan="12" class="empty">Aucun match joué.</td></tr>`}</tbody></table></div></section>`;
     renderLiveBanner();return;
   }
@@ -1277,7 +1209,7 @@ function render(){
     const allTeams=[...new Set(games.flatMap(g=>[g.home,g.away]).concat(Object.keys(playerDB)))].sort();
     const manualRows=Object.entries(playerDB).flatMap(([tm,list])=>(list||[]).filter(x=>x&&x.manual).map((x,idx)=>({tm,idx,...x})));
     const lastUpd=playersLiveState.updatedAt?new Date(playersLiveState.updatedAt).toLocaleTimeString('fr-FR'):'jamais';
-    document.getElementById('count').textContent=filtered.length+manualRows.length;document.getElementById('countLabel').textContent='fiches joueurs';
+    if(countEl)countEl.textContent=filtered.length+manualRows.length;if(countLblEl)countLblEl.textContent='fiches joueurs';
     document.getElementById('joueursView').innerHTML=`<section class="panel"><div class="combo-head"><div><h3>👤 Joueurs Live &amp; IA</h3><div class="foot">Synchro : <b>${lastUpd}</b> · ${escHtml(joueursSyncDiag)} · ${manualRows.length} suivi(s) manuel(s)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary mini" onclick="syncPlayersLive(true)">⚡ Forcer synchro</button><button type="button" class="secondary mini" onclick="exportPlayersJson()">💾 Export JSON</button><button type="button" class="danger" onclick="clearPlayersCache()">🧹 Vider cache</button></div></div>${leagueSubTabsHtml(joueursLeague,'setJoueursLeague')}<div class="players-toolbar"><input placeholder="Rechercher un joueur ou équipe…" value="${escHtml(joueursSearch)}" oninput="setJoueursSearch(this.value)"><input id="keyApiFootball" placeholder="Clé API-Football (cartons 🟨/🟥)" value="${escHtml(playersApiKeys.apiFootball||'')}"><input id="keyFootballData" placeholder="Clé Football-Data (optionnel)" value="${escHtml(playersApiKeys.footballData||'')}"><button type="button" class="secondary" onclick="savePlayersApiKeys()">🔑 Sauver clés</button></div><div class="player-form"><input id="mpTeam" list="bvTeamsList" placeholder="Équipe (ex: Arsenal)" value="${escHtml(joueursTeamSel)}"><datalist id="bvTeamsList">${allTeams.slice(0,250).map(tm=>`<option value="${escHtml(tm)}">`).join('')}</datalist><input id="mpName" placeholder="Nom du joueur"><select id="mpRole"><option value="ATT">ATT</option><option value="MID">MID</option><option value="DEF">DEF</option><option value="GK">GK</option></select><select id="mpStatus"><option value="OUT">OUT (Blessé)</option><option value="SUSP">SUSP (Suspendu)</option><option value="HOT">HOT (En forme)</option><option value="OK">OK</option></select><input id="mpXg" type="number" step="0.05" min="0" max="1" value="0.30" placeholder="xG/m"><button type="button" class="action" onclick="addManualPlayer()">➕ Suivre joueur</button></div>${manualRows.length?`<div style="margin-top:12px">${manualRows.map(m=>`<div class="player-row"><div><b>${escHtml(m.name)}</b> · <span class="meta">${escHtml(m.tm)} (${escHtml(m.role)} · xG ${m.xg})</span></div><div style="display:flex;gap:6px"><button type="button" class="secondary mini" onclick="cycleManualPlayerStatus('${escJs(m.tm)}',${m.idx})">${escHtml(m.status)}</button><button type="button" class="danger" onclick="deleteManualPlayer('${escJs(m.tm)}',${m.idx})">✕</button></div></div>`).join('')}</div>`:''}<div class="subtabs" style="margin-top:12px"><button type="button" class="subtab-btn ${sub==='goals'?'active':''}" onclick="setJoueursSubTab('goals')">⚽ Buts</button><button type="button" class="subtab-btn ${sub==='assists'?'active':''}" onclick="setJoueursSubTab('assists')">🎯 Passes</button><button type="button" class="subtab-btn ${sub==='yellows'?'active':''}" onclick="setJoueursSubTab('yellows')">🟨 Jaunes</button><button type="button" class="subtab-btn ${sub==='reds'?'active':''}" onclick="setJoueursSubTab('reds')">🟥 Rouges</button><button type="button" class="subtab-btn ${sub==='cards'?'active':''}" onclick="setJoueursSubTab('cards')">⚠️ Alertes</button><button type="button" class="subtab-btn ${sub==='injuries'?'active':''}" onclick="setJoueursSubTab('injuries')">🏥 Blessés / Susp.</button></div><div class="standings-wrap"><table class="players-tbl"><thead><tr><th>Joueur</th><th>Équipe</th><th>Buts</th><th>Passes</th><th>🟨</th><th>🟥</th><th>Statut</th><th>Source</th></tr></thead><tbody>${filtered.length?filtered.slice(0,140).map(p=>`<tr><td><b>${escHtml(p.name)}</b></td><td>${escHtml(p.team)}</td><td class="pct">${p.goals||0}</td><td style="color:var(--blue);font-weight:800">${p.assists||0}</td><td style="color:var(--gold);font-weight:800">${p.yellows||0}</td><td style="color:var(--red);font-weight:800">${p.reds||0}</td><td><span class="pill ${p.status==='OUT'||p.status==='SUSP'?'pill-lo':'pill-hi'}">${escHtml(p.status||'OK')}</span></td><td>${getPlayerFreshnessBadge(p)}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Aucune fiche disponible.</td></tr>'}</tbody></table></div></section>`;
     renderLiveBanner();return;
   }
@@ -1288,7 +1220,7 @@ function render(){
     const allPairs=[...pairMap.values()].filter(p=>!t||`${p.tA} ${p.tB} ${p.compName}`.toLowerCase().includes(t)).sort((a,b)=>b.matches.length-a.matches.length);
     const visiblePairs=h2hPairFilter==='all'?allPairs.slice(0,40):allPairs.filter(p=>p.key===h2hPairFilter);
     const pairOptions=['<option value="all">Toutes les confrontations ('+allPairs.length+')</option>'].concat(allPairs.slice(0,120).map(p=>`<option value="${escHtml(p.key)}" ${h2hPairFilter===p.key?'selected':''}>${escHtml(p.tA)} vs ${escHtml(p.tB)} (${p.matches.length})</option>`)).join('');
-    document.getElementById('count').textContent=allPairs.length;document.getElementById('countLabel').textContent='duels enregistrés';
+    if(countEl)countEl.textContent=allPairs.length;if(countLblEl)countLblEl.textContent='duels enregistrés';
     document.getElementById('h2hView').innerHTML=`<section class="panel">${leagueSubTabsHtml(effH2h,'setH2hLeague')}<div class="controls" style="grid-template-columns:1fr"><select onchange="setH2hPairFilter(this.value)">${pairOptions}</select></div></section>${visiblePairs.map(p=>{const crossAll=allPlayed.filter(g=>pairKey(g.home,g.away)===p.key),last5Desc=crossAll.slice(0,5),last5Asc=[...last5Desc].reverse();let vA=0,draws=0,vB=0;const seqBadges=last5Asc.map(g=>{const hs=+g.ft_home,as=+g.ft_away,isAAtHome=normTeamName(g.home)===normTeamName(p.tA),gA=isAAtHome?hs:as,gB=isAAtHome?as:hs;if(gA>gB){vA++;return `<span class="h2h-b h2h-v">V</span>`;}if(gB>gA){vB++;return `<span class="h2h-b h2h-d">D</span>`;}draws++;return `<span class="h2h-b h2h-n">N</span>`;}).join('');return `<article class="h2h-card"><div class="h2h-head"><div><h3>⚔️ ${escHtml(p.tA)} — ${escHtml(p.tB)}</h3><div class="meta">${escHtml(p.compName)} · Bilan : <b>${escHtml(p.tA)} ${vA}V</b> / <b>${draws}N</b> / <b>${escHtml(p.tB)} ${vB}V</b></div></div><div class="h2h-badges">${seqBadges}</div></div>${last5Desc.map(g=>`<div class="h2h-match-row"><span><b>${escHtml(g.home)}</b> vs <b>${escHtml(g.away)}</b> <span class="meta">· ${formatMatchDateTime(g)}</span></span><span class="h2h-score">${g.ft_home} – ${g.ft_away}</span></div>`).join('')}</article>`;}).join('')||'<div class="panel empty">Aucune confrontation.</div>'}`;
     renderLiveBanner();return;
   }
@@ -1299,7 +1231,7 @@ function render(){
     const wins=done.filter(x=>x.status==='WIN').length,losses=done.filter(x=>x.status==='LOSS').length,pending=roiLog.filter(x=>x.status==='PENDING').length;
     const profit=done.reduce((a,x)=>a+(x.status==='WIN'?(Number(x.odd||1)-1):(x.status==='VOID'?0:-1)),0);
     const winRate=done.length?(wins/done.length):0,allTeams=[...new Set(games.flatMap(g=>[g.home,g.away]))].sort();
-    document.getElementById('count').textContent=done.length?pct(winRate):'—';document.getElementById('countLabel').textContent=`réussite (${wins}/${done.length})`;
+    if(countEl)countEl.textContent=done.length?pct(winRate):'—';if(countLblEl)countLblEl.textContent=`réussite (${wins}/${done.length})`;
     document.getElementById('roiView').innerHTML=`<section class="roi-box"><div class="combo-head"><h3>📊 Suivi ROI (unités · résolution auto)</h3><span class="pill ${profit>=0?'pill-hi':'pill-lo'}">${profit>=0?'+':''}${profit.toFixed(2)} u</span></div><div class="combo-stats"><div class="combo-stat"><b>${done.length}</b><span>Terminés</span></div><div class="combo-stat"><b style="color:var(--green)">${wins}</b><span>Gagnés</span></div><div class="combo-stat"><b style="color:var(--red)">${losses}</b><span>Perdus</span></div><div class="combo-stat"><b>${pct(winRate)}</b><span>Réussite</span></div><div class="combo-stat"><b>${pending}</b><span>En attente</span></div></div><div class="roi-tools"><button type="button" class="secondary mini" onclick="exportRoiJson()">💾 Export JSON</button><label class="secondary mini" style="cursor:pointer;display:inline-flex;align-items:center">📥 Import JSON<input type="file" accept="application/json" style="display:none" onchange="importRoiJson(this)"></label><button type="button" class="danger" onclick="clearFinishedRoi()">🧹 Purger terminés</button></div><div class="force-ft-grid"><input id="ftHome" list="bvTeamsListRoi" placeholder="Domicile (ex: Everton)"><input id="ftAway" list="bvTeamsListRoi" placeholder="Extérieur (ex: Manchester City)"><datalist id="bvTeamsListRoi">${allTeams.slice(0,250).map(tm=>`<option value="${escHtml(tm)}">`).join('')}</datalist><input id="ftScoreH" type="number" min="0" max="20" placeholder="Score D"><input id="ftScoreA" type="number" min="0" max="20" placeholder="Score E"><button type="button" class="action" onclick="submitForceFtForm()">✅ Forcer score FT</button></div>${manualFtOverrides.length?`<div style="margin-top:10px">${manualFtOverrides.map((ov,oi)=>`<div class="player-row"><span>🔒 Override FT : <b>${escHtml(ov.home)} ${ov.hs} – ${ov.as} ${escHtml(ov.away)}</b></span><button type="button" class="danger" onclick="clearManualFtOverride(${oi})">✕</button></div>`).join('')}</div>`:''}</section><section class="panel">${roiLog.length?roiLog.map((x,i)=>{const isWin=x.status==='WIN',isLoss=x.status==='LOSS',isVoid=x.status==='VOID';const badgeCls=isWin?'pill-hi':(isLoss?'pill-lo':(isVoid?'pill-mid':'pill-blue'));const badgeTxt=isWin?'✅ Gagné (auto)':(isLoss?'❌ Perdu (auto)':(isVoid?'⚪ Remb.':'⏳ En attente'));const scoreTxt=x.resultScore?` · Score : <b>${escHtml(x.resultScore)}</b>`:'';return `<div class="roi-row ${isWin?'roi-win':(isLoss?'roi-loss':(isVoid?'roi-void':''))}"><div><b>${escHtml(x.team)}</b> · ${escHtml(x.outcome)} <div class="foot">${escHtml(x.comp)} · ${escHtml(x.date)} · Cote ${Number(x.odd||1).toFixed(2)}${scoreTxt}</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill ${badgeCls}">${badgeTxt}</span><button type="button" class="danger" onclick="delRoi(${i})">✕</button></div></div>`;}).join(''):'<div class="empty">Aucun pari suivi.</div>'}</section>`;
     renderLiveBanner();return;
   }
@@ -1307,14 +1239,14 @@ function render(){
   if(currentTab==='stats'){
     ensureDerivedStats();const effSt=statsLeague||'all',compTeams=new Set(games.filter(g=>effSt==='all'||g.compKey===effSt).flatMap(g=>[g.home,g.away]));
     const ranked=Object.keys(stats).filter(tm=>(effSt==='all'||compTeams.has(tm))&&(!t||tm.toLowerCase().includes(t))).map(tm=>({tm,m:playedMetrics(tm),imp:getPlayerImpact(tm),sq:computeAutoSquadIntel(tm,true),vol:computeVolatilityRisk(tm)})).sort((a,b)=>(b.m.ppg-a.m.ppg)||(b.m.played-a.m.played));
-    document.getElementById('count').textContent=ranked.length;document.getElementById('countLabel').textContent='équipes analysées';
+    if(countEl)countEl.textContent=ranked.length;if(countLblEl)countLblEl.textContent='équipes analysées';
     document.getElementById('statsView').innerHTML=`<section class="panel">${leagueSubTabsHtml(effSt,'setStatsLeague')}<div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>Équipe</th><th>J</th><th>PPG</th><th>Forme</th><th>🟨 Auto</th><th>Volatilité</th><th>Impact IA</th></tr></thead><tbody>${ranked.slice(0,80).map(r=>`<tr><td><b>${escHtml(r.tm)}</b></td><td>${r.m.played}</td><td class="standings-pts">${r.m.ppg.toFixed(2)}</td><td class="meta">${r.m.form5}</td><td>${r.sq.ycRate.toFixed(2)}/m</td><td><span class="pill ${r.vol.cls}">${escHtml(r.vol.label)}</span></td><td class="foot">Att ${r.imp.attDelta>=0?'+':''}${r.imp.attDelta.toFixed(2)}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">Aucune équipe.</td></tr>`}</tbody></table></div></section>`;
     renderLiveBanner();return;
   }
 
   if(currentTab==='backtest'){
     ensureDerivedStats();const effBt=backtestLeague||'all',bt=runBacktest30Days(30,0.60,bankroll,effBt);
-    document.getElementById('count').textContent=bt.n;document.getElementById('countLabel').textContent='paris walk-forward';
+    if(countEl)countEl.textContent=bt.n;if(countLblEl)countLblEl.textContent='paris walk-forward';
     const calHtml=(bt.bins||[]).map(b=>{const avgP=b.n?(b.sumP/b.n):0,avgY=b.n?(b.sumY/b.n):0;return `<div class="cal-cell"><b>${escHtml(b.label)}</b><span>${b.n?pct(avgY)+' réel ('+b.n+')':'—'}</span><div class="foot">Prédit ${b.n?pct(avgP):'—'}</div></div>`;}).join('');
     document.getElementById('backtestView').innerHTML=`<section class="panel">${leagueSubTabsHtml(effBt,'setBacktestLeague')}</section><section class="ai-box"><div class="combo-head"><h3>🧪 Backtest Walk-Forward (${effBt==='all'?'Tous championnats':escHtml(COMPS[effBt]||effBt)})</h3><span class="pill ${bt.pnlUnits>=0?'pill-hi':'pill-lo'}">${bt.pnlUnits>=0?'+':''}${bt.pnlUnits.toFixed(2)} u (${bt.pnlEur>=0?'+':''}${bt.pnlEur.toFixed(2)} €)</span></div><div class="ai-grid"><div class="ai-cell"><b>${bt.n}</b>Sélections</div><div class="ai-cell"><b style="color:var(--green)">${bt.wins} ✅</b>Gagnants</div><div class="ai-cell"><b style="color:var(--red)">${bt.losses} ❌</b>Perdants</div><div class="ai-cell"><b>${pct(bt.hitRate)}</b>Réussite</div><div class="ai-cell"><b>${bt.roiPct.toFixed(1)}%</b>ROI</div><div class="ai-cell"><b>${bt.logLoss.toFixed(3)}</b>Log-Loss</div><div class="ai-cell"><b>${bt.brier.toFixed(3)}</b>Brier</div><div class="ai-cell"><b>${(bt.ece*100).toFixed(1)}%</b>ECE</div></div><div class="section-title">Calibration par tranche de probabilité</div><div class="cal-bar">${calHtml}</div></section><section class="stat-card"><h3>📋 Derniers matchs testés (sans fuite)</h3>${bt.rows.slice(0,20).map(r=>`<div class="player-row ${r.hit?'bt-win':'bt-loss'}"><span><b>${escHtml(r.match)}</b> <span class="meta">(${escHtml(r.date)} · ${escHtml(r.score)})</span><div class="foot">${escHtml(r.pick)} · ${pct(r.p)}</div></span><span class="pill ${r.hit?'pill-hi':'pill-lo'}">${r.hit?'✅ Gagné':'❌ Perdu'}</span></div>`).join('')||'<div class="foot">Aucun résultat.</div>'}</section>`;
     renderLiveBanner();return;
@@ -1337,63 +1269,22 @@ function render(){
     const monthTabsHtml=`<div class="subtabs"><button type="button" class="subtab-btn ${!isCumulTab&&effMonth==='all'?'active':''}" onclick="setGainsMonth('all')">Tous les mois</button><button type="button" class="subtab-btn ${isCumulTab?'active':''}" onclick="setGainsMonth('cumul')">📊 Cumul mensuel</button>${months.map(m=>`<button type="button" class="subtab-btn ${!isCumulTab&&effMonth===m?'active':''}" onclick="setGainsMonth('${escJs(m)}')">${escHtml(formatMonthLabel(m,nowMonth))}</button>`).join('')}</div>`;
     const monthsAsc=[...months].sort();let runningCum=0;
     const cumulRows=monthsAsc.map(m=>{const mItems=gainsLog.filter(x=>String(x.date||'').slice(0,7)===m&&getGainStatus(x)!=='pending');const mGain=mItems.filter(x=>Number(x.amount)>=0).reduce((a,x)=>a+(Number(x.amount)||0),0);const mLoss=mItems.filter(x=>Number(x.amount)<0).reduce((a,x)=>a+(Number(x.amount)||0),0);const mNet=mGain+mLoss;runningCum+=mNet;return{month:m,label:formatMonthLabel(m,nowMonth),count:mItems.length,gain:mGain,loss:mLoss,net:mNet,cum:runningCum};}).reverse();
-    document.getElementById('count').textContent=(isCumulTab?runningCum:netScoped)>=0?'+'+(isCumulTab?runningCum:netScoped).toFixed(2)+' €':(isCumulTab?runningCum:netScoped).toFixed(2)+' €';
-    document.getElementById('countLabel').textContent=isCumulTab?'cumul global':(effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth));
+    if(countEl)countEl.textContent=(isCumulTab?runningCum:netScoped)>=0?'+'+(isCumulTab?runningCum:netScoped).toFixed(2)+' €':(isCumulTab?runningCum:netScoped).toFixed(2)+' €';
+    if(countLblEl)countLblEl.textContent=isCumulTab?'cumul global':(effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth));
 
     const batchCardsHtml=batchTickets.map((t,idx)=>{
       const c=computeBatchTicketCalc(t);
-      return `<div class="batch-ticket-card">
-        <div class="batch-ticket-head">
-          <b style="font-size:12.5px;color:var(--green)">Ticket #${idx+1}</b>
-          <button type="button" class="danger" onclick="removeBatchTicketBox(${t.id})">✕ Effacer case</button>
-        </div>
-        <div class="batch-ticket-grid">
-          <select onchange="updateBatchTicketField(${t.id},'type',this.value)">
-            <option value="Combiné" ${t.type==='Combiné'?'selected':''}>Combiné</option>
-            <option value="Simple" ${t.type==='Simple'?'selected':''}>Simple</option>
-          </select>
-          <input type="text" inputmode="decimal" placeholder="Cote (ex: 2.85)" value="${escHtml(t.odd)}" oninput="updateBatchTicketField(${t.id},'odd',this.value)">
-          <select onchange="updateBatchTicketField(${t.id},'status',this.value)">
-            <option value="won" ${t.status==='won'?'selected':''}>Gagné</option>
-            <option value="lost" ${t.status==='lost'?'selected':''}>Perdu</option>
-            <option value="pending" ${t.status==='pending'?'selected':''}>En cours</option>
-            <option value="void" ${t.status==='void'?'selected':''}>Annulé</option>
-          </select>
-        </div>
-        <div class="batch-stake-row">
-          ${[2,5,10,20,50].map(v=>`<button type="button" class="stake-chip" onclick="setBatchTicketStake(${t.id},${v})">${v}€</button>`).join('')}
-          <input id="btStake_${t.id}" type="text" inputmode="decimal" value="${escHtml(t.stake)}" oninput="updateBatchTicketField(${t.id},'stake',this.value)" style="width:86px;min-height:36px;padding:6px 8px">
-          <input type="text" placeholder="Note / matchs (optionnel)" value="${escHtml(t.label)}" oninput="updateBatchTicketField(${t.id},'label',this.value)" style="flex:1;min-width:130px;min-height:36px;padding:6px 9px">
-        </div>
-        <div id="btPreview_${t.id}" class="foot">${c.valid?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`:'Saisis une cote ≥ 1.00 et une mise > 0'}</div>
-      </div>`;
+      return `<div class="batch-ticket-card"><div class="batch-ticket-head"><b style="font-size:12.5px;color:var(--green)">Ticket #${idx+1}</b><button type="button" class="danger" onclick="removeBatchTicketBox(${t.id})">✕ Effacer case</button></div><div class="batch-ticket-grid"><select onchange="updateBatchTicketField(${t.id},'type',this.value)"><option value="Combiné" ${t.type==='Combiné'?'selected':''}>Combiné</option><option value="Simple" ${t.type==='Simple'?'selected':''}>Simple</option></select><input type="text" inputmode="decimal" placeholder="Cote (ex: 2.85)" value="${escHtml(t.odd)}" oninput="updateBatchTicketField(${t.id},'odd',this.value)"><select onchange="updateBatchTicketField(${t.id},'status',this.value)"><option value="won" ${t.status==='won'?'selected':''}>Gagné</option><option value="lost" ${t.status==='lost'?'selected':''}>Perdu</option><option value="pending" ${t.status==='pending'?'selected':''}>En cours</option><option value="void" ${t.status==='void'?'selected':''}>Annulé</option></select></div><div class="batch-stake-row">${[2,5,10,20,50].map(v=>`<button type="button" class="stake-chip" onclick="setBatchTicketStake(${t.id},${v})">${v}€</button>`).join('')}<input id="btStake_${t.id}" type="text" inputmode="decimal" value="${escHtml(t.stake)}" oninput="updateBatchTicketField(${t.id},'stake',this.value)" style="width:86px;min-height:36px;padding:6px 8px"><input type="text" placeholder="Note / matchs (optionnel)" value="${escHtml(t.label)}" oninput="updateBatchTicketField(${t.id},'label',this.value)" style="flex:1;min-width:130px;min-height:36px;padding:6px 9px"></div><div id="btPreview_${t.id}" class="foot">${c.valid?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`:'Saisis une cote ≥ 1.00 et une mise > 0'}</div></div>`;
     }).join('');
 
     document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}${isCumulTab?'':`<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net réglé (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains nets</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div><div class="combo-stat"><b style="color:var(--blue)">${pendingScopedCount}</b><span>En cours</span></div></div>`}</section>${isCumulTab?`<section class="panel"><div class="combo-head"><h3>📊 Cumul des gains &amp; pertes par mois (réglés)</h3><span class="pill ${runningCum>=0?'pill-hi':'pill-lo'}">Cumul : ${runningCum>=0?'+':''}${runningCum.toFixed(2)} €</span></div><div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>Mois</th><th>Réglés</th><th>Gains</th><th>Pertes</th><th>Net du mois</th><th>Cumul</th></tr></thead><tbody>${cumulRows.map(r=>`<tr><td><b>${escHtml(r.label)}</b></td><td>${r.count}</td><td class="pct">+${r.gain.toFixed(2)} €</td><td style="color:var(--red);font-weight:800">${r.loss.toFixed(2)} €</td><td><span class="pill ${r.net>=0?'pill-hi':'pill-lo'}">${r.net>=0?'+':''}${r.net.toFixed(2)} €</span></td><td class="standings-pts">${r.cum>=0?'+':''}${r.cum.toFixed(2)} €</td></tr>`).join('')||`<tr><td colspan="6" class="empty">Aucun mois enregistré.</td></tr>`}</tbody></table></div></section>`:`<section class="panel"><div class="batch-box"><div class="combo-head" style="margin-bottom:8px"><div><b style="font-size:14px">🎟️ Multi-tickets (1, 2, 3+ cases)</b><div class="foot">Ajoute ou efface des cases de tickets, puis enregistre tout le lot.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary mini" onclick="addBatchTicketBox()">+ Rajouter case</button><button type="button" class="danger" onclick="clearBatchTicketBoxes()">🧹 Effacer cases</button></div></div>${batchCardsHtml}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><span id="batchSummaryText" class="foot" style="color:var(--green);font-weight:700">Lot (${batchTickets.length} ticket(s))</span><button type="button" class="action" style="width:auto;padding:0 18px" onclick="saveBatchTicketsToGains()">Enregistrer les tickets</button></div></div><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>{
-      const st=getGainStatus(x);
-      const amt=Number(x.amount)||0;
+      const st=getGainStatus(x),amt=Number(x.amount)||0;
       const rowCls=st==='pending'?'roi-pending':(st==='void'?'roi-void':(amt>=0?'roi-win':'roi-loss'));
       const pillCls=st==='pending'?'pill-blue':(st==='void'?'pill-mid':(amt>=0?'pill-hi':'pill-lo'));
       const pillTxt=st==='pending'?'⏳ En cours':(st==='void'?'⚪ Annulé':((amt>=0?'+':'')+amt.toFixed(2)+' €'));
-      return `<div class="roi-row ${rowCls}">
-        <div>
-          <b>${escHtml(x.label)}</b>
-          <div class="foot">${escHtml(x.date)}</div>
-          <div class="gain-settle-bar">
-            <button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','won')">✅ Gagné</button>
-            <button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','lost')">❌ Perdu</button>
-            <button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','void')">⚪ Annulé</button>
-            <button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','pending')">⏳ En cours</button>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="pill ${pillCls}">${pillTxt}</span>
-          <button type="button" class="danger" onclick="deleteGainEntry('${escJs(x.id)}')">✕</button>
-        </div>
-      </div>`;
+      return `<div class="roi-row ${rowCls}"><div><b>${escHtml(x.label)}</b><div class="foot">${escHtml(x.date)}</div><div class="gain-settle-bar"><button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','won')">✅ Gagné</button><button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','lost')">❌ Perdu</button><button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','void')">⚪ Annulé</button><button type="button" class="secondary mini" onclick="settleGainEntry('${escJs(x.id)}','pending')">⏳ En cours</button></div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${pillCls}">${pillTxt}</span><button type="button" class="danger" onclick="deleteGainEntry('${escJs(x.id)}')">✕</button></div></div>`;
     }).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`}`;
-    refreshBatchSummaryOnly();
-    renderLiveBanner();return;
+    refreshBatchSummaryOnly();renderLiveBanner();return;
   }
 
   const todayMs=startOfTodayMs(),maxTs=horizon==='all'?Infinity:todayMs+(Number(horizon)+1)*86400000;
@@ -1406,7 +1297,7 @@ function render(){
     if(t&&!`${g.home} ${g.away}`.toLowerCase().includes(t))return false;
     return true;
   }).sort((a,b)=>dateOf(a)-dateOf(b));
-  lastRenderedMatches=arr;document.getElementById('count').textContent=arr.length;document.getElementById('countLabel').textContent='matchs affichés';
+  lastRenderedMatches=arr;if(countEl)countEl.textContent=arr.length;if(countLblEl)countLblEl.textContent='matchs affichés';
   document.getElementById('matchesView').innerHTML=arr.length?arr.map((g,i)=>renderCard(g,bookOdd,bankroll,i)).join(''):'<div class="empty">Aucun match avec ces filtres.</div>';
   renderLiveBanner();
 }
