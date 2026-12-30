@@ -463,7 +463,7 @@ jobs:
           cmp www/index.html android/app/src/main/assets/public/index.html
           sed -i 's/versionName "1.0"/versionName "18.00"/;s/versionCode 1$/versionCode 1800/' android/app/build.gradle
           grep -F 'versionName "18.00"' android/app/build.gradle
-          for dir in android/app/src/main/res/mipmap-*/; do
+          for dir in android/app/src/main/res/mipmap-*dpi/; do
             for icon in ic_launcher ic_launcher_round ic_launcher_foreground; do
               cp logo.png "${dir}${icon}.png"
             done
