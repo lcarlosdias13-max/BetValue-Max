@@ -1,759 +1,128 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-  <meta name="theme-color" content="#06100d">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="application-name" content="BetValue Pro">
-  <meta name="apple-mobile-web-app-title" content="BetValue Pro">
-  <title>BetValue Pro V17.27 — IA Max+</title>
-  <style>
-    :root{
-      --bg:#06100d;
-      --panel:rgba(14,33,25,.86);
-      --panel2:rgba(21,47,36,.94);
-      --line:rgba(110,231,183,.16);
-      --line-strong:rgba(52,211,153,.38);
-      --txt:#f2fbf5;
-      --muted:#9ab5a6;
-      --green:#34d399;
-      --green-2:#10b981;
-      --gold:#f5c76b;
-      --red:#fb7185;
-      --blue:#60a5fa;
-      --radius-lg:20px;
-      --radius-md:14px;
-      --shadow:0 14px 34px rgba(0,0,0,.35);
-    }
-
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{max-width:100%;overflow-x:hidden;margin:0}
-
-    body{
-      background:
-        radial-gradient(900px 420px at 85% -5%,rgba(52,211,153,.16),transparent 60%),
-        radial-gradient(700px 360px at 10% 0%,rgba(96,165,250,.08),transparent 55%),
-        var(--bg);
-      color:var(--txt);
-      font:15px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      padding-bottom:44px;
-    }
-
-    .num,.pct,.odd,.pick-metrics,.verdict-box,.score-chip,.combo-stat b,.standings-tbl td,.live-score-big{
-      font-variant-numeric:tabular-nums;
-    }
-
-    header{
-      position:sticky;top:0;z-index:30;
-      padding:calc(20px + env(safe-area-inset-top)) max(14px,calc((100vw - 1260px)/2)) 14px;
-      background:rgba(6,16,13,.82);
-      backdrop-filter:blur(14px) saturate(140%);
-      border-bottom:1px solid var(--line);
-    }
-
-    h1{
-      margin:0;font-size:clamp(21px,5vw,30px);letter-spacing:-.02em;
-      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
-    }
-    header p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4}
-
-    .wrap{max-width:1260px;margin:auto;padding:14px}
-
-    .panel,.h2h-card{
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:var(--radius-lg);
-      padding:16px;
-      margin-bottom:14px;
-      box-shadow:var(--shadow);
-      backdrop-filter:blur(10px);
-    }
-
-    .tag{
-      background:linear-gradient(135deg,var(--green),var(--green-2));
-      color:#042015;font-weight:900;border-radius:999px;padding:4px 11px;font-size:11px;letter-spacing:.04em;
-    }
-
-    /* Onglets épurés */
-    .tabs{
-      display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-      padding:4px;margin-bottom:10px;
-      background:rgba(9,24,18,.72);border:1px solid var(--line);border-radius:14px;
-    }
-    .tabs::-webkit-scrollbar{display:none}
-    .tab-btn{
-      flex:1 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);
-      border-radius:10px;padding:8px 14px;font-weight:600;font-size:12.5px;cursor:pointer;
-      white-space:nowrap;transition:color .15s ease,background .15s ease,border-color .15s ease;
-    }
-    .tab-btn:hover{color:var(--txt);background:rgba(255,255,255,.03)}
-    .tab-btn.active{
-      background:rgba(52,211,153,.13);
-      color:var(--green);border-color:rgba(52,211,153,.28);font-weight:700;
-    }
-
-    .subtabs{
-      display:inline-flex;gap:6px;padding:3px;margin-bottom:12px;
-      background:rgba(7,20,15,.85);border:1px solid var(--line);border-radius:12px;
-    }
-    .subtab-btn{
-      background:transparent;border:0;color:var(--muted);border-radius:9px;
-      padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;
-    }
-    .subtab-btn.active{background:rgba(245,199,107,.16);color:var(--gold);font-weight:700}
-
-    .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
-    select,input,button.action{
-      background:rgba(7,20,15,.88);color:var(--txt);border:1px solid var(--line);
-      border-radius:var(--radius-md);padding:11px 12px;font:inherit;min-height:44px;width:100%;
-      transition:border-color .15s ease,box-shadow .15s ease;
-    }
-    select:focus,input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
-    button.action{
-      background:linear-gradient(135deg,#22c55e,#10b981);color:#042015;border:0;font-weight:800;cursor:pointer;
-    }
-    button.action:hover{filter:brightness(1.06)}
-    button.secondary{
-      background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-      border-radius:10px;padding:8px 12px;cursor:pointer;transition:border-color .15s ease,background .15s ease;
-    }
-    button.secondary:hover{border-color:var(--line-strong)}
-    button.mini{min-height:30px;padding:4px 8px;font-size:11px;width:auto}
-
-    .picks-grid,.h2h-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-
-    .pick-card{
-      background:linear-gradient(165deg,rgba(19,45,35,.92),rgba(9,24,18,.96));
-      border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px;
-      display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);
-      transition:transform .18s ease,border-color .18s ease;
-    }
-    .pick-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
-    .pick-card.is-tracked{border-color:var(--green);box-shadow:0 0 0 1px rgba(52,211,153,.28) inset,var(--shadow)}
-
-    .prematch-probs{
-      display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-      background:rgba(6,16,13,.65);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;
-    }
-    .prematch-probs div span{display:block;font-size:10.5px;color:var(--muted)}
-    .prematch-probs div b{font-size:13.5px;color:var(--green)}
-
-    .pick-outcome{
-      background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.32);
-      color:#a7f3d0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px;
-    }
-
-    .verdict-box{background:rgba(9,26,19,.92);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px}
-    .verdict-box b{display:block;font-size:12.5px;margin-bottom:2px}
-    .v-go{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.42)}.v-go b{color:var(--green)}
-    .v-mid{background:rgba(245,199,107,.12);border-color:rgba(245,199,107,.42)}.v-mid b{color:var(--gold)}
-    .v-no{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.42)}.v-no b{color:var(--red)}
-
-    .pill{border-radius:999px;font-weight:800;font-size:11px;padding:3px 9px;white-space:nowrap}
-    .pill-hi{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.38)}
-    .pill-mid{background:rgba(245,199,107,.16);color:var(--gold);border:1px solid rgba(245,199,107,.38)}
-    .pill-lo{background:rgba(251,113,133,.16);color:var(--red);border:1px solid rgba(251,113,133,.38)}
-    .pill-blue{background:rgba(96,165,250,.16);color:var(--blue);border:1px solid rgba(96,165,250,.38)}
-
-    .market-group-title{
-      font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);
-      margin-top:4px;font-weight:800;
-    }
-    .market{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);align-items:center;font-size:13px}
-    .pct{color:var(--green);font-weight:800}
-    .odd{color:var(--gold);font-size:12px;font-weight:700}
-
-    .ou-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:2px}
-    .ou-cell{background:rgba(7,20,15,.85);border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:center;font-size:11px}
-    .ou-cell b{display:block;color:var(--txt);font-size:11.5px}
-    .ou-cell span{color:var(--green);font-weight:700}
-    .ou-cell.best{border-color:var(--gold);background:rgba(245,199,107,.12)}
-
-    .empty{padding:24px;text-align:center;color:var(--muted)}
-    .badge{display:inline-block;font-size:11px;color:var(--gold);border:1px solid rgba(245,199,107,.35);padding:3px 8px;border-radius:999px}
-
-    .combo-box,.roi-box{background:linear-gradient(145deg,rgba(19,45,35,.92),rgba(8,22,16,.96));border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
-    .combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-    .combo-head h3{margin:0;font-size:17px;color:var(--green)}
-    .combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
-    .combo-stat{background:rgba(9,26,19,.9);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-    .combo-stat b{display:block;font-size:17px;color:var(--gold)}
-    .combo-stat span{font-size:11px;color:var(--muted)}
-
-    .roi-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13px;flex-wrap:wrap;border-radius:12px;margin-bottom:8px;border:1px solid var(--line)}
-    .roi-row.roi-win{background:linear-gradient(145deg,rgba(52,211,153,.16),rgba(16,185,129,.08));border-color:rgba(52,211,153,.45)}
-    .roi-row.roi-loss{background:linear-gradient(145deg,rgba(251,113,133,.16),rgba(190,18,60,.08));border-color:rgba(251,113,133,.45)}
-    .roi-row.roi-void{background:linear-gradient(145deg,rgba(245,199,107,.16),rgba(180,130,35,.08));border-color:rgba(245,199,107,.45)}
-
-    .live-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(9,26,19,.9);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
-    .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
-
-    .live-banner{background:linear-gradient(145deg,rgba(45,18,28,.9),rgba(23,12,18,.96));border:1px solid rgba(251,113,133,.45);border-radius:16px;padding:14px;margin-bottom:14px}
-    .live-banner-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-    .live-banner-head h3{margin:0;font-size:16px;color:#fda4af}
-    .live-card{background:rgba(18,16,24,.92);border:1px solid rgba(251,113,133,.32);border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .live-score-big{font-size:18px;font-weight:900;color:#fff;background:rgba(251,113,133,.22);padding:3px 10px;border-radius:8px}
-
-    .standings-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    .standings-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:680px}
-    .standings-tbl th,.standings-tbl td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-    .standings-tbl th{background:#091a13;border-bottom:1px solid var(--line-strong);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-    .standings-pos{font-weight:900;color:var(--green);width:40px}
-    .standings-pts{font-weight:900;color:var(--gold)}
-    .league-block-title{margin:16px 0 8px;font-size:14px;color:var(--green);font-weight:800;display:flex;justify-content:space-between;align-items:center}
-
-    .h2h-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-    .h2h-chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-
-    .top8-hero{
-      position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
-      background:linear-gradient(135deg,rgba(16,42,32,.95),rgba(9,24,18,.98));
-      border:1px solid var(--line-strong);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
-    }
-    .top8-hero::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--green),var(--gold))}
-    .top8-hero-left{flex:1;min-width:0;padding-left:8px}
-    .top8-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
-    .top8-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
-    .top8-hero-title{margin:4px 0;font-size:20px;font-weight:800;line-height:1.2;color:#f3f9f6}
-    .top8-hero-sub{margin:0 0 10px;font-size:12.5px;line-height:1.4;color:var(--muted)}
-    .top8-chips{display:flex;flex-wrap:wrap;gap:6px}
-    .top8-chip{font-size:11px;font-weight:600;color:#a7f3d0;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.28);border-radius:999px;padding:3px 9px}
-    .top8-hero-kpi{flex-shrink:0;min-width:90px;padding:12px 14px;border-radius:14px;background:rgba(6,16,13,.65);border:1px solid var(--line);text-align:center}
-    .top8-hero-kpi #count{display:block;font-size:28px;font-weight:800;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
-    .top8-hero-kpi #countLabel{display:block;margin-top:5px;font-size:10.5px;font-weight:600;line-height:1.2;color:var(--muted)}
-  </style>
-</head>
-<body>
-  <header>
-    <div class="wrap" style="padding:0">
-      <h1>
-        <span>BetValue <span style="color:var(--green)">Pro</span></span>
-        <span class="tag">V17.27 · IA MAX+</span>
-      </h1>
-      <p>Top 8 · Matchs · Calendrier 7/14j · Classements · Confrontations · Gains</p>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="top8-hero">
-      <div class="top8-hero-left">
-        <div class="top8-eyebrow"><span class="top8-eyebrow-dot"></span>IA Max+ · Probas pré-match &amp; 0.5–4.5</div>
-        <h2 class="top8-hero-title">Top 8 équipes sûres</h2>
-        <p class="top8-hero-sub">Probabilités avant match conservées · Conseils Over/Under 0.5 à 4.5 · Fenêtres 7 et 14 jours.</p>
-        <div class="top8-chips">
-          <span class="top8-chip">V N V</span>
-          <span class="top8-chip">0.5 → 4.5</span>
-          <span class="top8-chip">3.5 Mi-Temps</span>
-          <span class="top8-chip">Kelly 1/4</span>
-        </div>
-      </div>
-      <div class="top8-hero-kpi">
-        <span id="count">0</span>
-        <span id="countLabel">sélections</span>
-      </div>
-    </section>
-
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" id="tabTop8" onclick="switchTab('top8')">Top 8</button>
-      <button type="button" class="tab-btn" id="tabMatches" onclick="switchTab('matches')">Matchs</button>
-      <button type="button" class="tab-btn" id="tabSchedule" onclick="switchTab('schedule')">Calendrier 7/14j</button>
-      <button type="button" class="tab-btn" id="tabStandings" onclick="switchTab('standings')">Classements</button>
-      <button type="button" class="tab-btn" id="tabH2h" onclick="switchTab('h2h')">Confrontations</button>
-      <button type="button" class="tab-btn" id="tabGains" onclick="switchTab('gains')">Gains</button>
-    </nav>
-
-    <section class="panel">
-      <div class="controls">
-        <select id="league" onchange="render()">
-          <option value="all">Tous les championnats</option>
-          <option value="ENG_1_premier-league">Premier League</option>
-          <option value="FRA_1_ligue-1">Ligue 1</option>
-          <option value="ESP_1_la-liga">La Liga</option>
-          <option value="ITA_1_serie-a">Serie A</option>
-          <option value="GER_1_bundesliga">Bundesliga</option>
-        </select>
-        <select id="period" onchange="render()">
-          <option value="upcoming">À venir</option>
-          <option value="live">En direct</option>
-          <option value="ft">Terminés (FT)</option>
-          <option value="all">Toutes dates</option>
-        </select>
-        <input id="bookOdd" type="number" step="0.01" min="1.01" placeholder="Cote bookmaker (ex: 1.55)" oninput="render()">
-        <button type="button" class="action" onclick="syncNow()">Synchroniser</button>
-      </div>
-    </section>
-
-    <div class="live-bar">
-      <div><span class="live-dot"></span><span id="syncStatus">Prêt · Overrides actifs (Tottenham/Brighton FT 1-1, Everton/Man City Live 0-0)</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill pill-blue" id="clvBadge">CLV: +0.0%</span>
-        <span class="badge" id="roiBadge">ROI: 0.0%</span>
-      </div>
-    </div>
-
-    <div id="liveBannerWrap"></div>
-    <div id="view"></div>
-  </main>
-
-  <script>
-    const STORAGE_KEY = "betvalue_v17_27_state";
-    const BANKROLL = 1000;
-    const KELLY_FRAC = 0.25;
-    const MAX_STAKE_PCT = 0.05;
-
-    const LEAGUES = {
-      "ENG_1_premier-league": "Premier League",
-      "FRA_1_ligue-1": "Ligue 1",
-      "ESP_1_la-liga": "La Liga",
-      "ITA_1_serie-a": "Serie A",
-      "GER_1_bundesliga": "Bundesliga"
-    };
-
-    const DEFAULT_MATCHES = [
-      {
-        id: "tot-bha", league: "ENG_1_premier-league", home: "Tottenham", away: "Brighton",
-        dayOffset: 0, kickoff: "FT", status: "FT", score: "1-1", xg: 2.7,
-        probs: { home: 44, draw: 29, away: 27, o15: 76, u35ht: 92 },
-        odds: { home: 2.15, draw: 3.40, away: 3.30, o15: 1.28, u35ht: 1.12, close: { home: 2.08, draw: 3.25, away: 3.20, o15: 1.25, u35ht: 1.10 } },
-        h2h: ["1-1", "2-1", "2-4", "3-2", "1-2"]
-      },
-      {
-        id: "eve-mci", league: "ENG_1_premier-league", home: "Everton", away: "Manchester City",
-        dayOffset: 0, kickoff: "LIVE 68'", status: "LIVE", score: "0-0", xg: 2.5,
-        probs: { home: 14, draw: 24, away: 62, o15: 72, u35ht: 94 },
-        odds: { home: 7.00, draw: 4.30, away: 1.52, o15: 1.33, u35ht: 1.10, close: { home: 6.70, draw: 4.10, away: 1.48, o15: 1.30, u35ht: 1.09 } },
-        h2h: ["1-3", "0-2", "1-1", "0-3", "1-2"]
-      },
-      {
-        id: "psg-mar", league: "FRA_1_ligue-1", home: "PSG", away: "Marseille",
-        dayOffset: 2, kickoff: "J+2 · 20:45", status: "UPCOMING", score: "", xg: 3.2,
-        probs: { home: 63, draw: 21, away: 16, o15: 82, u35ht: 89 },
-        odds: { home: 1.54, draw: 4.40, away: 5.80, o15: 1.22, u35ht: 1.15, close: { home: 1.50, draw: 4.25, away: 5.60, o15: 1.20, u35ht: 1.13 } },
-        h2h: ["3-1", "2-0", "4-0", "2-1", "0-0"]
-      },
-      {
-        id: "rma-atm", league: "ESP_1_la-liga", home: "Real Madrid", away: "Atlético Madrid",
-        dayOffset: 4, kickoff: "J+4 · 21:00", status: "UPCOMING", score: "", xg: 2.8,
-        probs: { home: 58, draw: 24, away: 18, o15: 78, u35ht: 91 },
-        odds: { home: 1.66, draw: 3.90, away: 5.20, o15: 1.26, u35ht: 1.13, close: { home: 1.62, draw: 3.75, away: 5.00, o15: 1.24, u35ht: 1.11 } },
-        h2h: ["1-1", "5-3", "1-0", "2-0", "1-1"]
-      },
-      {
-        id: "int-juv", league: "ITA_1_serie-a", home: "Inter Milan", away: "Juventus",
-        dayOffset: 6, kickoff: "J+6 · 20:45", status: "UPCOMING", score: "", xg: 2.4,
-        probs: { home: 54, draw: 26, away: 20, o15: 74, u35ht: 93 },
-        odds: { home: 1.80, draw: 3.60, away: 4.60, o15: 1.31, u35ht: 1.11, close: { home: 1.76, draw: 3.50, away: 4.45, o15: 1.28, u35ht: 1.10 } },
-        h2h: ["4-4", "1-0", "1-1", "1-0", "2-0"]
-      },
-      {
-        id: "bmu-rbl", league: "GER_1_bundesliga", home: "Bayern Munich", away: "RB Leipzig",
-        dayOffset: 6, kickoff: "J+6 · 17:30", status: "UPCOMING", score: "", xg: 3.5,
-        probs: { home: 66, draw: 19, away: 15, o15: 86, u35ht: 86 },
-        odds: { home: 1.46, draw: 4.70, away: 6.40, o15: 1.18, u35ht: 1.18, close: { home: 1.43, draw: 4.55, away: 6.10, o15: 1.16, u35ht: 1.16 } },
-        h2h: ["5-1", "2-1", "2-2", "3-2", "2-0"]
-      },
-      {
-        id: "ars-che", league: "ENG_1_premier-league", home: "Arsenal", away: "Chelsea",
-        dayOffset: 10, kickoff: "J+10 · 17:30", status: "UPCOMING", score: "", xg: 2.9,
-        probs: { home: 57, draw: 24, away: 19, o15: 80, u35ht: 90 },
-        odds: { home: 1.72, draw: 3.80, away: 4.90, o15: 1.24, u35ht: 1.14, close: { home: 1.68, draw: 3.70, away: 4.75, o15: 1.22, u35ht: 1.12 } },
-        h2h: ["5-0", "2-2", "3-1", "1-0", "2-1"]
-      },
-      {
-        id: "nap-mil", league: "ITA_1_serie-a", home: "Naples", away: "AC Milan",
-        dayOffset: 13, kickoff: "J+13 · 20:45", status: "UPCOMING", score: "", xg: 2.6,
-        probs: { home: 52, draw: 27, away: 21, o15: 75, u35ht: 92 },
-        odds: { home: 1.92, draw: 3.50, away: 4.10, o15: 1.29, u35ht: 1.12, close: { home: 1.88, draw: 3.40, away: 4.00, o15: 1.27, u35ht: 1.11 } },
-        h2h: ["2-0", "2-2", "1-0", "1-2", "0-2"]
-      }
-    ];
-
-    const STANDINGS = [
-      { pos: 1, team: "Arsenal", lg: "ENG_1_premier-league", j: 18, v: 13, n: 3, d: 2, pts: 42 },
-      { pos: 2, team: "Liverpool", lg: "ENG_1_premier-league", j: 18, v: 12, n: 4, d: 2, pts: 40 },
-      { pos: 3, team: "Manchester City", lg: "ENG_1_premier-league", j: 18, v: 12, n: 3, d: 3, pts: 39 },
-      { pos: 4, team: "Tottenham", lg: "ENG_1_premier-league", j: 18, v: 9, n: 4, d: 5, pts: 31 },
-      { pos: 1, team: "PSG", lg: "FRA_1_ligue-1", j: 17, v: 13, n: 3, d: 1, pts: 42 },
-      { pos: 2, team: "Marseille", lg: "FRA_1_ligue-1", j: 17, v: 10, n: 3, d: 4, pts: 33 },
-      { pos: 1, team: "Real Madrid", lg: "ESP_1_la-liga", j: 18, v: 13, n: 3, d: 2, pts: 42 },
-      { pos: 2, team: "Atlético Madrid", lg: "ESP_1_la-liga", j: 18, v: 11, n: 4, d: 3, pts: 37 },
-      { pos: 1, team: "Inter Milan", lg: "ITA_1_serie-a", j: 17, v: 12, n: 3, d: 2, pts: 39 },
-      { pos: 2, team: "Juventus", lg: "ITA_1_serie-a", j: 17, v: 9, n: 6, d: 2, pts: 33 },
-      { pos: 1, team: "Bayern Munich", lg: "GER_1_bundesliga", j: 16, v: 12, n: 3, d: 1, pts: 39 },
-      { pos: 2, team: "RB Leipzig", lg: "GER_1_bundesliga", j: 16, v: 10, n: 3, d: 3, pts: 33 }
-    ];
-
-    let state = loadState();
-    let currentTab = "top8";
-    let gainsSubTab = "roi";
-    let scheduleDays = 7;
-
-    function loadState(){
-      try{
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if(raw) return JSON.parse(raw);
-      }catch(e){}
-      return {
-        matches: DEFAULT_MATCHES,
-        tracked: ["psg-mar:home", "bmu-rbl:home"],
-        roiLog: [
-          { id: "roi-tot-bha-draw", matchId: "tot-bha", month: "2026-12", label: "Tottenham vs Brighton — N (V N V)", odd: 3.40, closeOdd: 3.25, stake: 20, status: "PENDING" },
-          { id: "roi-eve-mci-away", matchId: "eve-mci", month: "2026-12", label: "Everton vs Manchester City — V2 (V N V)", odd: 1.52, closeOdd: 1.48, stake: 25, status: "PENDING" },
-          { id: "roi-nov-1", matchId: "psg-mar", month: "2026-11", label: "PSG vs Marseille — +1.5 Buts", odd: 1.24, closeOdd: 1.21, stake: 40, status: "WIN" },
-          { id: "roi-nov-2", matchId: "rma-atm", month: "2026-11", label: "Real Madrid vs Atlético — 3.5 Mi-Temps", odd: 1.14, closeOdd: 1.12, stake: 50, status: "WIN" },
-          { id: "roi-nov-3", matchId: "int-juv", month: "2026-11", label: "Inter Milan vs Juventus — V1 (V N V)", odd: 1.82, closeOdd: 1.78, stake: 20, status: "LOSS" }
-        ]
-      };
-    }
-
-    function saveState(){
-      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
-    }
-
-    function applyVerifiedMatchOverrides(matches){
-      return matches.map(m => {
-        if(m.id === "tot-bha") return { ...m, status: "FT", kickoff: "FT", score: "1-1" };
-        if(m.id === "eve-mci") return { ...m, status: "LIVE", kickoff: "LIVE 68'", score: "0-0" };
-        return m;
-      });
-    }
-
-    function resolveOutcomeFromScore(score, label){
-      const parts = (score || "").split("-").map(Number);
-      if(parts.length !== 2 || parts.some(Number.isNaN)) return "PENDING";
-      const [h, a] = parts;
-      if(label.includes("V1")) return h > a ? "WIN" : "LOSS";
-      if(label.includes("V2")) return a > h ? "WIN" : "LOSS";
-      if(label.endsWith("— N (V N V)")) return h === a ? "WIN" : "LOSS";
-      if(label.includes("+1.5 Buts")) return (h + a) >= 2 ? "WIN" : "LOSS";
-      if(label.includes("3.5 Mi-Temps")) return (h + a) <= 3 ? "WIN" : "LOSS";
-      return "PENDING";
-    }
-
-    function autoResolveRoiLog(){
-      const byId = Object.fromEntries(state.matches.map(m => [m.id, m]));
-      state.roiLog = state.roiLog.map(item => {
-        const m = byId[item.matchId];
-        if(!m || m.status !== "FT") return item;
-        const res = resolveOutcomeFromScore(m.score, item.label);
-        return res === "PENDING" ? item : { ...item, status: res };
-      });
-    }
-
-    function iaMaxPlus(pct, odd, closeOdd){
-      const p = pct / 100;
-      const edge = p * odd - 1;
-      const kelly = odd > 1 ? Math.min(MAX_STAKE_PCT, Math.max(0, ((p * odd - 1) / (odd - 1)) * KELLY_FRAC)) : 0;
-      const stakeEur = BANKROLL * kelly;
-      const conf = Math.round(Math.min(99, Math.max(35, pct + Math.max(-8, edge * 55))));
-      const clv = closeOdd > 1 ? ((odd / closeOdd - 1) * 100) : 0;
-      return { edge, stakeEur, conf, clv };
-    }
-
-    function computeOverUnderLines(m){
-      const lam = m.xg || 2.7;
-      const lines = [0.5, 1.5, 2.5, 3.5, 4.5];
-      return lines.map(line => {
-        const k = Math.floor(line);
-        let pUnder = 0;
-        for(let i = 0; i <= k; i++){
-          pUnder += Math.pow(lam, i) * Math.exp(-lam) / factorial(i);
-        }
-        const underPct = Math.round(Math.min(99, Math.max(1, pUnder * 100)));
-        const overPct = 100 - underPct;
-        const pick = overPct >= underPct ? `+${line}` : `-${line}`;
-        const pct = overPct >= underPct ? overPct : underPct;
-        return { line, pick, pct };
-      });
-    }
-
-    function factorial(n){
-      let r = 1;
-      for(let i = 2; i <= n; i++) r *= i;
-      return r;
-    }
-
-    function switchTab(tab){
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      const map = { top8: "tabTop8", matches: "tabMatches", schedule: "tabSchedule", standings: "tabStandings", h2h: "tabH2h", gains: "tabGains" };
-      const el = document.getElementById(map[tab]);
-      if(el) el.classList.add("active");
-      render();
-    }
-
-    function switchGainsSub(sub){
-      gainsSubTab = sub;
-      render();
-    }
-
-    function setScheduleDays(days){
-      scheduleDays = days;
-      render();
-    }
-
-    function toggleTrack(matchId, side, label, odd, closeOdd){
-      const key = `${matchId}:${side}`;
-      const idx = state.tracked.indexOf(key);
-      if(idx >= 0){
-        state.tracked.splice(idx, 1);
-      }else{
-        state.tracked.push(key);
-        if(!state.roiLog.some(r => r.id === `roi-${key}`)){
-          const month = new Date().toISOString().slice(0, 7);
-          state.roiLog.unshift({ id: `roi-${key}`, matchId, month, label, odd, closeOdd: closeOdd || odd, stake: 20, status: "PENDING" });
-        }
-      }
-      autoResolveRoiLog();
-      saveState();
-      render();
-    }
-
-    function syncNow(){
-      state.matches = applyVerifiedMatchOverrides(state.matches || DEFAULT_MATCHES);
-      autoResolveRoiLog();
-      saveState();
-      document.getElementById("syncStatus").textContent = "Synchro OK · " + new Date().toLocaleTimeString("fr-FR");
-      render();
-    }
-
-    function computeRoiStats(rows = state.roiLog){
-      let stake = 0, ret = 0, clvSum = 0, clvN = 0, wins = 0, resolved = 0;
-      rows.forEach(r => {
-        if(r.status === "WIN"){ stake += r.stake; ret += r.stake * r.odd; wins++; resolved++; }
-        else if(r.status === "LOSS"){ stake += r.stake; resolved++; }
-        if(r.closeOdd > 1 && r.odd > 1){ clvSum += (r.odd / r.closeOdd - 1) * 100; clvN++; }
-      });
-      const profit = ret - stake;
-      const roi = stake > 0 ? (profit / stake) * 100 : 0;
-      const clv = clvN > 0 ? clvSum / clvN : 0;
-      const winRate = resolved > 0 ? (wins / resolved) * 100 : 0;
-      return { stake, ret, profit, roi, clv, wins, resolved, winRate };
-    }
-
-    function renderMatchCards(list, bookOdd){
-      if(!list.length){
-        return `<div class="panel empty">Aucun match pour ce filtre.</div>`;
-      }
-      return `<div class="picks-grid">${list.map(m => {
-        const bestSide = m.probs.home >= m.probs.away ? "home" : "away";
-        const bestPct = m.probs[bestSide];
-        const bestOdd = bookOdd > 1 ? bookOdd : m.odds[bestSide];
-        const closeOdd = m.odds.close?.[bestSide] || bestOdd;
-        const ai = iaMaxPlus(bestPct, bestOdd, closeOdd);
-        const trackedKey = `${m.id}:${bestSide}`;
-        const isTracked = state.tracked.includes(trackedKey);
-        const pillCls = bestPct >= 60 ? "pill-hi" : bestPct >= 50 ? "pill-mid" : "pill-lo";
-        const verdictCls = ai.edge >= 0.08 ? "v-go" : ai.edge >= 0 ? "v-mid" : "v-no";
-
-        const ouLines = computeOverUnderLines(m);
-        const bestOu = ouLines.reduce((a, b) => (b.pct > a.pct ? b : a), ouLines[0]);
-
-        const markets = [
-          { key: "home", label: `V1 · ${m.home}`, tagLabel: `${m.home} vs ${m.away} — V1 (V N V)`, pct: m.probs.home, odd: m.odds.home, close: m.odds.close?.home },
-          { key: "draw", label: "N · Nul", tagLabel: `${m.home} vs ${m.away} — N (V N V)`, pct: m.probs.draw, odd: m.odds.draw, close: m.odds.close?.draw },
-          { key: "away", label: `V2 · ${m.away}`, tagLabel: `${m.home} vs ${m.away} — V2 (V N V)`, pct: m.probs.away, odd: m.odds.away, close: m.odds.close?.away }
-        ];
-
-        const extraMarkets = [
-          { key: "o15", label: "+1.5 Buts (FT)", tagLabel: `${m.home} vs ${m.away} — +1.5 Buts`, pct: m.probs.o15, odd: m.odds.o15, close: m.odds.close?.o15 },
-          { key: "u35ht", label: "3.5 Mi-Temps (-3.5 HT)", tagLabel: `${m.home} vs ${m.away} — 3.5 Mi-Temps`, pct: m.probs.u35ht, odd: m.odds.u35ht, close: m.odds.close?.u35ht }
-        ];
-
-        return `
-          <article class="pick-card ${isTracked ? "is-tracked" : ""}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <b>${m.home} vs ${m.away}</b>
-              <span class="pill ${pillCls}">${m.status === "FT" ? `FT ${m.score}` : m.status === "LIVE" ? `LIVE ${m.score}` : m.kickoff}</span>
-            </div>
-            <div class="prematch-probs">
-              <div><span>Avant match · V1</span><b>${m.probs.home}%</b></div>
-              <div><span>Avant match · N</span><b>${m.probs.draw}%</b></div>
-              <div><span>Avant match · V2</span><b>${m.probs.away}%</b></div>
-            </div>
-            <div class="pick-outcome">
-              IA Max+ : ${bestSide === "home" ? `V1 ${m.home}` : `V2 ${m.away}`} (${bestPct}%) · Conseil O/U : ${bestOu.pick} (${bestOu.pct}%) · Cote ${bestOdd.toFixed(2)}
-            </div>
-            <div class="verdict-box ${verdictCls}">
-              <b>Edge : ${ai.edge >= 0 ? "+" : ""}${(ai.edge * 100).toFixed(1)}% · Kelly 1/4 : ${ai.stakeEur.toFixed(0)}€ · CLV ${ai.clv >= 0 ? "+" : ""}${ai.clv.toFixed(1)}% · Conf. ${ai.conf}%</b>
-              ${m.status === "FT" ? `Score final : ${m.score}` : m.status === "LIVE" ? `En direct : ${m.score}` : `Fenêtre pré-match (J+${m.dayOffset})`}
-            </div>
-            <div class="market-group-title">Conseil Buts (0.5 → 4.5)</div>
-            <div class="ou-strip">
-              ${ouLines.map(o => `<div class="ou-cell ${o.line === bestOu.line ? "best" : ""}"><b>${o.pick}</b><span>${o.pct}%</span></div>`).join("")}
-            </div>
-            <div class="market-group-title">V N V (1 N 2)</div>
-            ${markets.map(mk => {
-              const tr = state.tracked.includes(`${m.id}:${mk.key}`);
-              return `<div class="market"><span>${mk.label}</span><span class="pct num">${mk.pct}%</span><span class="odd num">${mk.odd.toFixed(2)}</span><button type="button" class="secondary mini" onclick="toggleTrack('${m.id}','${mk.key}','${mk.tagLabel}',${mk.odd},${mk.close || mk.odd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
-            }).join("")}
-            <div class="market-group-title">Buts &amp; Mi-Temps</div>
-            ${extraMarkets.map(mk => {
-              const tr = state.tracked.includes(`${m.id}:${mk.key}`);
-              return `<div class="market"><span>${mk.label}</span><span class="pct num">${mk.pct}%</span><span class="odd num">${mk.odd.toFixed(2)}</span><button type="button" class="secondary mini" onclick="toggleTrack('${m.id}','${mk.key}','${mk.tagLabel}',${mk.odd},${mk.close || mk.odd})">${tr ? "Suivi" : "Suivre"}</button></div>`;
-            }).join("")}
-          </article>
-        `;
-      }).join("")}</div>`;
-    }
-
-    function render(){
-      state.matches = applyVerifiedMatchOverrides(state.matches || DEFAULT_MATCHES);
-      autoResolveRoiLog();
-
-      const league = document.getElementById("league").value;
-      const period = document.getElementById("period").value;
-      const bookOdd = parseFloat(document.getElementById("bookOdd").value) || 0;
-
-      const liveMatches = state.matches.filter(m => m.status === "LIVE");
-      document.getElementById("liveBannerWrap").innerHTML = liveMatches.length ? `
-        <div class="live-banner">
-          <div class="live-banner-head">
-            <h3>Matchs en direct</h3>
-            <span class="pill pill-lo">${liveMatches.length} LIVE</span>
-          </div>
-          ${liveMatches.map(m => `
-            <div class="live-card">
-              <div><b>${m.home} vs ${m.away}</b> <span style="color:var(--muted);font-size:12px">(${m.kickoff})</span></div>
-              <span class="live-score-big num">${m.score}</span>
-            </div>
-          `).join("")}
-        </div>
-      ` : "";
-
-      const roiStats = computeRoiStats();
-      document.getElementById("roiBadge").textContent = `ROI: ${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%`;
-      document.getElementById("clvBadge").textContent = `CLV: ${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%`;
-
-      const filtered = state.matches.filter(m => {
-        if(league !== "all" && m.league !== league) return false;
-        if(period === "upcoming" && m.status !== "UPCOMING") return false;
-        if(period === "live" && m.status !== "LIVE") return false;
-        if(period === "ft" && m.status !== "FT") return false;
-        return true;
-      });
-
-      const view = document.getElementById("view");
-
-      if(currentTab === "schedule"){
-        const base = state.matches.filter(m => (league === "all" || m.league === league) && (m.dayOffset ?? 0) <= scheduleDays);
-        document.getElementById("count").textContent = base.length;
-        document.getElementById("countLabel").textContent = `${scheduleDays} jours`;
-        view.innerHTML = `
-          <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <b>Fenêtre calendrier : ${scheduleDays} jours</b>
-            <div class="subtabs" style="margin:0">
-              <button type="button" class="subtab-btn ${scheduleDays === 7 ? "active" : ""}" onclick="setScheduleDays(7)">7 jours</button>
-              <button type="button" class="subtab-btn ${scheduleDays === 14 ? "active" : ""}" onclick="setScheduleDays(14)">14 jours</button>
-            </div>
-          </div>
-          ${renderMatchCards(base, bookOdd)}
-        `;
-        return;
-      }
-
-      if(currentTab === "standings"){
-        const leagueKeys = league === "all" ? Object.keys(LEAGUES) : [league];
-        document.getElementById("count").textContent = leagueKeys.length;
-        document.getElementById("countLabel").textContent = "championnats";
-        view.innerHTML = leagueKeys.map(lgKey => {
-          const rows = STANDINGS.filter(r => r.lg === lgKey);
-          return `
-            <div class="panel standings-wrap">
-              <div class="league-block-title"><span>${LEAGUES[lgKey]}</span><span class="pill pill-blue">${rows.length} équipes</span></div>
-              <table class="standings-tbl">
-                <thead><tr><th>#</th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead>
-                <tbody>${rows.map(r => `<tr><td class="standings-pos">${r.pos}</td><td><b>${r.team}</b></td><td class="num">${r.j}</td><td class="num">${r.v}</td><td class="num">${r.n}</td><td class="num">${r.d}</td><td class="standings-pts num">${r.pts}</td></tr>`).join("")}</tbody>
-              </table>
-            </div>
-          `;
-        }).join("");
-        return;
-      }
-
-      if(currentTab === "h2h"){
-        const h2hList = state.matches.filter(m => league === "all" || m.league === league);
-        document.getElementById("count").textContent = h2hList.length;
-        document.getElementById("countLabel").textContent = "confrontations";
-        view.innerHTML = `<div class="h2h-grid">${h2hList.map(m => `
-          <div class="h2h-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-              <b>${m.home} vs ${m.away}</b>
-              <span class="pill pill-blue">${LEAGUES[m.league] || m.league}</span>
-            </div>
-            <div style="color:var(--muted);font-size:12px;margin-top:4px">5 dernières confrontations (domicile-extérieur)</div>
-            <div class="h2h-pills">${(m.h2h || []).map(sc => `<span class="h2h-chip num">${sc}</span>`).join("")}</div>
-          </div>
-        `).join("")}</div>`;
-        return;
-      }
-
-      if(currentTab === "gains"){
-        document.getElementById("count").textContent = state.roiLog.length;
-        document.getElementById("countLabel").textContent = "paris suivis";
-
-        const byMonth = {};
-        state.roiLog.forEach(r => {
-          const k = r.month || "2026-12";
-          if(!byMonth[k]) byMonth[k] = [];
-          byMonth[k].push(r);
-        });
-        const months = Object.keys(byMonth).sort().reverse();
-
-        view.innerHTML = `
-          <div class="roi-box">
-            <div class="combo-head">
-              <h3>Gains &amp; Suivi ROI</h3>
-              <button type="button" class="secondary mini" onclick="state.roiLog=[];saveState();render()">Vider</button>
-            </div>
-            <div class="subtabs">
-              <button type="button" class="subtab-btn ${gainsSubTab === "roi" ? "active" : ""}" onclick="switchGainsSub('roi')">Suivi ROI</button>
-              <button type="button" class="subtab-btn ${gainsSubTab === "month" ? "active" : ""}" onclick="switchGainsSub('month')">Gains du mois</button>
-            </div>
-            ${gainsSubTab === "roi" ? `
-              <div class="combo-stats">
-                <div class="combo-stat"><b>${roiStats.stake.toFixed(0)}€</b><span>Mises résolues</span></div>
-                <div class="combo-stat"><b>${roiStats.profit >= 0 ? "+" : ""}${roiStats.profit.toFixed(2)}€</b><span>Profit net</span></div>
-                <div class="combo-stat"><b>${roiStats.roi >= 0 ? "+" : ""}${roiStats.roi.toFixed(1)}%</b><span>ROI</span></div>
-                <div class="combo-stat"><b>${roiStats.winRate.toFixed(0)}%</b><span>Réussite</span></div>
-                <div class="combo-stat"><b>${roiStats.clv >= 0 ? "+" : ""}${roiStats.clv.toFixed(1)}%</b><span>CLV moyen</span></div>
-              </div>
-              ${state.roiLog.length ? state.roiLog.map(r => {
-                const cls = r.status === "WIN" ? "roi-win" : r.status === "LOSS" ? "roi-loss" : "roi-void";
-                return `<div class="roi-row ${cls}"><div><b>${r.label}</b> · <span style="color:var(--muted)">${r.month || ""}</span> · Cote <span class="odd num">${r.odd.toFixed(2)}</span> · Mise <span class="num">${r.stake}€</span></div><span class="pill ${r.status === "WIN" ? "pill-hi" : r.status === "LOSS" ? "pill-lo" : "pill-mid"}">${r.status}</span></div>`;
-              }).join("") : `<div class="empty">Aucun pari enregistré.</div>`}
-            ` : `
-              ${months.length ? months.map(mKey => {
-                const st = computeRoiStats(byMonth[mKey]);
-                return `
-                  <div class="panel" style="margin-bottom:10px">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                      <b>Mois ${mKey}</b>
-                      <span class="pill ${st.profit >= 0 ? "pill-hi" : "pill-lo"}">${st.profit >= 0 ? "+" : ""}${st.profit.toFixed(2)}€ (${st.roi >= 0 ? "+" : ""}${st.roi.toFixed(1)}%)</span>
-                    </div>
-                    <div style="color:var(--muted);font-size:12px;margin-top:4px">${byMonth[mKey].length} paris · Mises résolues : ${st.stake.toFixed(0)}€ · CLV : ${st.clv >= 0 ? "+" : ""}${st.clv.toFixed(1)}%</div>
-                  </div>
-                `;
-              }).join("") : `<div class="empty">Aucun gain mensuel enregistré.</div>`}
-            `}
-          </div>
-        `;
-        return;
-      }
-
-      const list = currentTab === "top8"
-        ? [...filtered].sort((a, b) => Math.max(b.probs.home, b.probs.away) - Math.max(a.probs.home, a.probs.away)).slice(0, 8)
-        : filtered;
-
-      document.getElementById("count").textContent = list.length;
-      document.getElementById("countLabel").textContent = "sélections";
-      view.innerHTML = renderMatchCards(list, bookOdd);
-    }
-
-    syncNow();
-  </script>
-</body>
-</html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#06100d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BetValue Pro V17.27 — IA Max+</title>
+<style>
+:root{
+  --bg:#06100d;--panel:rgba(14,33,25,.88);--panel2:rgba(19,44,33,.94);--line:rgba(110,231,183,.16);
+  --line-strong:rgba(52,211,153,.36);--txt:#edf7ef;--muted:#9ab5a6;--green:#34d399;--gold:#f2c66d;--red:#ff8585;--blue:#6ec1ff
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden;margin:0}
+body{
+  background:
+    radial-gradient(900px 420px at 85% -5%,rgba(52,211,153,.14),transparent 60%),
+    radial-gradient(700px 360px at 10% 0%,rgba(110,193,255,.07),transparent 55%),
+    var(--bg);
+  color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:40px
+}
+.num{font-variant-numeric:tabular-nums}
+header{
+  padding:calc(24px + env(safe-area-inset-top)) max(14px,calc((100vw - 1260px)/2)) 14px;
+  border-bottom:1px solid var(--line);background:rgba(6,16,13,.84);position:sticky;top:0;z-index:25;backdrop-filter:blur(14px) saturate(140%)
+}
+h1{margin:0;font-size:clamp(21px,5vw,30px);display:flex;align-items:center;justify-content:space-between;gap:10px;letter-spacing:-.02em}
+header p{color:var(--muted);margin:4px 0 0;font-size:12.5px}
+.wrap{max-width:1260px;margin:auto;padding:12px}
+.panel,.match{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;backdrop-filter:blur(10px)}
+.tag{color:#042015;background:linear-gradient(135deg,#34d399,#10b981);font-weight:900;border-radius:999px;padding:4px 11px;font-size:11px;display:inline-block;letter-spacing:.04em}
+
+/* Style onglets & menu épuré */
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
+  padding:4px;margin-bottom:14px;
+  background:rgba(9,24,18,.76);border:1px solid var(--line);border-radius:14px;
+  backdrop-filter:blur(10px);-webkit-overflow-scrolling:touch
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:1 0 auto;background:transparent;border:1px solid transparent;color:var(--muted);
+  border-radius:10px;padding:8px 13px;font-weight:600;font-size:12.5px;cursor:pointer;
+  min-height:40px;text-align:center;line-height:1.2;white-space:nowrap;
+  transition:color .15s ease,background .15s ease,border-color .15s ease
+}
+.tab-btn:hover{color:var(--txt);background:rgba(255,255,255,.04)}
+.tab-btn.active{
+  background:rgba(52,211,153,.14);color:var(--green);
+  border-color:rgba(52,211,153,.32);font-weight:700
+}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+select,input,button.action{background:rgba(7,20,15,.88);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;width:100%;min-height:44px;min-width:0;max-width:100%}
+select:focus,input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+button.action{background:linear-gradient(135deg,#22c55e,#10b981);color:#042015;border:0;font-weight:800;cursor:pointer}
+button.action:active{transform:scale(0.98)}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;cursor:pointer}
+button.secondary:hover{border-color:var(--line-strong)}
+button.mini{min-height:32px;padding:4px 9px;font-size:11.5px;width:auto}
+button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;padding:4px 9px;width:auto;min-height:32px;font-size:12px;border-radius:9px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.top8-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.pick-card{background:linear-gradient(160deg,rgba(18,41,31,.94),rgba(13,31,23,.98));border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pick-rank{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rank-num{background:var(--gold);color:#141207;font-weight:900;border-radius:999px;padding:3px 10px;font-size:12px}
+.pick-team{font-size:18px;font-weight:800;margin:0}
+.pick-outcome{background:rgba(52,211,153,.13);color:#a7f3d0;border:1px solid rgba(52,211,153,.34);border-radius:11px;padding:8px 10px;font-weight:800;font-size:13.5px}
+.pick-metrics{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta{color:var(--muted);font-size:12px}
+.advice{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:10px 0}
+.advice-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:13px;flex-wrap:wrap}
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.verdict-box{background:rgba(9,24,18,.9);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.verdict-box b{display:block;font-size:13px;margin-bottom:2px}
+.v-go{border-color:rgba(52,211,153,.42);background:rgba(14,38,27,.85)}.v-go b{color:var(--green)}
+.v-mid{border-color:rgba(242,198,109,.42);background:rgba(31,28,17,.85)}.v-mid b{color:var(--gold)}
+.v-no{border-color:rgba(255,133,133,.42);background:rgba(31,18,20,.85)}.v-no b{color:var(--red)}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill-hi{background:rgba(52,211,153,.16);color:var(--green);border:1px solid rgba(52,211,153,.38)}
+.pill-mid{background:rgba(242,198,109,.16);color:var(--gold);border:1px solid rgba(242,198,109,.38)}
+.pill-lo{background:rgba(255,133,133,.16);color:var(--red);border:1px solid rgba(255,133,133,.38)}
+.pill-blue{background:rgba(110,193,255,.16);color:var(--blue);border:1px solid rgba(110,193,255,.35)}
+.scores-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.score-chip{background:rgba(9,24,18,.9);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.score-chip b{color:var(--gold)}
+.ou-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0 8px}
+.ou-cell{background:rgba(7,20,15,.88);border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+.ou-cell b{display:block;color:var(--txt);font-size:11.5px}
+.ou-cell span{color:var(--green);font-weight:700}
+.ou-cell.best{border-color:var(--gold);background:rgba(242,198,109,.13)}
+.market{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.pct{color:var(--green);font-weight:800}
+.odd{color:var(--gold);font-size:12px}
+.edge-pos{color:var(--green);font-weight:800}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin:12px 0 4px;font-weight:800}
+.foot{color:var(--muted);font-size:12px;line-height:1.5}
+.status{padding:10px 12px;border-radius:11px;background:rgba(7,20,15,.85);border:1px solid var(--line);color:var(--muted);margin-top:12px;font-size:13px}
+.badge{display:inline-block;font-size:11px;color:var(--gold);border:1px solid rgba(242,198,109,.36);padding:3px 8px;border-radius:12px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.player-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;padding:8px 4px;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.player-row:first-of-type{border-top:0}
+.player-row.bt-win{background:rgba(25,163,84,.12);border-radius:8px}
+.player-row.bt-loss{background:rgba(212,72,86,.12);border-radius:8px}
+.player-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.combo-box,.roi-box{background:linear-gradient(145deg,rgba(19,44,32,.94),rgba(13,32,23,.98));border:1px solid var(--line-strong);border-radius:18px;padding:15px;margin-bottom:14px}
+.combo-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.combo-head h3{margin:0;font-size:17px;color:var(--green)}
+.combo-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.combo-stat{background:rgba(7,20,15,.88);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.combo-stat b{display:block;font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
+.combo-stat span{font-size:11px;color:var(--muted)}
+.roi-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:13px;flex-wrap:wrap;border-radius:12px;margin-bottom:8px;border:1px solid var(--line);background:rgba(9,24,18,.88)}
+.roi-row.roi-win{background:linear-gradient(145deg,rgba(25,163,84,.22),rgba(13,44,29,.88));border-color:rgba(76,217,134,.55)}
+.roi-row.roi-loss{background:linear-gradient(145deg,rgba(196,48,58,.22),rgba(44,15,19,.88));border-color:rgba(255,123,134,.55)}
+.roi-row.roi-void{background:linear-gradient(145deg,rgba(180,130,35,.18),rgba(36,28,12,.88));border-color:rgba(229,181,86,.55)}
+.stab-pill{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:800}
+.stab-ok{background:rgba(52,211,153,.15);color:var(--green)}
+.stab-warn{background:rgba(242,198,109,.15);color:var(--gold)}
+.live-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(7,20,15,.88);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12px}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green)}
+.stat-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat-card h3{margin:0 0 8px;font-size:15px;color:var(--gold)}
+.roi-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-box{background:linear-gradient(145deg,rgba(16,40,33,.94),rgba(10,27,22,.98));border:1px solid var(--line-strong);border-radius:18px;padding:14px;margin-bottom:14px}
