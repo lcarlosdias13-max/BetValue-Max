@@ -778,7 +778,18 @@ function smartPickAdvisor(e,bookOdd,bankroll){
   }
   return{title:`TOP PROBA IA : ${topProb.label} (${pct(topProb.p)})`,detail:`xG ${e.lh.toFixed(2)} – ${e.la.toFixed(2)} · Elo ${e.elo.rH}/${e.elo.rA} · Cons. ${Math.round(consFactor*100)}%`,cls:'edge-pos'};
 }
-function goalsVerdict(e){return{v05:e.o05>=0.90?{cls:'v-go',title:'+0,5 · RECOMMANDÉ',sub:`${pct(e.o05)} · Min ${fair(e.o05)}`}:{cls:'v-mid',title:'+0,5 · PRUDENT',sub:`${pct(e.o05)} · Min ${fair(e.o05)}`},v15:e.o15>=0.72?{cls:'v-go',title:'+1,5 · RECOMMANDÉ',sub:`${pct(e.o15)} · Value ${(1.05/Math.max(0.01,e.o15)).toFixed(2)}`}:{cls:'v-mid',title:'+1,5 · MOYEN',sub:`${pct(e.o15)}`}:{cls:'v-no',title:'+1,5 · À ÉVITER',sub:`${pct(e.o15)} · Fermé`}};}
+function goalsVerdict(e){
+  return{
+    v05:e.o05>=0.90
+      ?{cls:'v-go',title:'+0,5 · RECOMMANDÉ',sub:`${pct(e.o05)} · Min ${fair(e.o05)}`}
+      :{cls:'v-mid',title:'+0,5 · PRUDENT',sub:`${pct(e.o05)} · Min ${fair(e.o05)}`},
+    v15:e.o15>=0.72
+      ?{cls:'v-go',title:'+1,5 · RECOMMANDÉ',sub:`${pct(e.o15)} · Value ${(1.05/Math.max(0.01,e.o15)).toFixed(2)}`}
+      :(e.o15>=0.55
+          ?{cls:'v-mid',title:'+1,5 · MOYEN',sub:`${pct(e.o15)}`}
+          :{cls:'v-no',title:'+1,5 · À ÉVITER',sub:`${pct(e.o15)} · Fermé`})
+  };
+}
 
 function evalParamsOn(list,rho,halfLifeDays,homeBoost,eloWeight,temp){
   const old={...AI_MODEL};AI_MODEL.rho=rho;AI_MODEL.halfLifeDays=halfLifeDays;AI_MODEL.homeBoost=homeBoost;AI_MODEL.eloWeight=eloWeight;AI_MODEL.temp=temp;
@@ -1154,7 +1165,7 @@ window.syncPlayersLive=async function(force=false){
   await Promise.allSettled(leagues.map(async([ck,slug])=>{const [sb,inj]=await Promise.all([safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard`),safeJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/injuries`)]);(sb?.events||[]).forEach(ev=>{(ev?.competitions?.[0]?.leaders||[]).forEach(cat=>{const lbl=String(cat?.name||cat?.displayName||cat?.abbreviation||'').toLowerCase();(cat?.leaders||[]).forEach(ld=>{const ath=ld?.athlete||{},val=Number(ld?.value)||0;upsertPlayer({team:ld?.team?.displayName||ath?.team?.displayName||'Équipe',compKey:ck,name:ath.fullName||ath.displayName||ath.shortName,goals:(lbl.includes('goal')||lbl==='g')?val:0,assists:(lbl.includes('assist')||lbl==='a')?val:0,yellows:(lbl.includes('yellow')||lbl==='yc')?val:0,reds:(lbl.includes('red')||lbl==='rc')?val:0,source:'live'});});});});(inj?.injuries||inj?.items||[]).forEach(entry=>{const ath=entry?.athlete||entry,txt=String(entry?.status||entry?.type?.description||'').toLowerCase(),isSusp=txt.includes('susp')||txt.includes('red')||txt.includes('ban');upsertPlayer({team:entry?.team?.displayName||ath?.team?.displayName||'Équipe',compKey:ck,name:ath?.fullName||ath?.displayName||ath?.shortName,status:isSusp?'SUSP':'OUT',yellows:isSusp?5:0,reds:isSusp?1:0,source:'live'});});}));
   const items=[...map.values()];
   if(items.length){playersLiveState={items,source:'live',updatedAt:Date.now()};joueursSyncDiag=`Live OK (${items.length} fiches · ${liveHits} relevés)`;savePlayersLiveCache();}
-  else{const fb=buildFallbackPlayersFromGames();playersLiveState={items:fb,source:'est',updatedAt:Date.now()};joueursSyncDiag=`Effectifs connus (${fb.length} joueurs · API live indisponible)`;}
+  else{const fb=buildFallbackPlayersFromGames();playersLiveState={items:fb,source:'est',updatedAt:Date.now()};joueursSyncDiag=`Effectifs connus (${fb.length} joueurs · API live indisponible)`;savePlayersLiveCache();}
   if(currentTab==='joueurs')render();if(force)showTrackToast(joueursSyncDiag);
 };
 window.clearPlayersCache=function(){try{localStorage.removeItem(PLAYERS_LIVE_CACHE_KEY);}catch(_){}playersLiveState={items:[],source:'est',updatedAt:0};joueursAutoSyncDone=false;render();};
