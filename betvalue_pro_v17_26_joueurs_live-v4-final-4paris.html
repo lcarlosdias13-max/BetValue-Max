@@ -207,6 +207,15 @@ button.danger{background:#472124;color:var(--red);border:1px solid #6b3035;paddi
 .cal-cell{background:rgba(7,20,15,.88);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
 .cal-cell b{display:block;color:var(--gold);font-size:12px}
 
+.batch-box{background:rgba(7,20,15,.92);border:1px solid var(--line-strong);border-radius:14px;padding:12px;margin-bottom:12px}
+.batch-ticket-card{background:rgba(14,33,25,.94);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.batch-ticket-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.batch-ticket-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.batch-stake-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.stake-chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;width:auto;min-height:32px}
+.stake-chip:hover{border-color:var(--green);color:var(--green)}
+@media(max-width:600px){.batch-ticket-grid{grid-template-columns:1fr}}
+
 .top8-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px;margin-bottom:14px;border-radius:20px;background:radial-gradient(circle at 100% 0%,rgba(52,211,153,.16),transparent 55%),linear-gradient(145deg,rgba(16,48,36,.96),rgba(8,28,21,.98));border:1px solid var(--line-strong);box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden}
 .top8-hero::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#34d399,#f2c66d)}
 .top8-hero-left{flex:1;min-width:0;padding-left:8px}
@@ -366,6 +375,9 @@ let monthlyGoal=150; try{const g=parseFloat(localStorage.getItem(GOAL_STORAGE_KE
 const saveGoal=(v)=>{monthlyGoal=Math.max(1,Number(v)||150);try{localStorage.setItem(GOAL_STORAGE_KEY,String(monthlyGoal));}catch(_){}};
 try{const savedAi=JSON.parse(localStorage.getItem('bv_ai_model_v15')||'null');if(savedAi&&typeof savedAi.rho==='number')AI_MODEL={...AI_MODEL,...savedAi};}catch(_){}
 
+let batchTickets=[{id:1,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
+let batchNextId=2;
+
 const isPlayed=g=>g&&g.ft_home!==''&&g.ft_away!==''&&Number.isFinite(+g.ft_home)&&Number.isFinite(+g.ft_away);
 const matchKey=g=>`${g.compKey}|${g.date}|${g.home}|${g.away}`.toLowerCase();
 const pct=x=>Number.isFinite(+x)?(+x*100).toFixed(1)+'%':'—';
@@ -388,6 +400,86 @@ function formatMonthLabel(ym,nowMonth){
 window.setH2hLeague=function(v){h2hLeague=v||'all';h2hPairFilter='all';render();};
 window.setH2hPairFilter=function(v){h2hPairFilter=v||'all';render();};
 window.setGainsMonth=function(m){gainsMonth=m||'all';render();};
+
+function addBatchTicketBox(){
+  batchTickets.push({id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''});
+  render();
+}
+function removeBatchTicketBox(id){
+  batchTickets=batchTickets.filter(t=>t.id!==id);
+  if(!batchTickets.length)batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
+  render();
+}
+function clearBatchTicketBoxes(){
+  batchTickets=[{id:batchNextId++,type:'Combiné',odd:'',stake:10,status:'won',label:''}];
+  render();
+}
+function updateBatchTicketField(id,field,val){
+  const t=batchTickets.find(x=>x.id===id);
+  if(!t)return;
+  t[field]=val;
+  refreshBatchSummaryOnly();
+}
+function setBatchTicketStake(id,val){
+  const t=batchTickets.find(x=>x.id===id);
+  if(!t)return;
+  t.stake=val;
+  const inp=document.getElementById(`btStake_${id}`);
+  if(inp)inp.value=String(val);
+  refreshBatchSummaryOnly();
+}
+function computeBatchTicketCalc(t){
+  const odd=parseDecimal(t.odd)||0;
+  const stake=Math.max(0,parseDecimal(t.stake)||0);
+  const valid=odd>=1&&stake>0;
+  if(!valid)return{valid:false,odd,stake,gross:0,net:0};
+  if(t.status==='won')return{valid:true,odd,stake,gross:odd*stake,net:(odd-1)*stake};
+  if(t.status==='lost')return{valid:true,odd,stake,gross:0,net:-stake};
+  if(t.status==='void')return{valid:true,odd,stake,gross:stake,net:0};
+  return{valid:true,odd,stake,gross:0,net:0};
+}
+function refreshBatchSummaryOnly(){
+  let totalStake=0,totalGross=0,totalNet=0,validCount=0;
+  batchTickets.forEach(t=>{
+    const c=computeBatchTicketCalc(t);
+    const prevEl=document.getElementById(`btPreview_${t.id}`);
+    if(prevEl){
+      prevEl.textContent=c.valid
+        ?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`
+        :'Saisis une cote ≥ 1.00 et une mise > 0';
+    }
+    if(c.valid){validCount++;totalStake+=c.stake;totalGross+=c.gross;totalNet+=c.net;}
+  });
+  const sumEl=document.getElementById('batchSummaryText');
+  if(sumEl){
+    sumEl.textContent=`Lot (${validCount} ticket(s)) · Mises ${totalStake.toFixed(2)} € · Gain brut ${totalGross.toFixed(2)} € · Net ${totalNet>=0?'+':''}${totalNet.toFixed(2)} €`;
+  }
+}
+function saveBatchTicketsToGains(){
+  const d=(document.getElementById('gainDate')?.value)||new Date().toISOString().slice(0,10);
+  const valid=batchTickets.map(t=>({t,c:computeBatchTicketCalc(t)})).filter(x=>x.c.valid);
+  if(!valid.length){showTrackToast('Saisis au moins 1 ticket valide (cote ≥ 1.00 et mise > 0).');return;}
+  valid.forEach(({t,c},idx)=>{
+    const tag=`${t.type} @${c.odd.toFixed(2)} (mise ${c.stake.toFixed(2)}€)`;
+    const note=(t.label||'').trim();
+    const fullLabel=note?`${tag} · ${note}`:tag;
+    if(t.status==='pending'){
+      gainsLog.unshift({id:'g_'+Date.now()+'_'+idx,date:d,month:d.slice(0,7),amount:0,label:`[En cours] ${fullLabel}`});
+    }else{
+      gainsLog.unshift({id:'g_'+Date.now()+'_'+idx,date:d,month:d.slice(0,7),amount:c.net,label:fullLabel});
+    }
+  });
+  saveGains();
+  gainsMonth=d.slice(0,7);
+  clearBatchTicketBoxes();
+  showTrackToast(`${valid.length} ticket(s) enregistré(s) dans Gains.`);
+}
+window.addBatchTicketBox=addBatchTicketBox;
+window.removeBatchTicketBox=removeBatchTicketBox;
+window.clearBatchTicketBoxes=clearBatchTicketBoxes;
+window.updateBatchTicketField=updateBatchTicketField;
+window.setBatchTicketStake=setBatchTicketStake;
+window.saveBatchTicketsToGains=saveBatchTicketsToGains;
 
 function parseLocalDayMs(s){
   const str=String(s||'').trim();
@@ -1152,7 +1244,38 @@ function render(){
     const cumulRows=monthsAsc.map(m=>{const mItems=gainsLog.filter(x=>String(x.date||'').slice(0,7)===m);const mGain=mItems.filter(x=>Number(x.amount)>=0).reduce((a,x)=>a+(Number(x.amount)||0),0);const mLoss=mItems.filter(x=>Number(x.amount)<0).reduce((a,x)=>a+(Number(x.amount)||0),0);const mNet=mGain+mLoss;runningCum+=mNet;return{month:m,label:formatMonthLabel(m,nowMonth),count:mItems.length,gain:mGain,loss:mLoss,net:mNet,cum:runningCum};}).reverse();
     document.getElementById('count').textContent=(isCumulTab?runningCum:netScoped)>=0?'+'+(isCumulTab?runningCum:netScoped).toFixed(2)+' €':(isCumulTab?runningCum:netScoped).toFixed(2)+' €';
     document.getElementById('countLabel').textContent=isCumulTab?'cumul global':(effMonth==='all'?'gains nets':(effMonth===nowMonth?'gains du mois':'mois '+effMonth));
-    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}${isCumulTab?'':`<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div>`}</section>${isCumulTab?`<section class="panel"><div class="combo-head"><h3>📊 Cumul des gains &amp; pertes par mois</h3><span class="pill ${runningCum>=0?'pill-hi':'pill-lo'}">Cumul : ${runningCum>=0?'+':''}${runningCum.toFixed(2)} €</span></div><div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>Mois</th><th>Mouvements</th><th>Gains</th><th>Pertes</th><th>Net du mois</th><th>Cumul</th></tr></thead><tbody>${cumulRows.map(r=>`<tr><td><b>${escHtml(r.label)}</b></td><td>${r.count}</td><td class="pct">+${r.gain.toFixed(2)} €</td><td style="color:var(--red);font-weight:800">${r.loss.toFixed(2)} €</td><td><span class="pill ${r.net>=0?'pill-hi':'pill-lo'}">${r.net>=0?'+':''}${r.net.toFixed(2)} €</span></td><td class="standings-pts">${r.cum>=0?'+':''}${r.cum.toFixed(2)} €</td></tr>`).join('')||`<tr><td colspan="6" class="empty">Aucun mois enregistré.</td></tr>`}</tbody></table></div></section>`:`<section class="panel"><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${escHtml(x.date)}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${escJs(x.id)}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`}`;
+
+    const batchCardsHtml=batchTickets.map((t,idx)=>{
+      const c=computeBatchTicketCalc(t);
+      return `<div class="batch-ticket-card">
+        <div class="batch-ticket-head">
+          <b style="font-size:12.5px;color:var(--green)">Ticket #${idx+1}</b>
+          <button type="button" class="danger" onclick="removeBatchTicketBox(${t.id})">✕ Effacer case</button>
+        </div>
+        <div class="batch-ticket-grid">
+          <select onchange="updateBatchTicketField(${t.id},'type',this.value)">
+            <option value="Combiné" ${t.type==='Combiné'?'selected':''}>Combiné</option>
+            <option value="Simple" ${t.type==='Simple'?'selected':''}>Simple</option>
+          </select>
+          <input type="text" inputmode="decimal" placeholder="Cote (ex: 2.85)" value="${escHtml(t.odd)}" oninput="updateBatchTicketField(${t.id},'odd',this.value)">
+          <select onchange="updateBatchTicketField(${t.id},'status',this.value)">
+            <option value="won" ${t.status==='won'?'selected':''}>Gagné</option>
+            <option value="lost" ${t.status==='lost'?'selected':''}>Perdu</option>
+            <option value="pending" ${t.status==='pending'?'selected':''}>En cours</option>
+            <option value="void" ${t.status==='void'?'selected':''}>Annulé</option>
+          </select>
+        </div>
+        <div class="batch-stake-row">
+          ${[2,5,10,20,50].map(v=>`<button type="button" class="stake-chip" onclick="setBatchTicketStake(${t.id},${v})">${v}€</button>`).join('')}
+          <input id="btStake_${t.id}" type="text" inputmode="decimal" value="${escHtml(t.stake)}" oninput="updateBatchTicketField(${t.id},'stake',this.value)" style="width:86px;min-height:36px;padding:6px 8px">
+          <input type="text" placeholder="Note / matchs (optionnel)" value="${escHtml(t.label)}" oninput="updateBatchTicketField(${t.id},'label',this.value)" style="flex:1;min-width:130px;min-height:36px;padding:6px 9px">
+        </div>
+        <div id="btPreview_${t.id}" class="foot">${c.valid?`Gain brut ${c.gross.toFixed(2)} € · Net ${c.net>=0?'+':''}${c.net.toFixed(2)} €`:'Saisis une cote ≥ 1.00 et une mise > 0'}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('gainsView').innerHTML=`<section class="panel"><div class="combo-head"><h3>🎯 Objectif mensuel (${escHtml(formatMonthLabel(nowMonth,nowMonth))})</h3><span class="pill ${netMonth>=monthlyGoal?'pill-hi':'pill-mid'}">${progressPct.toFixed(0)}% de +${monthlyGoal.toFixed(2)} €</span></div><div class="controls" style="grid-template-columns:1fr auto auto"><input id="goalInput" type="number" step="10" min="1" value="${monthlyGoal}"><button type="button" class="action" style="width:auto" onclick="updateMonthlyGoal()">Valider</button><button type="button" class="secondary mini" style="min-height:44px;padding:0 14px" onclick="exportGainsCsv()">📤 CSV</button></div><div class="goal-bar-wrap"><div class="goal-bar-fill ${netMonth<0?'warn':''}" style="width:${progressPct.toFixed(1)}%"></div></div>${monthTabsHtml}${isCumulTab?'':`<div class="combo-stats"><div class="combo-stat"><b>${(netScoped>=0?'+':'')+netScoped.toFixed(2)} €</b><span>Net (${effMonth==='all'?'global':escHtml(formatMonthLabel(effMonth,nowMonth))})</span></div><div class="combo-stat"><b>+${gainSum.toFixed(2)} €</b><span>Gains</span></div><div class="combo-stat"><b>${lossSum.toFixed(2)} €</b><span>Pertes</span></div></div>`}</section>${isCumulTab?`<section class="panel"><div class="combo-head"><h3>📊 Cumul des gains &amp; pertes par mois</h3><span class="pill ${runningCum>=0?'pill-hi':'pill-lo'}">Cumul : ${runningCum>=0?'+':''}${runningCum.toFixed(2)} €</span></div><div class="standings-wrap"><table class="standings-tbl"><thead><tr><th>Mois</th><th>Mouvements</th><th>Gains</th><th>Pertes</th><th>Net du mois</th><th>Cumul</th></tr></thead><tbody>${cumulRows.map(r=>`<tr><td><b>${escHtml(r.label)}</b></td><td>${r.count}</td><td class="pct">+${r.gain.toFixed(2)} €</td><td style="color:var(--red);font-weight:800">${r.loss.toFixed(2)} €</td><td><span class="pill ${r.net>=0?'pill-hi':'pill-lo'}">${r.net>=0?'+':''}${r.net.toFixed(2)} €</span></td><td class="standings-pts">${r.cum>=0?'+':''}${r.cum.toFixed(2)} €</td></tr>`).join('')||`<tr><td colspan="6" class="empty">Aucun mois enregistré.</td></tr>`}</tbody></table></div></section>`:`<section class="panel"><div class="batch-box"><div class="combo-head" style="margin-bottom:8px"><div><b style="font-size:14px">🎟️ Multi-tickets (1, 2, 3+ cases)</b><div class="foot">Ajoute ou efface des cases de tickets, puis enregistre tout le lot.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary mini" onclick="addBatchTicketBox()">+ Rajouter case</button><button type="button" class="danger" onclick="clearBatchTicketBoxes()">🧹 Effacer cases</button></div></div>${batchCardsHtml}<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><span id="batchSummaryText" class="foot" style="color:var(--green);font-weight:700">Lot (${batchTickets.length} ticket(s))</span><button type="button" class="action" style="width:auto;padding:0 18px" onclick="saveBatchTicketsToGains()">Enregistrer les tickets</button></div></div><div class="controls"><input id="gainDate" type="date" value="${new Date().toISOString().slice(0,10)}"><select id="gainType"><option value="GAIN">✅ Gain</option><option value="LOSS">❌ Perte</option></select><input id="gainAmount" type="number" step="0.01" placeholder="Montant €"><input id="gainLabel" placeholder="Note"><button type="button" class="action" onclick="addGainEntry()">Enregistrer</button></div></section><section class="panel">${buildGainsSvg(scoped)}${scoped.map(x=>`<div class="roi-row ${Number(x.amount)>=0?'roi-win':'roi-loss'}"><div><b>${escHtml(x.label)}</b><div class="foot">${escHtml(x.date)}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="pill ${Number(x.amount)>=0?'pill-hi':'pill-lo'}">${Number(x.amount)>=0?'+':''}${Number(x.amount).toFixed(2)} €</span><button type="button" class="danger" onclick="deleteGainEntry('${escJs(x.id)}')">✕</button></div></div>`).join('')||'<div class="empty">Aucun mouvement sur cette période.</div>'}</section>`}`;
+    refreshBatchSummaryOnly();
     renderLiveBanner();return;
   }
 
